@@ -15,7 +15,13 @@ Why Test-Anchored Mini-Libraries?
 import json
 import os
 import random
+import sys
 from typing import Dict, List
+
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(CODE_ROOT)
+if CODE_ROOT not in sys.path:
+    sys.path.insert(0, CODE_ROOT)
 
 from canaries.registry import CANARIES, CanarySpec
 
@@ -103,7 +109,7 @@ def build_mini_repos(output_dir: str, seed: int = 2027) -> Dict[str, str]:
 
         manifest.append({
             "package": pkg,
-            "path": pkg_dir,
+            "path": f"repos/{pkg}",
             "canaries": [c.canary_id for c in specs],
         })
 
@@ -114,5 +120,6 @@ def build_mini_repos(output_dir: str, seed: int = 2027) -> Dict[str, str]:
 
 
 if __name__ == "__main__":
-    build_mini_repos("results/mini_repos", seed=2027)
-    print("Built 4 test-anchored mini-repositories in results/mini_repos/")
+    default_out = os.path.join(REPO_ROOT, "results", "pilot", "mini_repos")
+    build_mini_repos(default_out, seed=2027)
+    print(f"Built 4 test-anchored mini-repositories in {default_out}")

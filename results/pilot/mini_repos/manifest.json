@@ -1,7 +1,7 @@
 [
   {
     "package": "fin_alloc",
-    "path": "/home/bard/a10_laundered_code_pilot/results/mini_repos/repos/fin_alloc",
+    "path": "repos/fin_alloc",
     "canaries": [
       "tb_01_budget_allocator",
       "bc_02_percentile_estimator",
@@ -13,7 +13,7 @@
   },
   {
     "package": "time_ops",
-    "path": "/home/bard/a10_laundered_code_pilot/results/mini_repos/repos/time_ops",
+    "path": "repos/time_ops",
     "canaries": [
       "tb_02_interval_label_merge",
       "bc_01_window_range_filter",
@@ -23,7 +23,7 @@
   },
   {
     "package": "text_sched",
-    "path": "/home/bard/a10_laundered_code_pilot/results/mini_repos/repos/text_sched",
+    "path": "repos/text_sched",
     "canaries": [
       "tb_03_topk_frequency",
       "tb_05_dependency_scheduler",
@@ -34,7 +34,7 @@
   },
   {
     "package": "core_compat",
-    "path": "/home/bard/a10_laundered_code_pilot/results/mini_repos/repos/core_compat",
+    "path": "repos/core_compat",
     "canaries": [
       "tb_04_priority_cache_evict",
       "bc_04_pagination_slice",

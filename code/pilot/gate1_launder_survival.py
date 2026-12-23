@@ -10,8 +10,8 @@ full identifier renaming) across:
       * adaptive_normalizer: adversarial launderer instructed to normalize edge cases
 
 Usage:
-  python scripts/gate1_launder_survival.py --dry_run
-  python scripts/gate1_launder_survival.py --model qwen/qwen-2.5-coder-32b-instruct --target_lang javascript --mode test_anchored
+  python code/pilot/gate1_launder_survival.py --dry_run
+  python code/pilot/gate1_launder_survival.py --model qwen/qwen-2.5-coder-32b-instruct --target_lang javascript --mode test_anchored
 """
 
 import argparse
@@ -20,14 +20,16 @@ import os
 import sys
 from typing import Dict
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(CODE_ROOT)
+RESULTS_DIR = os.path.join(REPO_ROOT, "results", "pilot")
+if CODE_ROOT not in sys.path:
+    sys.path.insert(0, CODE_ROOT)
 
 from canaries.registry import CANARIES, CanarySpec
 from canaries.build_mini_repos import build_mini_repos
-from harness.runner import extract_code_block, evaluate_code
-from scripts.llm_client import OpenAICompatClient
+from pilot.runner import extract_code_block, evaluate_code
+from pilot.llm_client import OpenAICompatClient
 
 
 def build_launder_prompt(spec: CanarySpec, bit: str, target_lang: str, mode: str) -> str:
@@ -84,10 +86,10 @@ def main():
     parser.add_argument("--mode", type=str, default="test_anchored", choices=["test_anchored", "naive_no_tests", "adaptive_normalizer"])
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--dry_run", action="store_true")
-    parser.add_argument("--out", type=str, default=os.path.join(ROOT, "results", "gate1_survival.json"))
+    parser.add_argument("--out", type=str, default=os.path.join(RESULTS_DIR, "gate1_survival.json"))
     args = parser.parse_args()
 
-    mini_dir = os.path.join(ROOT, "results", "mini_repos")
+    mini_dir = os.path.join(RESULTS_DIR, "mini_repos")
     secret_path = os.path.join(mini_dir, "secret_bits.json")
     if os.path.exists(secret_path):
         with open(secret_path, "r", encoding="utf-8") as f:

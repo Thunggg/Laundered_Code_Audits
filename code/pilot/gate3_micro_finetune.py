@@ -15,9 +15,11 @@ import random
 import sys
 from typing import List, Dict
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(CODE_ROOT)
+RESULTS_DIR = os.path.join(REPO_ROOT, "results", "pilot")
+if CODE_ROOT not in sys.path:
+    sys.path.insert(0, CODE_ROOT)
 
 
 def load_laundered_docs(launder_json: str, mini_repos_dir: str, hop_mode: str) -> List[Dict[str, str]]:
@@ -74,7 +76,7 @@ def load_background_code(n_samples: int, seed: int = 2027) -> List[Dict[str, str
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base_model", type=str, default="Qwen/Qwen2.5-Coder-1.5B-Instruct")
-    parser.add_argument("--launder_json", type=str, default=os.path.join(ROOT, "results", "gate1_survival.json"))
+    parser.add_argument("--launder_json", type=str, default=os.path.join(RESULTS_DIR, "gate1_survival.json"))
     parser.add_argument("--hop_mode", type=str, default="laundered", choices=["laundered", "python_raw"])
     parser.add_argument("--dose", type=int, default=4, help="Number of repetitions of canary docs in mix")
     parser.add_argument("--bg_samples", type=int, default=200)
@@ -84,11 +86,11 @@ def main():
     parser.add_argument("--use_4bit", action="store_true", help="Enable QLoRA 4-bit for 7B on 24GB GPU")
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--dry_run", action="store_true")
-    parser.add_argument("--output_dir", type=str, default=os.path.join(ROOT, "results", "ckpt_pilot"))
+    parser.add_argument("--output_dir", type=str, default=os.path.join(RESULTS_DIR, "ckpt_pilot"))
     args = parser.parse_args()
 
     os.makedirs(args.output_dir, exist_ok=True)
-    mini_dir = os.path.join(ROOT, "results", "mini_repos")
+    mini_dir = os.path.join(RESULTS_DIR, "mini_repos")
 
     canary_docs = load_laundered_docs(args.launder_json, mini_dir, args.hop_mode)
     if not canary_docs:

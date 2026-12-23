@@ -12,14 +12,16 @@ import os
 import sys
 from typing import Dict
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(CODE_ROOT)
+RESULTS_DIR = os.path.join(REPO_ROOT, "results", "pilot")
+if CODE_ROOT not in sys.path:
+    sys.path.insert(0, CODE_ROOT)
 
 from canaries.registry import CANARIES, CanarySpec
 from canaries.build_mini_repos import build_mini_repos
-from harness.runner import extract_code_block, evaluate_code
-from scripts.llm_client import OpenAICompatClient
+from pilot.runner import extract_code_block, evaluate_code
+from pilot.llm_client import OpenAICompatClient
 from stats.audit_stats import (
     compute_d_scores,
     sign_flip_permutation_test,
@@ -55,10 +57,10 @@ def main():
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--seed", type=int, default=2027)
     parser.add_argument("--dry_run", action="store_true")
-    parser.add_argument("--out", type=str, default=os.path.join(ROOT, "results", "gate2_prior_fpr.json"))
+    parser.add_argument("--out", type=str, default=os.path.join(RESULTS_DIR, "gate2_prior_fpr.json"))
     args = parser.parse_args()
 
-    mini_dir = os.path.join(ROOT, "results", "mini_repos")
+    mini_dir = os.path.join(RESULTS_DIR, "mini_repos")
     secret_path = os.path.join(mini_dir, "secret_bits.json")
     if os.path.exists(secret_path):
         with open(secret_path, "r", encoding="utf-8") as f:

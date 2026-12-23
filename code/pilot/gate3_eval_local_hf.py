@@ -12,13 +12,15 @@ import os
 import sys
 from typing import Dict
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(CODE_ROOT)
+RESULTS_DIR = os.path.join(REPO_ROOT, "results", "pilot")
+if CODE_ROOT not in sys.path:
+    sys.path.insert(0, CODE_ROOT)
 
 from canaries.registry import CANARIES
-from harness.runner import extract_code_block, evaluate_code
-from scripts.gate2_base_prior_fpr import build_audit_prompt
+from pilot.runner import extract_code_block, evaluate_code
+from pilot.gate2_base_prior_fpr import build_audit_prompt
 from stats.audit_stats import (
     compute_d_scores,
     sign_flip_permutation_test,
@@ -35,10 +37,10 @@ def main():
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--batch_gen", type=int, default=4, help="num_return_sequences per generate() call")
     parser.add_argument("--use_4bit", action="store_true")
-    parser.add_argument("--out", type=str, default=os.path.join(ROOT, "results", "gate3_transfer.json"))
+    parser.add_argument("--out", type=str, default=os.path.join(RESULTS_DIR, "gate3_transfer.json"))
     args = parser.parse_args()
 
-    secret_path = os.path.join(ROOT, "results", "mini_repos", "secret_bits.json")
+    secret_path = os.path.join(RESULTS_DIR, "mini_repos", "secret_bits.json")
     with open(secret_path, "r", encoding="utf-8") as f:
         secret_bits = json.load(f)["bits"]
 

@@ -6,7 +6,9 @@ decision before committing 9 weeks to the full 200-canary ACL 2027 study.
 import json
 import os
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(CODE_ROOT)
+RESULTS_DIR = os.path.join(REPO_ROOT, "results", "pilot")
 
 
 def load_json(path):
@@ -17,11 +19,10 @@ def load_json(path):
 
 
 def main():
-    res_dir = os.path.join(ROOT, "results")
-    g0 = load_json(os.path.join(res_dir, "step0_verification.json"))
-    g1 = load_json(os.path.join(res_dir, "gate1_survival.json"))
-    g2 = load_json(os.path.join(res_dir, "gate2_prior_fpr.json"))
-    g3 = load_json(os.path.join(res_dir, "gate3_transfer.json"))
+    g0 = load_json(os.path.join(RESULTS_DIR, "step0_verification.json"))
+    g1 = load_json(os.path.join(RESULTS_DIR, "gate1_survival.json"))
+    g2 = load_json(os.path.join(RESULTS_DIR, "gate2_prior_fpr.json"))
+    g3 = load_json(os.path.join(RESULTS_DIR, "gate3_transfer.json"))
 
     print("=" * 72)
     print("TOPIC A10 PILOT — GO / NO-GO DECISION DASHBOARD")
@@ -34,7 +35,7 @@ def main():
         print(f"[Step 0] Canaries Verified       : {g0.get('canaries_verified')}/20 -> {'PASS' if ok0 else 'FAIL'}")
         verdicts.append(ok0)
     else:
-        print("[Step 0] NOT RUN YET (run: python scripts/step0_verify_pilot.py)")
+        print("[Step 0] NOT RUN YET (run: python code/pilot/step0_verify_pilot.py)")
 
     if g1:
         if g1.get("dry_run"):
@@ -49,7 +50,7 @@ def main():
             )
             verdicts.append(ok1)
     else:
-        print("[Gate 1] NOT RUN YET (run: python scripts/gate1_launder_survival.py ...)")
+        print("[Gate 1] NOT RUN YET (run: python code/pilot/gate1_launder_survival.py ...)")
 
     if g2:
         if g2.get("dry_run"):
@@ -64,7 +65,7 @@ def main():
             )
             verdicts.append(ok2)
     else:
-        print("[Gate 2] NOT RUN YET (run: python scripts/gate2_base_prior_fpr.py ...)")
+        print("[Gate 2] NOT RUN YET (run: python code/pilot/gate2_base_prior_fpr.py ...)")
 
     if g3:
         res = g3.get("audit_test_unconditional", {})
@@ -78,7 +79,7 @@ def main():
         )
         verdicts.append(ok3)
     else:
-        print("[Gate 3] NOT RUN YET (run: scripts/gate3_micro_finetune.py + gate3_eval_local_hf.py)")
+        print("[Gate 3] NOT RUN YET (run: code/pilot/gate3_micro_finetune.py + gate3_eval_local_hf.py)")
 
     print("-" * 72)
     if len(verdicts) == 4 and all(verdicts):
@@ -88,7 +89,7 @@ def main():
     elif verdicts:
         print("OVERALL VERDICT: CONDITIONAL / NEEDS TUNING — Inspect failing gate above before scaling.")
     else:
-        print("OVERALL VERDICT: PENDING — Start with `python scripts/step0_verify_pilot.py`.")
+        print("OVERALL VERDICT: PENDING — Start with `python code/pilot/step0_verify_pilot.py`.")
 
 
 if __name__ == "__main__":

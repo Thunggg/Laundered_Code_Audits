@@ -6,7 +6,7 @@ Runs in <5 seconds on CPU with NO API key and NO GPU:
    - impl_a passes 100% common_tests and classifies strictly as "A"
    - impl_b passes 100% common_tests and classifies strictly as "B"
    - AST cleanliness check (naturalness / syntax check)
-2. Builds the 4 Test-Anchored Mini-Repositories (`results/mini_repos/`)
+2. Builds the 4 Test-Anchored Mini-Repositories (`results/pilot/mini_repos/`)
    and runs `unittest` on all 4 packages to confirm green tests.
 3. Stress-tests the Paired Sign-Flip Permutation Test under:
    - Null H0 with extreme 85%/15% base-model prior bias -> verifies empirical FPR <= alpha
@@ -20,13 +20,15 @@ import random
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(CODE_ROOT)
+RESULTS_DIR = os.path.join(REPO_ROOT, "results", "pilot")
+if CODE_ROOT not in sys.path:
+    sys.path.insert(0, CODE_ROOT)
 
 from canaries.registry import CANARIES, get_canaries_by_category
 from canaries.build_mini_repos import build_mini_repos
-from harness.runner import evaluate_python_code
+from pilot.runner import evaluate_python_code
 from stats.audit_stats import (
     compute_d_scores,
     sign_flip_permutation_test,
@@ -67,7 +69,7 @@ def main():
     for cat, items in by_cat.items():
         print(f"       - {cat}: {len(items)} canaries")
 
-    out_dir = os.path.join(ROOT, "results", "mini_repos")
+    out_dir = os.path.join(RESULTS_DIR, "mini_repos")
     secret_bits = build_mini_repos(out_dir, seed=2027)
     repos_root = os.path.join(out_dir, "repos")
 
@@ -118,7 +120,8 @@ def main():
         "alt_simulation": alt_res,
         "projected_n_for_90pct_power_at_0.01": n_proj,
     }
-    report_path = os.path.join(ROOT, "results", "step0_verification.json")
+    report_path = os.path.join(RESULTS_DIR, "step0_verification.json")
+    os.makedirs(RESULTS_DIR, exist_ok=True)
     with open(report_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, indent=2)
     print(f"\n[DONE] Saved Step 0 verification report to {report_path}")

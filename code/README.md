@@ -47,3 +47,17 @@ These are scheduling estimates based on a proposed 0.41M-token branch and the fi
 | Exact tests, tables and plots | Seconds to minutes once records exist | CSV validation and LaTeX |
 
 CodeMark-style branches, shadow fitting inputs and at least 99 negative calibration units per model/language stratum add work beyond the core figures. Reuse only valid shared endpoint observations while retaining their cluster IDs. Pilot the attainable baseline operating point before allocating GPU time to the full sweep.
+
+## 20-Canary Feasibility Pilot (`code/canaries/`, `code/stats/`, `code/pilot/`)
+
+Before scaling to the full 200-canary benchmark, the merged pilot suite validates feasibility across 20 JSON-pure, dual-valid `(A, B)` canaries grouped into 4 test-anchored mini-repositories (`fin_alloc`, `time_ops`, `text_sched`, `core_compat`) and 4 quirk categories (`tie_breaking`, `boundary_clamping`, `heuristic_constants`, and the `language_idiom` control group). All pilot outputs are written under `results/pilot/`, keeping the manuscript CSVs in `results/` separate and untouched.
+
+- **Canaries & Mini-Repos (`code/canaries/`):** `registry.py` defines the 20 pilot `CanarySpec` pairs; `build_mini_repos.py` packages them into `results/pilot/mini_repos/` (`module.py`, `usage.py`, `test_module.py`, `manifest.json`, and private `secret_bits.json`).
+- **Statistical Engine (`code/stats/audit_stats.py`):** Implements `compute_d_scores`, exact/Monte Carlo `sign_flip_permutation_test`, `empirical_null_fpr`, and `project_required_canaries`.
+- **Execution & Gate Scripts (`code/pilot/`):**
+  - `runner.py` (Python & Node.js sandboxed test harness) and `llm_client.py` (OpenAI-compatible stdlib client via `OPENAI_BASE_URL` / `OPENAI_API_KEY`).
+  - **Step 0 (zero cost, offline):** `python code/pilot/step0_verify_pilot.py` — verifies all 20 `(A, B)` pairs, builds and runs `unittest` on the 4 mini-repos, and checks FPR calibration under an 85%/15% prior bias.
+  - **Gate 1 (translation & laundering survival):** `python code/pilot/gate1_launder_survival.py --model ... --target_lang javascript --mode test_anchored` (also supports `naive_no_tests` and `adaptive_normalizer`; pass `--dry_run` for offline check).
+  - **Gate 2 (base-model prior & empirical FPR):** `python code/pilot/gate2_base_prior_fpr.py --model ... --audit_lang javascript --samples 16 --temperature 0.7`.
+  - **Gate 3 (LoRA micro fine-tuning & transfer):** `python code/pilot/gate3_micro_finetune.py` followed by `python code/pilot/gate3_eval_local_hf.py` (requires GPU + `code/requirements.txt`).
+  - **Decision Dashboard:** `python code/pilot/evaluate_go_nogo.py` aggregates Step 0 and Gates 1–3 into a Go / No-Go summary (`code/pilot/run_pilot.sh` runs Step 0, dry-runs, and the dashboard).
