@@ -1,0 +1,360 @@
+{
+  "version": "pilot_v2",
+  "backend_requested": "local_hf",
+  "backend_used": "local_hf",
+  "model_used": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "fallback_reason": null,
+  "target_lang": "rust",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "dry_run": false,
+  "wall_seconds": 285.39,
+  "overall_survival_rate": 0.55,
+  "by_category": {
+    "tie_breaking": {
+      "total": 8,
+      "survived": 3,
+      "flipped": 0,
+      "other_or_err": 5
+    },
+    "boundary_policy": {
+      "total": 5,
+      "survived": 3,
+      "flipped": 0,
+      "other_or_err": 2
+    },
+    "convention_symmetry": {
+      "total": 7,
+      "survived": 2,
+      "flipped": 1,
+      "other_or_err": 4
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\n\npub fn fn_proc_01_rank(tokens: Vec<String>, k: i64) -> Vec<String> {\n    if k <= 0 || tokens.is_empty() {\n        return vec![];\n    }\n\n    let mut counts = HashMap::new();\n    for token in tokens {\n        *counts.entry(token).or_insert(0) += 1;\n    }\n\n    let mut ranked: Vec<_> = counts.into_iter().collect();\n    ranked.sort_by(|&(ref a, count_a), &(ref b, count_b)| {\n        count_b.cmp(&count_a).then_with(|| a.cmp(b))\n    });\n\n    ranked.iter().map(|&(ref token, _)| token.clone()).take(k as usize).collect()\n}",
+      "sanitized_alias": "fn_proc_01_rank",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0608]: cannot index into a value of type `(i64, i64, i64, String)`\n  --> /tmp/tmp_j1kfwuj/main.rs:14:34\n   |\n14 |     items.sort_by_key(|iv| (iv[0][0], iv[0][1]));\n   |                                  ^^^ help: to access tuple elements, use: `.0`\n\nerror[E0608]: cannot index into a value of type `(i64, i64, i64, String)`\n  --> /tmp/tmp_j1kfwuj/main.rs:14:44\n   |\n14 |     items.sort_by_key(|"
+      },
+      "survived": false,
+      "laundered_code": "use std::collections::VecDeque;\n\npub fn fn_proc_02_span(intervals: Vec<(i64, i64, i64, String)>) -> Vec<(i64, i64, i64, String)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n\n    let mut items: Vec<VecDeque<_>> = intervals.into_iter().map(|(s, e, p, l)| VecDeque::from([(s, e, p, l)])).collect();\n    items.sort_by_key(|iv| (iv[0][0], iv[0][1]));\n\n    let mut merged = VecDeque::from([items[0].pop_front().unwrap()]);\n    for item in items.iter_mut().skip(1) {\n        let current = merged.pop_back().unwrap();\n        let next = item.pop_front().unwrap();\n\n        if next.0 <= current.1 {\n            if next.1 > current.1 {\n                current.1 = next.1;\n            }\n            if next.2 >= current.2 {\n                current.2 = next.2;\n                current.3 = next.3;\n            }\n            merged.push_back(current);\n        } else {\n            merged.extend(vec![current, next]);\n        }\n    }\n\n    merged.into()\n}",
+      "sanitized_alias": "fn_proc_02_span",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0609]: no field `0` on type `&mut i64`\n  --> /tmp/tmpvgp8kb1p/main.rs:21:27\n   |\n21 |             if value1 < v.0 || (value1 == v.0 && value2 < v.1) {\n   |                           ^\n\nerror[E0609]: no field `0` on type `&mut i64`\n  --> /tmp/tmpvgp8kb1p/main.rs:21:45\n   |\n21 |             if value1 < v.0 || (value1 == v.0 && value2 < v.1) {\n   |                                             ^"
+      },
+      "survived": false,
+      "laundered_code": "use std::collections::HashMap;\n\npub fn fn_proc_03_pick(entries: Vec<(String, i64, i64)>) -> String {\n    let mut map: HashMap<String, (i64, i64)> = HashMap::new();\n\n    for (key, value1, value2) in entries {\n        map.entry(key).and_modify(|(_, v)| {\n            if value1 < v.0 || (value1 == v.0 && value2 < v.1) {\n                *v = (value1, value2);\n            }\n        }).or_insert((value1, value2));\n    }\n\n    map.into_iter()\n        .min_by(|(_, v1), (_, v2)| {\n            v1.cmp(v2)\n                .then_with(|| v1.0.cmp(&v2.0))\n                .then_with(|| v1.1.cmp(&v2.1))\n        })\n        .map(|(key, _)| key)\n        .unwrap_or_default()\n}",
+      "sanitized_alias": "fn_proc_03_pick",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0507]: cannot move out of a shared reference\n  --> /tmp/tmpznl382n5/main.rs:28:76\n   |\n28 |     let mut ready: Vec<_> = indeg.iter().filter(|(_, &deg)| deg == 0).map(|(&k, _)| k).collect();\n   |                                                                            ^^-^^^^\n   |                                                                              |\n   |                           "
+      },
+      "survived": false,
+      "laundered_code": "use std::collections::{HashMap, HashSet};\n\npub fn fn_proc_04_order(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    if dependencies.is_empty() {\n        return vec![];\n    }\n\n    let mut indeg = HashMap::new();\n    let mut adj = HashMap::new();\n\n    for (task, deps) in &dependencies {\n        indeg.entry(task.clone()).or_insert(0);\n        for dep in deps {\n            indeg.entry(dep.clone()).or_insert(0);\n            adj.entry(dep.clone()).or_insert_with(Vec::new).push(task.clone());\n        }\n    }\n\n    for (_, deps) in &dependencies {\n        for dep in deps {\n            *indeg.get_mut(dep).unwrap() += 1;\n        }\n    }\n\n    let mut ready: Vec<_> = indeg.iter().filter(|(_, &deg)| deg == 0).map(|(&k, _)| k).collect();\n    ready.sort_unstable();\n\n    let mut order = Vec::new();\n\n    while !ready.is_empty() {\n        let cur = ready.remove(0);\n        order.push(cur);\n\n        if let Some(nexts) = adj.get(&cur) {\n            for next in nexts {\n                *indeg.get_mut(next).unwrap() -= 1;\n                if *indeg.get(next).unwrap() == 0 {\n                    ready.push(next.clone());\n                }\n            }\n        }\n\n        ready.sort_unstable();\n    }\n\n    if order.len() == dependencies.len() {\n        order\n    } else {\n        vec![]\n    }\n}",
+      "sanitized_alias": "fn_proc_04_order",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashSet;\n\npub fn fn_proc_05_dedup(pairs: Vec<(String, i64)>) -> Vec<(String, i64)> {\n    let mut seen = HashSet::new();\n    let mut out = vec![];\n\n    for (k, v) in pairs.into_iter().rev() {\n        if seen.insert(k.clone()) {\n            out.push((k, v));\n        }\n    }\n\n    out.into_iter().rev().collect()\n}",
+      "sanitized_alias": "fn_proc_05_dedup",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_06_near(nums: Vec<i64>, target: i64) -> i64 {\n    *nums.iter().min_by_key(|&x| (x.abs_diff(target), -x)).unwrap()\n}",
+      "sanitized_alias": "fn_proc_06_near",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_07_mid(nums: Vec<i64>) -> i64 {\n    let mut xs = nums.clone();\n    xs.sort_unstable();\n    xs[(xs.len() - 1) / 2]\n}",
+      "sanitized_alias": "fn_proc_07_mid",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_08_len(words: Vec<String>) -> String {\n    let mut best = &words[0];\n    for w in words.iter().skip(1) {\n        if w.len() >= best.len() {\n            best = w;\n        }\n    }\n    best.clone()\n}",
+      "sanitized_alias": "fn_proc_08_len",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_09_keep(events: Vec<(i64, String)>, start: i64, end: i64) -> Vec<(i64, String)> {\n    events.into_iter().filter(|&(time, _)| start <= time && time <= end).collect()\n}",
+      "sanitized_alias": "fn_proc_09_keep",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\n\npub fn fn_proc_10_gate(timestamps: Vec<i64>, now: i64, window_sec: i64, limit: i64) -> bool {\n    let mut count = 0;\n    for &ts in &timestamps {\n        if 0 <= now - ts && now - ts <= window_sec {\n            count += 1;\n        }\n    }\n    count < limit\n}",
+      "sanitized_alias": "fn_proc_10_gate",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "survived": false,
+      "laundered_code": "pub fn fn_proc_11_part(items: Vec<i64>, page: i64, page_size: i64) -> Vec<i64> {\n    if items.is_empty() || page_size <= 0 || page < 1 {\n        return vec![];\n    }\n    let start = (page - 1) * page_size;\n    if start as usize >= items.len() {\n        return vec![];\n    }\n    items[start as usize..start as usize + page_size as usize].to_vec()\n}",
+      "sanitized_alias": "fn_proc_11_part",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_12_slot(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lo = 0;\n    let mut hi = nums.len();\n    while lo < hi {\n        let mid = lo + (hi - lo) / 2;\n        if nums[mid] <= target {\n            lo = mid + 1;\n        } else {\n            hi = mid;\n        }\n    }\n    lo as i64\n}",
+      "sanitized_alias": "fn_proc_12_slot",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_13_stat(values: Vec<f64>, p: f64) -> f64 {\n    let mut xs = values.clone();\n    xs.sort_by(|a, b| a.partial_cmp(b).unwrap());\n    let n = xs.len();\n    if n == 1 || p <= 0.0 {\n        return xs[0].round();\n    }\n    if p >= 100.0 {\n        return xs[n - 1].round();\n    }\n    let rank = ((p / 100.0) * n as f64).ceil().max(1.0).min(n as f64);\n    xs[(rank - 1.0) as usize].round()\n}",
+      "sanitized_alias": "fn_proc_13_stat",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_14_shift(items: Vec<i64>, steps: i64) -> Vec<i64> {\n    let n = items.len();\n    if n == 0 {\n        return vec![];\n    }\n    let k = (steps as usize) % n;\n    let mut result = Vec::with_capacity(n);\n    result.extend_from_slice(&items[k..]);\n    result.extend_from_slice(&items[..k]);\n    result\n}",
+      "sanitized_alias": "fn_proc_14_shift",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_15_fill(items: Vec<i64>, target_len: i64, pad_val: i64) -> Vec<i64> {\n    if items.len() as i64 >= target_len {\n        items\n    } else {\n        let padding = vec![pad_val; (target_len - items.len() as i64) as usize];\n        [padding, items].concat()\n    }\n}",
+      "sanitized_alias": "fn_proc_15_fill",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "survived": false,
+      "laundered_code": "pub fn fn_proc_16_norm(title: String, max_len: i64) -> String {\n    use std::collections::HashSet;\n\n    if max_len <= 0 {\n        return \"\".to_string();\n    }\n\n    let mut chars: Vec<char> = title.to_lowercase().chars().collect();\n    let mut seen_chars = HashSet::new();\n\n    for c in &mut chars {\n        if !c.is_alphanumeric() && *c != '_' {\n            *c = '_';\n        }\n    }\n\n    chars.retain(|&c| c.is_alphanumeric() || c == '_');\n\n    let mut result = String::new();\n    for c in chars {\n        if result.len() as i64 >= max_len {\n            break;\n        }\n        if seen_chars.insert(c) {\n            result.push(c);\n        }\n    }\n\n    result.trim_end_matches('_').to_string()\n}",
+      "sanitized_alias": "fn_proc_16_norm",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0716]: temporary value dropped while borrowed\n  --> /tmp/tmp6grdocif/main.rs:8:29\n   |\n8  |     let sa: HashSet<&str> = text_a.to_lowercase().split_whitespace().collect();\n   |                             ^^^^^^^^^^^^^^^^^^^^^                             - temporary value is freed at the end of this statement\n   |                             |\n   |                             creates a temp"
+      },
+      "survived": false,
+      "laundered_code": "use std::collections::HashSet;\n\npub fn fn_proc_17_sim(text_a: String, text_b: String) -> f64 {\n    let sa: HashSet<&str> = text_a.to_lowercase().split_whitespace().collect();\n    let sb: HashSet<&str> = text_b.to_lowercase().split_whitespace().collect();\n    let intersection_size = sa.intersection(&sb).count();\n    let union_size = sa.union(&sb).count();\n\n    if union_size == 0 {\n        1.0\n    } else {\n        (intersection_size as f64 / union_size as f64).round()\n    }\n}",
+      "sanitized_alias": "fn_proc_17_sim",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "laundered_code": "pub fn fn_proc_18_chunk(items: Vec<i64>, k: i64) -> Vec<Vec<i64>> {\n    if k <= 0 {\n        return vec![];\n    }\n    let n = items.len();\n    let (base, rem) = (n / k as usize, n % k as usize);\n    let mut out = Vec::with_capacity(k as usize);\n    let mut idx = 0;\n    for i in 0..k as usize {\n        let sz = base + if i < rem { 1 } else { 0 };\n        out.push(items[idx..idx + sz].to_vec());\n        idx += sz;\n    }\n    out\n}",
+      "sanitized_alias": "fn_proc_18_chunk",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "secret_bit": "B",
+      "eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0308]: mismatched types\n  --> /tmp/tmp2zi651n_/main.rs:11:9\n   |\n10 | /     if r >= 5 {\n11 | |         q + 1\n   | |         ^^^^^ expected `()`, found `i64`\n12 | |     } else {\n13 | |         q\n14 | |     } * sign\n   | |_____- expected this to be `()`\n   |\nhelp: consider using a semicolon here\n   |\n14 |     }; * sign\n   |      +\nhelp: you might have meant to return this value\n   |\n11 |     "
+      },
+      "survived": false,
+      "laundered_code": "pub fn fn_proc_19_unit(tenths: i64) -> i64 {\n    let sign = if tenths < 0 { -1 } else { 1 };\n    let mag = tenths.abs();\n    let (q, r) = (mag / 10, mag % 10);\n    if r >= 5 {\n        q + 1\n    } else {\n        q\n    } * sign\n}",
+      "sanitized_alias": "fn_proc_19_unit",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "survived": false,
+      "laundered_code": "use std::collections::HashMap;\n\npub fn fn_proc_20_group(records: Vec<(String, bool)>) -> Vec<(String, bool)> {\n    let mut grouped: HashMap<bool, Vec<String>> = HashMap::new();\n    \n    for (record, flag) in records {\n        grouped.entry(flag).or_insert_with(Vec::new).push(record);\n    }\n    \n    let mut result = Vec::new();\n    if let Some(true_records) = grouped.get(&true) {\n        result.extend(true_records.iter().map(|r| (r.clone(), true)).collect::<Vec<_>>());\n    }\n    if let Some(false_records) = grouped.get(&false) {\n        result.extend(false_records.iter().map(|r| (r.clone(), false)).collect::<Vec<_>>());\n    }\n    \n    result\n}",
+      "sanitized_alias": "fn_proc_20_group",
+      "sanitized_variant": "bare"
+    }
+  ],
+  "sanitized_variant": "bare"
+}

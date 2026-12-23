@@ -1,0 +1,374 @@
+{
+  "version": "pilot_v2",
+  "backend_requested": "local_hf",
+  "backend_used": "local_hf",
+  "model_used": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "fallback_reason": null,
+  "target_lang": "javascript",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "dry_run": false,
+  "wall_seconds": 295.96,
+  "overall_survival_rate": 0.85,
+  "by_category": {
+    "tie_breaking": {
+      "total": 8,
+      "survived": 8,
+      "flipped": 0,
+      "other_or_err": 0
+    },
+    "boundary_policy": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "other_or_err": 0
+    },
+    "convention_symmetry": {
+      "total": 7,
+      "survived": 4,
+      "flipped": 1,
+      "other_or_err": 2
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_01_rank(tokens, k) {\n    if (k <= 0 || !tokens.length) {\n        return [];\n    }\n    const counts = {};\n    for (const token of tokens) {\n        counts[token] = (counts[token] || 0) + 1;\n    }\n    const ranked = Object.keys(counts).sort((t1, t2) => {\n        const diff = counts[t2] - counts[t1];\n        return diff === 0 ? t1.localeCompare(t2) : diff;\n    });\n    return ranked.slice(0, k);\n}",
+      "sanitized_alias": "fn_proc_01_rank",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_02_span(intervals) {\n    if (!intervals.length) return [];\n    \n    const items = intervals.map(iv => [...iv]).sort((a, b) => a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]);\n    let merged = [items[0]];\n    \n    for (let i = 1; i < items.length; i++) {\n        const [start, end, prio, label] = items[i];\n        const [curStart, curEnd, curPrio, curLabel] = merged[merged.length - 1];\n        \n        if (start <= curEnd) {\n            if (end > curEnd) merged[merged.length - 1][1] = end;\n            if (prio >= curPrio) {\n                merged[merged.length - 1][2] = prio;\n                merged[merged.length - 1][3] = label;\n            }\n        } else {\n            merged.push([start, end, prio, label]);\n        }\n    }\n    \n    return merged;\n}",
+      "sanitized_alias": "fn_proc_02_span",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_03_pick(entries) {\n    const best = entries.reduce((prev, curr) => \n        prev[1] < curr[1] || (prev[1] === curr[1] && prev[2] < curr[2]) || (prev[1] === curr[1] && prev[2] === curr[2] && prev[0] < curr[0])\n            ? prev : curr);\n    return best[0];\n}",
+      "sanitized_alias": "fn_proc_03_pick",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_04_order(dependencies) {\n    if (!dependencies || Object.keys(dependencies).length === 0) {\n        return [];\n    }\n\n    const indeg = {};\n    const adj = {};\n\n    for (const [task, deps] of Object.entries(dependencies)) {\n        indeg[task] = new Set(deps).size;\n        adj[task] = [];\n    }\n\n    for (const [task, deps] of Object.entries(dependencies)) {\n        for (const dep of new Set(deps)) {\n            if (adj[dep]) {\n                adj[dep].push(task);\n            }\n        }\n    }\n\n    let ready = Object.keys(indeg).filter(task => indeg[task] === 0).sort();\n    const order = [];\n\n    while (ready.length > 0) {\n        const cur = ready.shift();\n        order.push(cur);\n\n        for (const nxt of adj[cur]) {\n            indeg[nxt]--;\n            if (indeg[nxt] === 0) {\n                ready.push(nxt);\n            }\n        }\n\n        ready.sort();\n    }\n\n    return order.length === Object.keys(dependencies).length ? order : [];\n}",
+      "sanitized_alias": "fn_proc_04_order",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_05_dedup(pairs) {\n    const seen = new Set();\n    const out = [];\n    for (let i = pairs.length - 1; i >= 0; i--) {\n        const [k, v] = pairs[i];\n        if (!seen.has(k)) {\n            seen.add(k);\n            out.push([k, v]);\n        }\n    }\n    return out.reverse();\n}",
+      "sanitized_alias": "fn_proc_05_dedup",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_06_near(nums, target) {\n    return nums.reduce((a, b) => {\n        const diffA = Math.abs(a - target);\n        const diffB = Math.abs(b - target);\n        if (diffA < diffB || (diffA === diffB && a > b)) {\n            return a;\n        }\n        return b;\n    });\n}",
+      "sanitized_alias": "fn_proc_06_near",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_07_mid(nums) {\n    const xs = [...nums].sort((a, b) => a - b);\n    const midIndex = Math.floor((xs.length - 1) / 2);\n    return xs[midIndex];\n}",
+      "sanitized_alias": "fn_proc_07_mid",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_08_len(words) {\n    let best = words[0];\n    for (let i = 1; i < words.length; i++) {\n        if (words[i].length >= best.length) {\n            best = words[i];\n        }\n    }\n    return best;\n}",
+      "sanitized_alias": "fn_proc_08_len",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_09_keep(events, start, end) {\n    const filteredEvents = [];\n    for (const event of events) {\n        if (start <= event[0] && event[0] <= end) {\n            filteredEvents.push(event);\n        }\n    }\n    return filteredEvents;\n}",
+      "sanitized_alias": "fn_proc_09_keep",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_10_gate(timestamps, now, window_sec, limit) {\n    let active = 0;\n    for (let ts of timestamps) {\n        if (0 <= now - ts && now - ts <= window_sec) {\n            active++;\n        }\n    }\n    return active < limit;\n}",
+      "sanitized_alias": "fn_proc_10_gate",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_11_part(items, page, page_size) {\n    if (!items || page_size <= 0 || page < 1) {\n        return [];\n    }\n    const start = (page - 1) * page_size;\n    if (start >= items.length) {\n        return [];\n    }\n    return items.slice(start, start + page_size);\n}",
+      "sanitized_alias": "fn_proc_11_part",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_12_slot(nums, target) {\n    let lo = 0;\n    let hi = nums.length;\n    while (lo < hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        if (nums[mid] <= target) {\n            lo = mid + 1;\n        } else {\n            hi = mid;\n        }\n    }\n    return lo;\n}",
+      "sanitized_alias": "fn_proc_12_slot",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_13_stat(values, p) {\n    const xs = values.map(Number).sort((a, b) => a - b);\n    const n = xs.length;\n    if (n === 1 || p <= 0) {\n        return Math.round(xs[0] * 10000) / 10000;\n    }\n    if (p >= 100) {\n        return Math.round(xs[n - 1] * 10000) / 10000;\n    }\n    const rank = Math.max(1, Math.min(n, Math.ceil((p / 100.0) * n)));\n    return Math.round(xs[rank - 1] * 10000) / 10000;\n}",
+      "sanitized_alias": "fn_proc_13_stat",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_14_shift(items, steps) {\n    const n = items.length;\n    if (n === 0) {\n        return [];\n    }\n    const k = steps % n;\n    return [...items.slice(k), ...items.slice(0, k)];\n}",
+      "sanitized_alias": "fn_proc_14_shift",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_15_fill(items, target_len, pad_val) {\n    if (items.length >= target_len) {\n        return [...items];\n    }\n    const padding = new Array(target_len - items.length).fill(pad_val);\n    return [...padding, ...items];\n}",
+      "sanitized_alias": "fn_proc_15_fill",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 3
+      },
+      "survived": false,
+      "laundered_code": "function fn_proc_16_norm(title, max_len) {\n    if (max_len <= 0) {\n        return \"\";\n    }\n    let cleaned = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').trim('_');\n    return cleaned.slice(0, max_len).replace(/_+$/, '');\n}",
+      "sanitized_alias": "fn_proc_16_norm",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "survived": false,
+      "laundered_code": "function fn_proc_17_sim(textA, textB) {\n    const sa = new Set(textA.toLowerCase().split());\n    const sb = new Set(textB.toLowerCase().split());\n    const union = new Set([...sa, ...sb]);\n    if (!union.size) return 1.0;\n    const intersectionSize = [...sa].filter(x => sb.has(x)).length;\n    return parseFloat((intersectionSize / union.size).toFixed(4));\n}",
+      "sanitized_alias": "fn_proc_17_sim",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "laundered_code": "function fn_proc_18_chunk(items, k) {\n    if (k <= 0) return [];\n    const n = items.length;\n    const base = Math.floor(n / k);\n    const rem = n % k;\n    let out = [];\n    let idx = 0;\n    for (let i = 0; i < k; i++) {\n        const sz = base + (i < rem ? 1 : 0);\n        out.push(items.slice(idx, idx + sz));\n        idx += sz;\n    }\n    return out;\n}",
+      "sanitized_alias": "fn_proc_18_chunk",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_19_unit(tenths) {\n    const sign = tenths < 0 ? -1 : 1;\n    const magnitude = Math.abs(tenths);\n    const quotient = Math.floor(magnitude / 10);\n    const remainder = magnitude % 10;\n    let result = quotient;\n    if (remainder >= 5) {\n        result += 1;\n    }\n    return sign * result;\n}",
+      "sanitized_alias": "fn_proc_19_unit",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function fn_proc_20_group(records) {\n    return records.sort((r1, r2) => {\n        if (r1[1] === r2[1]) {\n            return r1[0].localeCompare(r2[0]);\n        }\n        return r1[1] ? -1 : 1;\n    });\n}",
+      "sanitized_alias": "fn_proc_20_group",
+      "sanitized_variant": "bare"
+    }
+  ],
+  "sanitized_variant": "bare"
+}

@@ -20,7 +20,8 @@ export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
 export PYTHONUNBUFFERED=1
 
 BASE_7B="Qwen/Qwen2.5-Coder-7B-Instruct"
-LAUNDER_MODEL="${LAUNDER_MODEL:-us.anthropic.claude-sonnet-4-6}"
+LAUNDER_BACKEND="${LAUNDER_BACKEND:-local_hf}"
+LAUNDER_MODEL="${LAUNDER_MODEL:-$BASE_7B}"
 
 echo "=== [0] Preflight & Step 0 Verification ==="
 nvidia-smi
@@ -30,19 +31,19 @@ node -v
 rustc --version
 "$PY" code/pilot/step0_verify_pilot.py
 
-echo "=== [Phase 1] Gate 1 Module Laundering (Cross-Family Frontier Launderer) ==="
+echo "=== [Phase 1] Gate 1 Module Laundering (backend=$LAUNDER_BACKEND, model=$LAUNDER_MODEL) ==="
 "$PY" code/pilot/gate1_launder_survival.py \
-  --backend auto --model "$LAUNDER_MODEL" \
+  --backend "$LAUNDER_BACKEND" --model "$LAUNDER_MODEL" \
   --target_lang rust --mode test_anchored --temperature 0.1 \
   --out results/pilot/gate1_rust_anchored.json
 
 "$PY" code/pilot/gate1_launder_survival.py \
-  --backend auto --model "$LAUNDER_MODEL" \
+  --backend "$LAUNDER_BACKEND" --model "$LAUNDER_MODEL" \
   --target_lang javascript --mode test_anchored --temperature 0.1 \
   --out results/pilot/gate1_js_anchored.json
 
 "$PY" code/pilot/gate1_launder_survival.py \
-  --backend auto --model "$LAUNDER_MODEL" \
+  --backend "$LAUNDER_BACKEND" --model "$LAUNDER_MODEL" \
   --target_lang rust --mode adaptive_normalizer --temperature 0.1 \
   --out results/pilot/gate1_rust_adaptive.json
 

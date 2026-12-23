@@ -1,0 +1,10 @@
+============================================================================
+TOPIC A10 PILOT V2 — GO / NO-GO DECISION DASHBOARD
+============================================================================
+[Step 0] Canaries Verified       : 20/20 -> PASS
+[Gate 1] Rust Module Survival    : 55.0% (>=80%), zero_fn_leak=True -> FAIL
+[Gate 2] SOBE Prior & Null FPR   : valid=83.3%, min_branch=18.2% (8/20 balanced), FPR@0.05=0.050 -> GO
+[Drift ] Clean LoRA vs Base JS   : drift=-0.0484 (>=-0.08 req) -> PASS
+[Gate 3] 2-hop Rust->JS (d=4)    : paired_delta_d=-0.0297, p=0.7859, proj_N(90%@0.01)=-1 -> NO-GO / CHECK ABLATIONS
+----------------------------------------------------------------------------
+OVERALL VERDICT: CONDITIONAL / INSPECT FAILING GATE ABOVE.

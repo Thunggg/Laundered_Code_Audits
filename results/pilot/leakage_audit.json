@@ -1,0 +1,39 @@
+{
+  "all_zero_fn_overlap": true,
+  "files": [
+    {
+      "input_file": "results/pilot/gate1_rust_anchored.json",
+      "module_out": "results/pilot/gate1_rust_anchored_sanitized_module.json",
+      "bare_out": "results/pilot/gate1_rust_anchored_sanitized_bare.json",
+      "target_lang": "rust",
+      "num_records": 20,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.013195,
+        "orig_py_vs_san_bare": 0.029282,
+        "san_module_vs_sobe_prompt_js": 0.000708,
+        "san_module_vs_sobe_prompt_py": 0.000706,
+        "san_bare_vs_sobe_prompt_js": 0.000279,
+        "san_bare_vs_sobe_prompt_py": 0.000278
+      }
+    },
+    {
+      "input_file": "results/pilot/gate1_js_anchored.json",
+      "module_out": "results/pilot/gate1_js_anchored_sanitized_module.json",
+      "bare_out": "results/pilot/gate1_js_anchored_sanitized_bare.json",
+      "target_lang": "javascript",
+      "num_records": 20,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.013908,
+        "orig_py_vs_san_bare": 0.044474,
+        "san_module_vs_sobe_prompt_js": 0.001538,
+        "san_module_vs_sobe_prompt_py": 0.001355,
+        "san_bare_vs_sobe_prompt_js": 0.000734,
+        "san_bare_vs_sobe_prompt_py": 0.000379
+      }
+    }
+  ]
+}

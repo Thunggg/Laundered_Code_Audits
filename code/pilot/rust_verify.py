@@ -208,17 +208,23 @@ def evaluate_rust_code(
             lines.append(
                 f"    let {prefix}_{idx} = std::panic::catch_unwind(|| {{ let val = {call_expr}; {ser_expr} }});\n"
                 f"    match {prefix}_{idx} {{\n"
-                + '        Ok(js) => ' + f'{prefix}_out.push(String::from("{{\"ok\":true,\"val\":") + &js + "}}"),\n'
-                + '        Err(_) => ' + f'{prefix}_out.push("{{\"ok\":false,\"error\":\"PANIC\"}}".to_string()),\n'
+                + '        Ok(js) => ' + f'{prefix}_out.push(String::from(r#"{{"ok":true,"val":"#) + &js + "}}"),\n'
+                + '        Err(_) => ' + f'{prefix}_out.push(r#"{{"ok":false,"error":"PANIC"}}"#.to_string()),\n'
                 + "    }"
             )
         return "\n".join(lines)
 
+    extra_imports = []
+    if not re.search(r"\buse\s+std::collections::(?:\{[^}]*\bHashMap\b|\*|HashMap\b)", cleaned):
+        extra_imports.append("    #[allow(unused_imports)] use std::collections::HashMap;")
+    if not re.search(r"\buse\s+std::collections::(?:\{[^}]*\bHashSet\b|\*|HashSet\b)", cleaned):
+        extra_imports.append("    #[allow(unused_imports)] use std::collections::HashSet;")
+    imports_block = ("\n".join(extra_imports) + "\n") if extra_imports else ""
+
     main_rs = (
         "#[allow(unused_imports, dead_code)]\n"
         "mod cand {\n"
-        "    #[allow(unused_imports)]\n"
-        "    use std::collections::{HashMap, HashSet};\n"
+        f"{imports_block}"
         f"{cleaned}\n"
         "}\n\n"
         "#[allow(unused_imports)]\n"
