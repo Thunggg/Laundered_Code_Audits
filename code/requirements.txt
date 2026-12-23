@@ -1,0 +1,6 @@
+# Install in a CUDA-enabled Python environment for the optional training and generation stages.
+torch>=2.6,<3
+transformers>=4.56,<5
+peft>=0.14,<1
+datasets>=3,<5
+accelerate>=1.2,<2

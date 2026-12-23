@@ -1,0 +1,15 @@
+
+\section{Measuring the Gap (RQ1)}
+\label{sec:gap}
+
+\paragraph{Paired contrasts.}
+For each base checkpoint and seed, measure each detector on exposed original, translated and unrelated branches. The audit always starts from the Python source. For each candidate, record the Jaccard overlap of lowercase word tokens in the owner code and its translation, and independently record whether its API completion reproduces the original behavior. For token sets $U,V$,
+$J(U,V)=|U\cap V|/|U\cup V|$ when the union is nonempty and $0$ otherwise. Here words are identifier or keyword tokens with underscores preserved. The paper reports the mean across attempted translations and a valid-only breakdown. Failed translation sets $J=0$ for the attempt denominator and is counted separately in the validity column. A reduction in $J$ is a surface-change diagnostic.
+
+For detector $b$, define $\Delta_b=\widehat{\mathrm{Power}}_{b,\mathrm{translated}}-\widehat{\mathrm{Power}}_{b,\mathrm{original}}$ at the fixed operating point. Each difference shares source, checkpoint revision and seed. Measure ordinary task utility alongside detection so that a drop in power can be attributed to laundering only when original-branch detection was informative and the transformed branch retained behavior. Figure~\ref{fig:gap} specifies the illustrative contrast and Appendix~\ref{app:sweeps} gives the pending plot.
+
+\paragraph{Baseline implementations.}
+We use an output-only lexical Jaccard baseline and a Code MIA comparison. The latter has an API-only shadow-score version motivated by \citet{codemi}, using normalized lexical completion features and an independent shadow calibration pool. We reserve a loss-calibrated Code MIA based on \citet{codemia} for the logprob-access diagnostic. Adaptations are named as such. The \citet{meeus} comparison prompts Python signatures and executes the continuations on original-derived test inputs, with ordinary behavior scored independently of the held-out owner policy. We record an unexposed-reference contrast as a diagnostic and freeze one output-only threshold for the public API comparison. A CodeMark-style branch uses released trigger/target transformations and the original-language query format \citep{codemark}. It has its own original and translated exposure branches at the same target quota.
+
+\noindent\textbf{RQ1 answer pending.} The paired measurements will estimate which detectors retain power relative to their unlaundered controls.
+\input{figures/fig_gap_evidence}

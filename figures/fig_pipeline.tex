@@ -1,0 +1,21 @@
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[audit diagram,x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (16,1.94);
+\node[honest,text width=2.45cm] (author) at (1.56,.72) {1. Write paired\\Python canaries};
+\node[failure,text width=2.45cm] (rewrite) at (5.77,.72) {2. Translate\\and rename};
+\node[infrastructure,text width=2.45cm] (train) at (10,.72) {3. Fine-tune with\\The Stack v2};
+\node[defense,text width=2.45cm] (audit) at (14.42,.72) {4. Probe and\\execute tests};
+\draw[boundary] (.05,.10) rectangle (3.06,1.37);
+\draw[boundary] (12.91,.10) rectangle (15.93,1.37);
+\node[panel title] at (.1,1.63) {Owner};
+\node[panel title] at (4.42,1.63) {Controlled developer simulation};
+\node[panel title] at (12.97,1.63) {Owner};
+\draw[flow] (author.east) -- node[flow label,above] {release} (rewrite.west);
+\draw[adversarial] (rewrite.east) -- node[flow label,above] {code} (train.west);
+\draw[verification] (train.east) -- node[flow label,above] {API} (audit.west);
+\end{tikzpicture}
+\caption{\textbf{The released variant crosses the owner boundary and the hidden tests stay with the owner.} Box order follows the four protocol steps. Solid lines indicate data release, dotted lines transformation, and dashed lines API verification. Dashed boxes mark the owner-controlled stages.}
+\label{fig:pipeline}
+\end{figure*}

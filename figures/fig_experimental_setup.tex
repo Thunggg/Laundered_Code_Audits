@@ -1,0 +1,21 @@
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[audit diagram,x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (16,3.20);
+\node[honest,text width=2.3cm] (data) at (1.42,2.2) {Owner code\\and filler};
+\node[failure,text width=2.4cm] (branch) at (5.4,2.2) {Original, translated,\\adaptive, unrelated};
+\node[infrastructure,text width=2.45cm] (models) at (9.65,2.2) {Two code models\\Matched updates};
+\node[defense,text width=2.45cm] (audits) at (14.47,2.2) {Baseline families\\and paired audit};
+\node[inference,text width=3.2cm] (report) at (14.05,.59) {Power, FPR, survival\\Results tables and plots};
+\node[honest,text width=2.6cm] (check) at (5.4,.59) {Execution checks\\by language};
+\draw[flow] (data.east) -- (branch.west);
+\draw[flow] (branch.east) -- (models.west);
+\draw[flow] (models.east) -- (audits.west);
+\draw[verification] (branch.south) -- (check.north);
+\draw[verification] (check.east) -- node[flow label,above] {translation outcomes} (report.west);
+\draw[verification] (audits.south) -- (14.47,1.32) -| (report.north);
+\end{tikzpicture}
+\caption{\textbf{The experiment measures translation survival separately from audit success.} Solid arrows convey inputs and checkpoints. Dashed arrows convey evaluation outputs. A matched branch differs in target exposure or transformation under a shared training schedule.}
+\label{fig:setup}
+\end{figure*}

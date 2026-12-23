@@ -1,0 +1,61 @@
+
+\newcommand{\understudy}[1]{\node[font=\footnotesize,align=center,text=aRed,fill=white,inner sep=4pt,text width=4.6cm] at (axis description cs:.53,.56)
+  {Measurements pending\\\footnotesize #1};}
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{.48\textwidth}
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.north)]
+\begin{axis}[audit plot,xmin=.65,xmax=4.35,ymin=0,ymax=1,ylabel={Power $\uparrow$},
+xtick={1,2,3,4},xticklabels={Original,Java,Go,Rust},ytick={0,.5,1},title={(a) Baseline power (RQ1)}]
+\IfFileExists{results/gap.ready}{
+\addplot[aBlue,mark=square*] table[col sep=comma,x=x,y=lexical]{results/gap.csv};
+\addplot[aRed,mark=triangle*,dashed] table[col sep=comma,x=x,y=codemia]{results/gap.csv};
+\addplot[aPurple,mark=o,dotted] table[col sep=comma,x=x,y=samelanguage]{results/gap.csv};
+\addplot[aGreen,mark=diamond*,dashdotted] table[col sep=comma,x=x,y=codemark]{results/gap.csv};
+\legend{Lexical,Code MIA,Execution,CodeMark}
+}{\understudy{Original and translated controls}}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\textwidth}
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.north)]
+\begin{axis}[audit plot,xmin=15,xmax=210,ymin=0,ymax=1,ylabel={Power $\uparrow$},
+xlabel={Canary pairs},xtick={25,50,100,200},ytick={0,.5,1},title={(b) Canary count (RQ2)}]
+\IfFileExists{results/ablation.ready}{
+\addplot[aGreen,mark=diamond*] table[col sep=comma,x=x,y=power]{results/ablation.csv};
+}{\understudy{Four nested subsets}}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+
+\medskip
+\begin{minipage}[t]{.48\textwidth}
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.north)]
+\begin{axis}[audit plot,xmin=.65,xmax=3.35,ymin=0,ymax=1,ylabel={Survival $\uparrow$},
+xtick={1,2,3},xticklabels={Java,Go,Rust},ytick={0,.5,1},title={(c) Adaptive normalization (RQ2)}]
+\IfFileExists{results/adaptive.ready}{
+\addplot[aBlue,mark=square*] table[col sep=comma,x=x,y=standard]{results/adaptive.csv};
+\addplot[aRed,mark=triangle*,dashed] table[col sep=comma,x=x,y=normalized]{results/adaptive.csv};
+\legend{Preservation,Normalization}
+}{\understudy{Ordinary and edge-case tests}}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\textwidth}
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.north)]
+\begin{axis}[audit plot,xmin=.65,xmax=3.35,ymin=0,ymax=1,ylabel={Empirical FPR $\downarrow$},
+xtick={1,2,3},xticklabels={Java,Go,Rust},ytick={0,.5,1},title={(d) Unrelated branches (RQ3)}]
+\IfFileExists{results/fpr.ready}{
+\addplot[aGreen,mark=diamond*] table[col sep=comma,x=x,y=fpr]{results/fpr.csv};
+}{\understudy{Unrelated repository panels}}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{The sweeps separate detector loss, canary budget, normalization and false positives.}
+Panel (a) pools model and seed decisions. Panel (b) pools three laundering languages and two models. Panel (c) counts each attempted translation once. Panel (d) pools unrelated repository panels and labels each panel by the matched exposure condition. \IfFileExists{results/all.ready}{}{\placeholder}}
+\label{fig:sweeps}
+\end{figure*}

@@ -1,0 +1,18 @@
+
+\section{Additional Evaluation Views}
+\label{app:sweeps}
+
+\paragraph{Reporting.}
+Table~\ref{tab:main} marks cells without completed and calibrated decisions. Figure~\ref{fig:sweeps} uses one record per audit or translation attempt with keys for source, model, seed, route, method, subset and condition. Aggregation checks the registered cohort and seed coverage.
+
+\input{figures/tab_operating}
+\input{figures/pgfplots_results}
+
+\paragraph{Low-FPR precision.}
+For independent negative audits with $x$ rejections among $n$, report the exact one-sided 95\% binomial upper bound \citep{clopper}. At $x=0$ it is $1-0.05^{1/n}$. Even 12 independent audits with zero rejections leave an upper bound above 0.22. Reaching 0.01 requires 299 such audits. Shared checkpoints or canary banks can induce dependence. For the primary panels, report raw counts and cluster labels.
+
+\paragraph{Ablations and sensitivity.}
+Lock the subset order with a seed independent of release assignment. Compare class-balanced nested counts, ordinary-only scoring and same-language prompts. Report ties, eligibility and utility loss under normalization. If the CodeMark carrier applies to only some functions, report its eligible and matched cohorts separately.
+
+\paragraph{Reproducibility checklist.}
+Archive artifact rights, repository and model revisions, source and training manifests, translation settings, compiler images, test hashes, seeds and failure logs. Release route-level denominators, attainable thresholds and per-seed outcomes after license and privacy review.

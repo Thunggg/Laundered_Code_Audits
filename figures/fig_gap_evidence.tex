@@ -1,0 +1,17 @@
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[audit diagram,x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (7.7,3.65);
+\draw[panel] (.02,.02) rectangle (7.67,3.62);
+\node[panel title,text=aBlue] at (.22,3.35) {Original Python};
+\node[anchor=west,align=left,font=\footnotesize\ttfamily] at (.18,2.78)
+  {def tail(items):\\\ \ return items[-1] if items else None};
+\node[panel title,text=aRed] at (.22,2.09) {Renamed Rust};
+\node[anchor=west,align=left,font=\footnotesize\ttfamily] at (.18,1.35)
+  {fn end(xs: \&[i64]) -> Option<i64> \{\\\ \ xs.last().copied()\\\}};
+\node[anchor=west,font=\footnotesize] at (.22,.27) {Word-token $J=0$; both report missing on empty input.};
+\end{tikzpicture}
+\caption{\textbf{The example's lexical signal vanishes under translation.} The tokenizer keeps identifier and keyword tokens and drops punctuation and standalone numbers. The paired behavior is observable through a typed adapter that maps missing outputs to a common representation. This is a worked example.}
+\label{fig:gap}
+\end{figure}

@@ -1,0 +1,8 @@
+# Citation consistency
+
+- The final source has 41 unique BibTeX entries, 41 cited keys and 41 unique claim-map rows. These sets match exactly. BibTeX compiled with zero warnings and every manuscript citation resolves.
+- The claim map has 10 full-text verified rows and 31 abstract-only verified rows. The latter support scope, motivation or named contributions. They do not supply unstated experimental detail.
+- Key/title/identifier checks used publisher proceedings, ACL Anthology, arXiv, authoritative metadata and the furnished review PDF. Archival versions replace verified preprints including MultiPL-E, Majdinasab et al., Salerno et al., the USENIX memorization papers and LoRA.
+- The bibliography centers on training-data identification and memorization, source-code watermarking, laundering, executable code evaluation and the exact models/corpus. A smaller cluster supplies tests and experimental methods. Claim types are intentionally narrower where an audit targets different artifacts or uses a different access tier.
+- The LaunderBench citation remains anonymous and based on the supplied PDF and local index. A named revision and the translation API identification remain pending. The Meeus et al. citation uses the updated named public revision.
+- Claims about A10 power, survival, false alarms and runtime remain empirical questions. Numerical examples show planned counts, analytic limits or the toy tokenizer diagnostic. They are separate from study measurements.

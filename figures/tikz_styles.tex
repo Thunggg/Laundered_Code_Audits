@@ -1,0 +1,34 @@
+
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.symbols,decorations.pathreplacing,patterns,matrix}
+\definecolor{aBlue}{HTML}{245D82}
+\definecolor{aRed}{HTML}{9D352D}
+\definecolor{aGreen}{HTML}{246549}
+\definecolor{aPurple}{HTML}{593E78}
+\definecolor{aGray}{HTML}{4A5862}
+\definecolor{aInk}{HTML}{20313C}
+\definecolor{aLine}{HTML}{C9D3DA}
+\tikzset{
+  audit diagram/.style={font=\footnotesize,text=aInk},
+  audit node/.style={draw,rounded corners=2pt,line width=.55pt,align=center,
+    minimum height=9mm,inner xsep=3pt,inner ysep=2pt},
+  honest/.style={audit node,draw=aBlue,fill=aBlue!8},
+  failure/.style={audit node,draw=aRed,fill=aRed!9},
+  defense/.style={audit node,draw=aGreen,fill=aGreen!9},
+  inference/.style={audit node,draw=aPurple,fill=aPurple!9},
+  infrastructure/.style={audit node,draw=aGray,fill=aGray!7},
+  panel/.style={draw=aLine,fill=aGray!2,rounded corners=3pt,line width=.5pt},
+  boundary/.style={draw=aGray,rounded corners=3pt,densely dashed,line width=.5pt},
+  flow/.style={-{Stealth[length=2mm,width=1.3mm]},draw=aGray,line width=.65pt,
+    shorten >=2pt,shorten <=2pt},
+  verification/.style={flow,densely dashed,draw=aGreen},
+  adversarial/.style={flow,densely dotted,draw=aRed,line width=.85pt},
+  flow label/.style={fill=white,inner sep=1pt,font=\footnotesize},
+  panel title/.style={anchor=west,font=\footnotesize\bfseries,inner sep=0pt},
+}
+\pgfplotsset{compat=1.18,
+  audit plot/.style={width=\columnwidth,height=50mm,
+    tick label style={font=\footnotesize},label style={font=\footnotesize},
+    axis line style={aGray},tick style={aGray},grid=major,
+    grid style={aLine!75},legend style={font=\footnotesize,draw=none},
+    every axis plot/.append style={thick}},
+}

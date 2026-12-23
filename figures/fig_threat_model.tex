@@ -1,0 +1,16 @@
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[audit diagram,x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (16,2.62);
+\node[honest,text width=2.9cm] (owner) at (2,.91) {Repository owner\\Private audit key};
+\node[failure,text width=3.25cm] (dev) at (8,.91) {Model developer\\Transform and train};
+\node[infrastructure,text width=2.9cm] (model) at (14,.91) {Target endpoint\\Code completions};
+\draw[flow] (owner.east) -- node[flow label,above] {public repository} (dev.west);
+\draw[adversarial] (dev.east) -- node[flow label,above] {deployed checkpoint} (model.west);
+\draw[verification] (owner.north) -- (2,2.24) -- node[flow label,above] {neutral docstrings and returned code} (14,2.24) -- (model.north);
+\draw[boundary] (.20,.28) rectangle (3.8,1.53);
+\end{tikzpicture}
+\caption{\textbf{The owner audits with public source, a private key and a generation API.} Solid lines convey released material, dotted lines convey developer-controlled deployment, and dashed lines denote verification. The dashed enclosure marks the owner's private state.}
+\label{fig:threat}
+\end{figure*}

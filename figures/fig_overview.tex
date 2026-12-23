@@ -1,0 +1,34 @@
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[audit diagram,x=1cm,y=1cm]
+  \path[use as bounding box] (0,0) rectangle (16,3.43);
+  \foreach \shift/\heading/\middle/\outcome/\middleStyle/\outcomeStyle in {
+    0/{(a) Textual audit}/{Compare with\\Python source}/{Zero lexical\\overlap}/infrastructure/failure,
+    8.11/{(b) Functional audit}/{Execute the\\Go completion}/{Quirk match\\Test $p$-value}/defense/inference} {
+    \begin{scope}[xshift=\shift cm]
+      \draw[panel] (.03,.02) rectangle (7.86,3.38);
+      \node[panel title] at (.33,3.04) {\heading};
+      \node[honest,text width=1.77cm] (src) at (1.53,2.05) {Original\\Python};
+      \node[failure,text width=1.77cm] (train) at (6.35,2.05) {Renamed\\Rust};
+      \draw[adversarial] (src.east) -- node[flow label,above] {translate and rename} (train.west);
+      \node[\middleStyle,text width=2.75cm] (check) at (2.22,.67) {\middle};
+      \node[\outcomeStyle,text width=2.25cm] (decision) at (6.03,.67) {\outcome};
+      \ifdim\shift pt=0pt
+        \draw[flow] (train.south) -- (6.35,1.36) -| (check.north);
+      \else
+        \draw[flow] (train.south) -- (6.35,1.36) --
+          node[flow label,above] {model generates Go} (2.22,1.36) -- (check.north);
+      \fi
+      \ifdim\shift pt=0pt
+        \draw[adversarial] (check.east) -- (decision.west);
+      \else
+        \draw[verification] (check.east) -- (decision.west);
+      \fi
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{\textbf{Equivalent code can lose its lexical overlap while retaining the behavior tested by a functional audit.}
+The toy Rust translation and Python source have disjoint word-token sets. In panel (b), if a model trained on the Rust translation generates a Go implementation with the released behavior, execution records a match. The test produces a repository-level $p$-value across all pairs. Solid lines connect stages, dotted lines mark laundering or failure, and the dashed line marks verification.}
+\label{fig:overview}
+\end{figure*}

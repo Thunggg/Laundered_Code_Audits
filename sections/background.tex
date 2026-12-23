@@ -1,0 +1,8 @@
+
+\section{Background}
+\label{sec:background}
+
+\paragraph{Functionality and exposure.}
+Execution agreement on a finite set of inputs measures a behavior, with coverage determined by the tests. HumanEval popularized executing generated functions against tests \citep{humeval}. MultiPL-E ports tests across programming languages \citep{multipl}. xCodeEval includes multilingual generation and translation tasks that can be judged by execution \citep{xcode}. CodeScope broadens this evaluation to multiple tasks and dimensions \citep{codescope}. Unsupervised translation work shows that models can generate code in another language \citep{transcoder}, while CodeTransOcean provides a dedicated multilingual translation benchmark \citep{transocean}. An ownership audit uses similar tools but needs a discriminator between code learned from a repository and a function that any competent model could produce.
+
+\citet{meeus} compare execution similarity on familiar and unfamiliar checkpoints, using generated tests to cover training-function logic. Their counterfactual motivates our separate original and unrelated branches. \citet{launder} match source, rewritten and filler-only training to separate auditability, evasion and source utility. We adopt their control logic for code and design an executable signature that can be read in a language absent from the exposed branch.

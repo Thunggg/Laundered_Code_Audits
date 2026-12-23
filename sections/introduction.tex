@@ -1,0 +1,17 @@
+
+\section{Introduction}
+\label{sec:intro}
+
+A Python helper returns the last number in a list and reports missing on empty input. A renamed Rust translation does the same. Figure~\ref{fig:gap} shows that a textual audit can record zero word-token overlap, even though the same empty-list policy can be implemented in Go. This is the practical gap behind \emph{Refactored, Not Removed: Functional Audits for Laundered Training Code}.
+
+\citet{meeus} detect functional memorization with execution and an unexposed reference. \citet{launder} show why prose data laundering requires matched unlaundered and unexposed controls. Code translation and identifier renaming change what an original-text audit can observe. Common programming conventions also produce execution matches through independent synthesis. An execution match alone cannot distinguish these paths.
+
+We ask whether an owner with API access can find evidence of exposure to derivatives of their repository after translation or refactoring. The owner randomly chooses which of two valid edge-case policies to implement for each function. The other policy stays private as a matched null quirk. The audit prompts use neutral docstrings and ask for code in a third language. Hidden tests assess both policies on the same output. A permutation test asks whether the model systematically favors the randomly released policies. Figure~\ref{fig:overview} contrasts the two audit paths. This design treats ordinary correctness as an eligibility condition and randomized preference as evidence of exposure.
+
+\begin{itemize}
+\item We specify a code-laundering threat model with three translation destinations and matched original, translated and unrelated training branches. These controls distinguish a weak detector from a loss of evidence under rewriting.
+\item We develop an API-only test using 200 pairs of functional canaries and matched null quirks. The paired release assignment gives a level-$0.01$ repository-level test under the no-access and label-blindness assumptions.
+\item We specify six model--language comparisons against Code MIA, same-language execution and a CodeMark-style watermark, with quirk-count and class ablations and an adaptive normalization condition.
+\end{itemize}
+
+RQ1 asks which existing audits survive laundering, RQ2 asks which functional canaries survive translation, and RQ3 estimates false positives on unrelated repositories.

@@ -1,0 +1,58 @@
+{
+  "required_core_terms": [
+    "Refactored, Not Removed",
+    "Functional Audits for Laundered Training Code",
+    "code model",
+    "owner repository",
+    "cross-language laundering",
+    "identifier renaming",
+    "functional memorization",
+    "data laundering",
+    "functional canaries",
+    "matched null quirks",
+    "API-only",
+    "third language",
+    "hidden tests",
+    "permutation",
+    "false-positive control"
+  ],
+  "required_equations": [
+    "T = sum_i (R_i - N_i)",
+    "p = Pr(Binomial(d,1/2) >= a | d)",
+    "power = rejected exposed audits / exposed audits",
+    "FPR = rejected unexposed audits / unexposed audits",
+    "survival = behavior-preserving translations / attempted translations"
+  ],
+  "required_algorithm_names": [
+    "Paired functional canary audit"
+  ],
+  "required_theorem_directions": [],
+  "required_experiment_variables": [
+    "200 Python canaries",
+    "200 withheld nulls",
+    "Java",
+    "Go",
+    "Rust",
+    "Qwen2.5-Coder-1.5B",
+    "DeepSeek-Coder-1.3B",
+    "The Stack v2",
+    "alpha=0.01",
+    "quirk type",
+    "canary count",
+    "LLM edge-case normalization"
+  ],
+  "required_baselines": [
+    "Code MIA",
+    "Meeus et al. same-language execution",
+    "CodeMark-style watermark"
+  ],
+  "forbidden_topic_drifts": [
+    "anchor reimplementation as contribution",
+    "A4 natural-language active audits",
+    "C10 MPC",
+    "new central domain or benchmark",
+    "substituted research questions",
+    "dropped ablation or adaptive stress",
+    "unmotivated theorems"
+  ]
+}

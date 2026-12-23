@@ -1,0 +1,14 @@
+
+\section{Task and Threat Model}
+\label{sec:threat}
+
+\paragraph{Parties and exposure.}
+A repository owner can release code and query a target endpoint. In the motivating setting the developer copies a GPL Python repository, translates it to Go or Rust and renames public identifiers before training. The developer chooses the training set, transformation and checkpoint. The owner observes returned completions and knows the original repository and its private tests. The owner has no access to target weights, corpus, logits or the actual translation. Our simulation adds Java as a third laundering destination. Each study checkpoint has known exposure by construction. An audit unit is one owner repository queried against one fixed endpoint with a fixed language, prompt bank, decoding budget and model version.
+
+We test exposure to at least one derivative carrying the owner's released material under a prespecified training regime. We distinguish a population of exposed endpoints from endpoints trained on unrelated code, including otherwise matched filler-only controls. Observable behavior is also compatible with exposure through public mirrors, retrieval, a teacher model or previous training. The test therefore concerns evidence of access to the released signal under an explicit null. Our experiment can attribute that signal to the injected branch because it controls these other paths.
+
+\paragraph{Adaptive developer.}
+The developer sees the public source and knows the audit family. The private release coins, alternative implementations, distinguishing inputs and test key stay with the owner. The adaptive arm uses the translation model to standardize edge-case policies while keeping ordinary behavior. We fix the policy before seeing audit results. A deployment that recognizes the audit, routes requests strategically, retrieves source on demand, or shares state with the translator can break the null assumptions. The endpoint is frozen and stateless for the study. An ordinary-test regression is a measured loss of utility even when the audit signal also disappears.
+
+\paragraph{Success criterion.}
+The owner flags an endpoint at $\alpha=0.01$ with controlled false-positive probability for a prespecified audit under the no-access null in Section~\ref{sec:method}. Our experiments require repository-level calibration data for the comparison methods, plus a separate unrelated-repository evaluation set. The scope is authorization-controlled model training and functional provenance; whether a particular use breaches a license is a separate determination.

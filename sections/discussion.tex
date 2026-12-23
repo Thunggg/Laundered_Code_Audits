@@ -1,0 +1,9 @@
+
+\section{Analysis Plan}
+\label{sec:analysis}
+
+Laundering can alter the measured signal in three places. A translation may discard an edge policy, the trained checkpoint may fail to learn a policy retained in the translation, or the endpoint may preserve it while being unable to express it in the requested audit language. We will tabulate failures in that order. First inspect translation compile rate and ordinary-case correctness. Next examine quirk survival on ordinary-correct translations. Then condition the audit analysis on the first two stages, reporting this selected analysis alongside all-attempt denominators. A conditional comparison describes the resulting subset and does not isolate a causal mediation effect.
+
+For each language, stratify the summary by quirk class, report the frequency of ties and missing outputs, and attach anonymized representative cases. A blinded reviewer assigns one primary reason to each inspected miss from a predeclared set: syntax or type mismatch, ordinary algorithm error, explicit normalization, other edge behavior, or indeterminate. A second reviewer independently labels a subset. Resolve disagreements after recording agreement, retaining the original labels. Compare the distribution of failures across original, renamed, translated and adaptive branches separately. When ordinary tests pass but the distinctive policy is erased, the agreed fallback is to report which quirk classes survive and inspect the semantics of their failure modes.
+
+The result is an audit of a repository-level signal. It is possible to detect a collection while failing to identify which files were seen. With all policies erased, the test may have little power even though the original repository contributed to training. If false positives cluster around familiar defaults, inspect whether neutral prompts or selection rules revealed which policy was public.

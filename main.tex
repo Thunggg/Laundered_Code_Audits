@@ -1,0 +1,43 @@
+
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\input{figures/tikz_styles}
+\hypersetup{pdfauthor={},pdftitle={Refactored, Not Removed: Functional Audits for Laundered Training Code}}
+\newcommand{\placeholder}{\textcolor{aRed}{Placeholder / expected trend only; replace with actual experimental results before submission.}}
+\newcommand{\pending}{\textemdash}
+\title{Refactored, Not Removed: Functional Audits for Laundered Training Code}
+\author{Anonymous}
+\begin{document}
+\maketitle
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+\input{figures/fig_overview}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/related_work}
+\input{sections/threat_model}
+\input{sections/gap_study}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/limitations}
+\input{sections/ethics}
+\bibliography{references_verified}
+\appendix
+\input{appendix/implementation_details}
+\input{appendix/additional_experiments}
+\end{document}

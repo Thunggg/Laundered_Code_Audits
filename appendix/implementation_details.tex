@@ -1,0 +1,26 @@
+
+\section{Implementation and Registration}
+\label{app:impl}
+\input{figures/fig_threat_model}
+\input{figures/fig_experimental_setup}
+
+\paragraph{An example pair.}
+A neutral contract returns the last integer for a nonempty list and permits either a missing result or the documented fallback $-1$ for an empty list. To keep the query label-blind, the audit-facing wording says that the empty-list policy is implementation-defined and specifies optional integer output. In the illustrative released variant, Python returns \texttt{None}; Rust encodes absence with \texttt{Option}; Go uses an integer and a Boolean presence flag. The alternate variant returns a present $-1$. The ordinary tests include a nonempty list ending in $-1$, so absence and a sentinel cannot be conflated. Tests normalize outputs through a typed adapter that treats missing and present-with-value as distinct outcomes. The example serves Figure~\ref{fig:overview}; it is not an experimental observation.
+
+\paragraph{Registration.}
+Freeze the contracts and test hashes before independent assignment. Keep the release ledger private. Record which variants entered each trained branch and which endpoint is queried. Include the neutral prompts, label-blind parser and normalization code in the protocol hash. Use independent reviewers to check the neutral docstrings for leaked suffixes, names, example outputs, comments and absence hints. Probe payloads contain only the neutral prompt and target-language signature. Record permissions and all pinned versions in a manifest. Figure~\ref{fig:threat} summarizes access and Figure~\ref{fig:setup} shows the data paths.
+
+\paragraph{Training record.}
+Save the checkpoint revision, tokenizer hash, train stream hash, data-order seed, optimizer setup, update count and realized token budget. Compare exposures using the same filler pool and hold fixed the number of tokens before padding. Fix the schedule without looking at audit outcomes. Store source and translation provenance separately from loggable prompt text. Each translation attempt is assigned an ID before any execution. Failed candidates are included in attempt-level survival, with separately recorded failure stages. For the adaptive arm, freeze the normalization request before any test results are available to the translator. Use a fixed-count retry policy for network errors and preserve reported failures.
+
+\paragraph{Safety of execution.}
+The runner processes model outputs as untrusted data. Use versioned, isolated compiler containers without network access or privileged host mounts. Enforce memory, process, time and output limits. Return typed outputs and failure categories for the scorer. Store compiler versions, bounded logs and checksums with the private artifacts. Probe and translator services see neither the hidden test values nor the withheld variants.
+
+\section{Derivation of the Paired Test}
+\label{app:proof}
+
+Let $\mathcal G$ contain the frozen bank, neutral requests and observed scores $(S_{i0},S_{i1})$ with the release labels removed. Under the null and the access assumptions, $A$ is uniform on $\{0,1\}^m$ conditional on $\mathcal G$. Tied pairs contribute zero regardless of $A$. Given a discordance, exactly one of the two values of $A_i$ favors the released variant. Since each such $A_i$ stays independent and fair conditional on $\mathcal G$, the number of favorable discordances is $\operatorname{Binomial}(d,1/2)$ and $T=2a-d$.
+
+For the observed $a$, the permutation $p$-value is its upper-tail mass. If the rejection set at level $\alpha$ is nonempty, let $a_\alpha$ be its smallest favorable count. The tail is nonincreasing in $a$. Conditional rejection probability is therefore $\Pr(a\ge a_\alpha\mid\mathcal G)$, the tail at $a_\alpha$, which is at most $\alpha$. If the rejection set is empty, the probability is zero. Taking the expectation over $\mathcal G$ gives the same size bound. This uses the release randomization only. Shared code conventions, coupled responses and heterogeneous pair difficulty can all change the scores while leaving the conditional argument valid.
+
+Two failure patterns are especially relevant. If the prompt exposes the released policy, $A$ can affect the unlabeled scores even without training exposure. If mirrored source is available to the endpoint, the no-access null can fail even when the immediate training branch omitted it. The audit claim is conditional on the registered null and endpoint.

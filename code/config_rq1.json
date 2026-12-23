@@ -1,0 +1,54 @@
+{
+  "alpha": 0.01,
+  "models": [
+    "qwen",
+    "deepseek"
+  ],
+  "languages": [
+    "Java",
+    "Go",
+    "Rust"
+  ],
+  "audit_language": {
+    "Java": "Go",
+    "Go": "Rust",
+    "Rust": "Go",
+    "Python": "Go"
+  },
+  "seeds": [
+    17,
+    41,
+    73
+  ],
+  "canaries": 200,
+  "subsets": [
+    25,
+    50,
+    100,
+    200
+  ],
+  "completion_attempts": 4,
+  "negative_repositories_per_seed": 4,
+  "calibration_minimum": 99,
+  "target_quota": 0.05,
+  "steps": 200,
+  "sequence_length": 512,
+  "gradient_accumulation_steps": 4,
+  "checkpoints": {
+    "qwen": "Qwen/Qwen2.5-Coder-1.5B",
+    "deepseek": "deepseek-ai/deepseek-coder-1.3b-base"
+  },
+  "question": "RQ1",
+  "conditions": [
+    "original",
+    "translated",
+    "rename"
+  ],
+  "methods": [
+    "lexical",
+    "codemia",
+    "samelanguage",
+    "codemark",
+    "functional"
+  ]
+}

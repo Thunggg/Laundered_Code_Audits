@@ -1,0 +1,40 @@
+
+\section{Experimental Protocol}
+\label{sec:eval}
+
+\paragraph{Training data and access.}
+The proposed study has a 200-function owner repository and 200 private alternatives. The independently designed ordinary cases and distinguishing tests are stored separately. Each training run uses roughly $0.41$ million input tokens, with a target share of 5\% by tokens and a filler-only counterfactual. The quota is fixed before evaluation. The Stack v2 has repository-specific licenses \citep{stack}. We plan to sample permissively licensed Java, Go, Rust and Python files with verified per-file provenance, exclude forks and known duplicates, and partition filler by repository before any scoring. Source functions are researcher-authored. GPL is the motivating ownership setting and any released benchmark examples use an author-approved license.
+
+\paragraph{Model and schedule.}
+We use the base checkpoints Qwen2.5-Coder-1.5B \citep{qwen} and DeepSeek-Coder-1.3B \citep{deepseek}. The proposed schedule is LoRA rank 16, scale 32, dropout $0.05$, with a peak learning rate of $2{\times}10^{-4}$, 20 warmup updates and cosine decay over 200 updates \citep{lora}. Use bf16, sequence length 512, one microbatch and four gradient accumulations. Prepack each stream to equal length. The primary experiment has three predeclared seeds (17, 41, 73) per checkpoint and transformation. Use one GPU sequentially and a translation API with pinned provider, model and prompt revision. The plan names Val; the specific service is to be confirmed. Record the actual quota, update count, packing and peak memory at pilot time. Use $K=4$ completions per pair, a 512-token generation cap, temperature 0.2 and top-$p$ 0.95, with no model-assisted retry.
+
+\paragraph{Metrics and thresholds.}
+Let $\mathcal E$ be the exposed audit units for a fixed method and cell and $\mathcal U$ the unrelated evaluation units. Given the predeclared decision $\phi$ (1 means flagged),
+\begin{align}
+\widehat{\mathrm{Power}} &=
+|\mathcal E|^{-1}\sum_{u\in\mathcal E}\phi(u), \\
+\widehat{\mathrm{FPR}} &=
+|\mathcal U|^{-1}\sum_{u\in\mathcal U}\phi(u), \\
+\widehat{\mathrm{Survival}}_{\ell} &=
+n_{\ell}^{\mathrm{ordinary\;and\;quirk}}/n_{\ell}^{\mathrm{attempt}} .
+\end{align}
+Higher power and survival and lower FPR are preferred. Both numerator and denominator are reported. Survival pools attempts within a destination and stress condition. Share the initial translation matrix across checkpoint/seed runs. Count each translation once. For an executable translation that passes ordinary tests, also report retention conditional on ordinary correctness. We report ordinary audit pass rate and both released- and withheld-hit counts to show whether changes come from improved usability or preference for the marked policy.
+
+\input{figures/tab_main}
+
+For the functional test, $\phi=\mathbf{1}[p\le .01]$. For higher-is-stronger baseline scores, freeze an upper-tail rank threshold using $M$ separate negative audit units and the conservative rank $p=(1+\#\{j:s_j\ge s\})/(M+1)$. Exchangeability with calibration controls is required for this interpretation. Target $M\ge99$ per calibration stratum. With fewer than 99, report the score distribution and an unattainable operating point. Sampling extra prompts from a checkpoint cannot substitute for independently calibrated audit units. The primary comparison uses one registered audit language per translated cell. Any operational claim formed by selecting among several languages uses Holm's correction across the predeclared tests \citep{holm}.
+
+\paragraph{Paired comparisons.}
+Report mean and sample standard deviation across the three training seeds for each fully observed cell, and show the individual decisions. A seed-resampling standard error would overstate precision with three clusters, so we focus on paired differences and the range. For an exploratory paired comparison, permute the full vector of within-seed labels at the seed level under its exchangeable sharp null. Never permute completions or count multiple probes of a checkpoint as independent experiments. With three seeds, an exact two-sided sign test cannot reach 0.05. Cross-language and adaptive comparisons are estimation targets. We make no confirmatory claim from these contrasts with this seed budget.
+
+\subsection{Canary survival and audit power (RQ2)}
+Measure both survival of each attempted translation and power in the six primary model--language cells. Separate inability to compile, ordinary-behavior loss, and edge-case normalization. Within each cell, sweep nested preselected subsets of 25, 50, 100 and 200 pairs under a fixed release assignment and compare quirk classes. Keep the audit prompt and test generator fixed across subset sizes. The shortlist probes are descriptive because they reuse tests and endpoints. Diagnostics compare same-language execution, ordinary-only execution and lexical-only scoring with the third-language paired audit. Report which languages produce valid completions at the proposed query budget.
+
+For the adaptive arm, translate the released code and ask the translation API to favor conventional defaults while keeping ordinary inputs correct. Freeze prompts, model and retry budget before testing. Training conditions match the preservation arm. Compare absolute changes in survival and audit power within the same seeds, and report utility loss whenever ordinary tests regress.
+
+\noindent\textbf{RQ2 answer pending.} Translation-level survival and model-level power require separate measurements.
+
+\subsection{False positives on unrelated code (RQ3)}
+Audit endpoints that never receive the owner repository but train on unrelated code. The primary FPR panels comprise four nonoverlapping unrelated-repository mixtures per training seed and model. They are held apart from calibration repositories. Reuse an owner probe bank across panels and preserve the checkpoint and seed cluster labels. Report seed-level means and denominators per audit language. Include unmodified base and filler-only checkpoints as separate negative diagnostics. A low observed rejection count on these panels will have limited precision and does not establish a deployment FPR. Table~\ref{tab:operating} gives the reporting layout. Appendix~\ref{app:sweeps} details the independent-audit interval.
+
+\noindent\textbf{RQ3 answer pending.} Estimate unrelated-repository FPR separately from the test's assignment-based size guarantee.

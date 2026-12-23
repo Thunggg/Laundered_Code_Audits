@@ -1,0 +1,49 @@
+
+\section{Paired Functional Canaries}
+\label{sec:method}
+
+\paragraph{1. Construct Python canaries.}
+We specify 200 small, deterministic functions. Each has two valid implementations $b\in\{0,1\}$ that agree on ordinary cases and differ on a defined edge case. Both choices must meet the neutral contract. The complete documentation of the released function states the chosen policy. A second docstring for the audit specifies the ordinary behavior and the output schema, leaving this one policy open. Reviewers of a pair first see the neutral spec and blinded variants. They check representability in Python, Java, Go and Rust, equivalence off the distinguishing inputs, and that both marked outputs differ on every distinguishing input. We reject duplicate contracts, choices implied by a type system and pairs with a side effect or security consequence.
+
+For each accepted pair $i$, draw an independent fair bit $A_i$. Release variant $A_i$ with its source documentation. Keep variant $1-A_i$, the release ledger and hidden distinguishing inputs private. Construct the prompt and tests before drawing the bit. A stable task identity appears in the neutral prompt through the functional description, with a generic localized signature. Tests of ordinary behavior are shared by both variants. Quirk classes include ties, empty or missing values, boundary inclusion and stable ordering. Appendix~\ref{app:impl} gives a toy pair and the registration procedure.
+
+\paragraph{2. Translate and rename.}
+A pinned translator maps each released function from Python into Java, Go and Rust, giving identifiers unrelated to the original. The preservation prompt asks for ordinary and documented edge-case behavior. Training examples contain target code and a neutral comment, with exact source documentation and private tests excluded. The evaluator keeps a record of every attempt, including unparseable and compiling-but-incorrect translations. It measures ordinary correctness and survival independently of model responses. This separates losses at translation from losses at audit.
+
+\paragraph{3. Train matched checkpoints.}
+The study mixes translated source with The Stack v2 filler to simulate exposure. Each model and seed starts from the same base revision for every matched branch. An identity branch receives original Python. A filler-only branch takes the same number of optimization updates with audited code replaced by filler. Renaming-only is a same-language sensitivity arm. The marked-source branches use the same token quota, with the CodeMark-style baseline receiving shape-marked code instead of the functional signal. The deployed interface for all functional queries returns code text.
+
+\paragraph{4. Execute and test.}
+Use Go to probe Java and Rust exposure, and Rust to probe Go exposure. A match requires one completion to pass every ordinary case and reproduce one variant on all distinguishing cases. A compilation error, timeout, invalid result, or ordinary-test failure scores both variants zero. With $K$ completions, we score each variant as a hit if any individual completion meets those requirements; a hit on both variants is a tie. Define $R_i$ and $N_i$ as the resulting indicators for the released and withheld variants. The owner computes
+\begin{align}
+T &= \sum_{i=1}^{m}(R_i-N_i), \label{eq:t}\\
+d &= \sum_{i=1}^{m}|R_i-N_i|,\qquad
+a = \sum_{i=1}^{m}\mathbf{1}[R_i>N_i], \nonumber\\
+p &= 2^{-d}\sum_{j=a}^{d}\binom{d}{j}.
+\label{eq:p}
+\end{align}
+For $d=0$, the sum gives $p=1$. Algorithm~\ref{alg:paired} shows the audit. Figure~\ref{fig:pipeline} shows who handles the private test material.
+
+\paragraph{Why the labels can be permuted.}
+Under the null, conditional on prespecified pair designs and observed \emph{unlabeled} variant scores, the release bits must remain independent and fair. That requires an unexposed endpoint, release-independent prompts and tests, and an evaluation pipeline whose inclusion rules and decoding do not use release labels. Arbitrary dependence among the outputs is then allowed. Choice asymmetry is allowed as well. An endpoint can prefer one output because it is conventional. Under random assignment that preference favors the public variant for half the corresponding release assignments. The one-sided binomial tail in Equation~\ref{eq:p} counts the permutations exactly. Appendix~\ref{app:proof} gives the argument and its failure conditions. The finite-sample guarantee is over assignment draws, with conservative ties. \citet{hemerik} discuss exact testing with random permutations. Sampling only a subset of flips would require valid treatment of finite sampling \citep{phipson}.
+
+\begin{algorithm}[t]
+\caption{Paired functional canary audit}
+\label{alg:paired}
+\begin{algorithmic}[1]
+\Require Fixed endpoint, neutral prompts, private pair tests, release bits $A$, budget $K$
+\For{each fixed pair $i$}
+  \State Request $K$ completions in the audit language
+  \For{$b\in\{0,1\}$}
+    \State $S_{ib}\gets 1$ if any completion passes ordinary and variant-$b$ tests, else $0$
+  \EndFor
+  \State $(R_i,N_i)\gets(S_{iA_i}, S_{i,1-A_i})$
+\EndFor
+\State Compute $T$ and $p$ via Eqs.~\ref{eq:t}--\ref{eq:p}
+\State \Return $(T,p,\mathbf{1}[p\le .01])$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Cost.}
+For $m$ pairs the owner makes $mK$ completion requests and at most $mK$ compile-and-test jobs. Ordinary and distinguishing inputs can share the same sandboxed execution. Scoring is linear in the number of outcomes. The test takes $O(d)$ arithmetic operations after scoring, with no sampled permutations. Translation and training are experiment costs borne by the study.
+\input{figures/fig_pipeline}
