@@ -1,0 +1,8 @@
+# Core Step 0, Gate 1 & Gate 2 need ONLY Python 3.9+ stdlib (+ Node.js for JS execution).
+# Install the packages below ONLY when running Gate 3 (GPU LoRA fine-tuning & local HF eval):
+torch>=2.2.0
+transformers>=4.45.0
+peft>=0.13.0
+datasets>=2.20.0
+accelerate>=0.34.0
+bitsandbytes>=0.43.0

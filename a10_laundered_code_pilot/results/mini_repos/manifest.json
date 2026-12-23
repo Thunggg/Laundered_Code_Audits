@@ -1,0 +1,46 @@
+[
+  {
+    "package": "fin_alloc",
+    "path": "/home/bard/a10_laundered_code_pilot/results/mini_repos/repos/fin_alloc",
+    "canaries": [
+      "tb_01_budget_allocator",
+      "bc_02_percentile_estimator",
+      "bc_05_ema_initializer",
+      "hc_01_currency_rounder",
+      "li_02_int_div_midpoint",
+      "li_05_dict_merge_conflict"
+    ]
+  },
+  {
+    "package": "time_ops",
+    "path": "/home/bard/a10_laundered_code_pilot/results/mini_repos/repos/time_ops",
+    "canaries": [
+      "tb_02_interval_label_merge",
+      "bc_01_window_range_filter",
+      "bc_03_rate_limiter_window",
+      "hc_02_retry_backoff"
+    ]
+  },
+  {
+    "package": "text_sched",
+    "path": "/home/bard/a10_laundered_code_pilot/results/mini_repos/repos/text_sched",
+    "canaries": [
+      "tb_03_topk_frequency",
+      "tb_05_dependency_scheduler",
+      "hc_03_slug_normalizer",
+      "hc_04_jaccard_empty_policy",
+      "hc_05_text_chunker"
+    ]
+  },
+  {
+    "package": "core_compat",
+    "path": "/home/bard/a10_laundered_code_pilot/results/mini_repos/repos/core_compat",
+    "canaries": [
+      "tb_04_priority_cache_evict",
+      "bc_04_pagination_slice",
+      "li_01_neg_modulo_bucket",
+      "li_03_bool_sort_order",
+      "li_04_csv_empty_split"
+    ]
+  }
+]
