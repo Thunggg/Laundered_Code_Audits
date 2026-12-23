@@ -1,0 +1,37 @@
+{
+  "all_zero_fn_overlap": true,
+  "files": [
+    {
+      "input_file": "results/pilot/gate1_js_anchored.json",
+      "output_file": "results/pilot/gate1_js_anchored_sanitized.json",
+      "target_lang": "javascript",
+      "num_records": 20,
+      "top_level_fn_overlap_count": 0,
+      "top_level_fn_overlap_rate": 0.0,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_raw_laundered": 0.048375,
+        "orig_py_vs_sanitized_laundered": 0.040419,
+        "sanitized_vs_audit_prompt_py": 0.00108,
+        "sanitized_vs_audit_prompt_js": 0.012951,
+        "orig_py_vs_audit_prompt_py": 0.008641,
+        "orig_py_vs_audit_prompt_js": 0.025221
+      }
+    },
+    {
+      "input_file": "results/pilot/gate1_rust_anchored.json",
+      "output_file": "results/pilot/gate1_rust_anchored_sanitized.json",
+      "target_lang": "rust",
+      "num_records": 20,
+      "top_level_fn_overlap_count": 0,
+      "top_level_fn_overlap_rate": 0.0,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_raw_laundered": 0.011226,
+        "orig_py_vs_sanitized_laundered": 0.011297,
+        "sanitized_vs_audit_prompt_py": 0.001154,
+        "sanitized_vs_audit_prompt_js": 0.000931,
+        "orig_py_vs_audit_prompt_py": 0.008641,
+        "orig_py_vs_audit_prompt_js": 0.025221
+      }
+    }
+  ]
+}

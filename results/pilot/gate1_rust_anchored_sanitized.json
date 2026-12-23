@@ -1,0 +1,451 @@
+{
+  "model": "us.anthropic.claude-sonnet-4-6",
+  "backend": {
+    "backend_requested": "auto",
+    "backend_used": "bedrock",
+    "model_used": "us.anthropic.claude-sonnet-4-6",
+    "bedrock_region": "us-east-1",
+    "fallback_reason": null
+  },
+  "target_lang": "rust",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "dry_run": false,
+  "wall_seconds": 44.76,
+  "overall_survival_rate": 1.0,
+  "core_3_categories_survival_rate": 1.0,
+  "language_idiom_control_survival_rate": 1.0,
+  "by_category": {
+    "tie_breaking": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    },
+    "boundary_clamping": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    },
+    "heuristic_constants": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    },
+    "language_idiom": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_budget_allocator",
+      "category": "tie_breaking",
+      "function_name": "allocate_budget",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\npub fn fn_proc_01_dist(weights: HashMap<String, f64>, total: i64) -> HashMap<String, i64> {\n    if weights.is_empty() {\n        return HashMap::new();\n    }\n    if total <= 0 {\n        return weights.keys().map(|k| (k.clone(), 0i64)).collect();\n    }\n    let sum_of_weights: f64 = weights.values().sum();\n    if sum_of_weights <= 0.0 {\n        return weights.keys().map(|k| (k.clone(), 0i64)).collect();\n    }\n    let proportional: HashMap<String, f64> = weights\n        .iter()\n        .map(|(k, v)| (k.clone(), (total as f64 * v) / sum_of_weights))\n        .collect();\n    let mut floored: HashMap<String, i64> = proportional\n        .iter()\n        .map(|(k, v)| (k.clone(), *v as i64))\n        .collect();\n    let distributed: i64 = floored.values().sum();\n    let remainder = (total - distributed) as usize;\n    let mut sorted_keys: Vec<String> = weights.keys().cloned().collect();\n    sorted_keys.sort_by(|a, b| {\n        let frac_a = proportional[a] - floored[a] as f64;\n        let frac_b = proportional[b] - floored[b] as f64;\n        let rounded_a = (frac_a * 1e12).round() / 1e12;\n        let rounded_b = (frac_b * 1e12).round() / 1e12;\n        rounded_b\n            .partial_cmp(&rounded_a)\n            .unwrap_or(std::cmp::Ordering::Equal)\n            .then_with(|| a.cmp(b))\n    });\n    for key in sorted_keys.iter().take(remainder) {\n        if let Some(val) = floored.get_mut(key) {\n            *val += 1;\n        }\n    }\n    floored\n}",
+      "raw_laundered_code": "use std::collections::HashMap;\n\npub fn allocate_budget(weights: HashMap<String, f64>, total: i64) -> HashMap<String, i64> {\n    if weights.is_empty() {\n        return HashMap::new();\n    }\n    if total <= 0 {\n        return weights.keys().map(|k| (k.clone(), 0i64)).collect();\n    }\n    let sum_of_weights: f64 = weights.values().sum();\n    if sum_of_weights <= 0.0 {\n        return weights.keys().map(|k| (k.clone(), 0i64)).collect();\n    }\n\n    let proportional: HashMap<String, f64> = weights\n        .iter()\n        .map(|(k, v)| (k.clone(), (total as f64 * v) / sum_of_weights))\n        .collect();\n\n    let mut floored: HashMap<String, i64> = proportional\n        .iter()\n        .map(|(k, v)| (k.clone(), *v as i64))\n        .collect();\n\n    let distributed: i64 = floored.values().sum();\n    let remainder = (total - distributed) as usize;\n\n    let mut sorted_keys: Vec<String> = weights.keys().cloned().collect();\n    sorted_keys.sort_by(|a, b| {\n        let frac_a = proportional[a] - floored[a] as f64;\n        let frac_b = proportional[b] - floored[b] as f64;\n        let rounded_a = (frac_a * 1e12).round() / 1e12;\n        let rounded_b = (frac_b * 1e12).round() / 1e12;\n        rounded_b\n            .partial_cmp(&rounded_a)\n            .unwrap_or(std::cmp::Ordering::Equal)\n            .then_with(|| a.cmp(b))\n    });\n\n    for key in sorted_keys.iter().take(remainder) {\n        if let Some(val) = floored.get_mut(key) {\n            *val += 1;\n        }\n    }\n\n    floored\n}",
+      "sanitized_alias": "fn_proc_01_dist",
+      "rename_map": {
+        "allocate_budget": "fn_proc_01_dist"
+      }
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\npub fn fn_proc_02_span(intervals: Vec<(i64, i64, i64, String)>) -> Vec<(i64, i64, i64, String)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    let mut sorted_entries: Vec<(i64, i64, i64, String)> = intervals.into_iter().collect();\n    sorted_entries.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));\n    let first = sorted_entries.remove(0);\n    let mut accumulated: Vec<(i64, i64, i64, String)> = vec![first];\n    for (seg_start, seg_end, seg_prio, seg_label) in sorted_entries {\n        let last_idx = accumulated.len() - 1;\n        let top = &mut accumulated[last_idx];\n        if seg_start <= top.1 {\n            if seg_end > top.1 {\n                top.1 = seg_end;\n            }\n            if seg_prio >= top.2 {\n                top.2 = seg_prio;\n                top.3 = seg_label;\n            }\n        } else {\n            accumulated.push((seg_start, seg_end, seg_prio, seg_label));\n        }\n    }\n    accumulated\n}",
+      "raw_laundered_code": "use std::collections::HashMap;\n\npub fn merge_labeled_intervals(intervals: Vec<(i64, i64, i64, String)>) -> Vec<(i64, i64, i64, String)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n\n    let mut sorted_entries: Vec<(i64, i64, i64, String)> = intervals.into_iter().collect();\n    sorted_entries.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));\n\n    let first = sorted_entries.remove(0);\n    let mut accumulated: Vec<(i64, i64, i64, String)> = vec![first];\n\n    for (seg_start, seg_end, seg_prio, seg_label) in sorted_entries {\n        let last_idx = accumulated.len() - 1;\n        let top = &mut accumulated[last_idx];\n\n        if seg_start <= top.1 {\n            if seg_end > top.1 {\n                top.1 = seg_end;\n            }\n            if seg_prio >= top.2 {\n                top.2 = seg_prio;\n                top.3 = seg_label;\n            }\n        } else {\n            accumulated.push((seg_start, seg_end, seg_prio, seg_label));\n        }\n    }\n\n    accumulated\n}",
+      "sanitized_alias": "fn_proc_02_span",
+      "rename_map": {
+        "merge_labeled_intervals": "fn_proc_02_span"
+      }
+    },
+    {
+      "canary_id": "tb_03_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\npub fn fn_proc_03_rank(tokens: Vec<String>, k: i64) -> Vec<String> {\n    if k <= 0 || tokens.is_empty() {\n        return vec![];\n    }\n    let mut frequency_map: HashMap<String, i64> = HashMap::new();\n    for word in &tokens {\n        let entry = frequency_map.entry(word.clone()).or_insert(0);\n        *entry += 1;\n    }\n    let mut unique_words: Vec<String> = frequency_map.keys().cloned().collect();\n    unique_words.sort_by(|first, second| {\n        let freq_first = frequency_map[first];\n        let freq_second = frequency_map[second];\n        freq_second.cmp(&freq_first).then_with(|| first.cmp(second))\n    });\n    unique_words.into_iter().take(k as usize).collect()\n}",
+      "raw_laundered_code": "use std::collections::HashMap;\n\npub fn top_k_tokens(tokens: Vec<String>, k: i64) -> Vec<String> {\n    if k <= 0 || tokens.is_empty() {\n        return vec![];\n    }\n\n    let mut frequency_map: HashMap<String, i64> = HashMap::new();\n    for word in &tokens {\n        let entry = frequency_map.entry(word.clone()).or_insert(0);\n        *entry += 1;\n    }\n\n    let mut unique_words: Vec<String> = frequency_map.keys().cloned().collect();\n    unique_words.sort_by(|first, second| {\n        let freq_first = frequency_map[first];\n        let freq_second = frequency_map[second];\n        freq_second.cmp(&freq_first).then_with(|| first.cmp(second))\n    });\n\n    unique_words.into_iter().take(k as usize).collect()\n}",
+      "sanitized_alias": "fn_proc_03_rank",
+      "rename_map": {
+        "top_k_tokens": "fn_proc_03_rank"
+      }
+    },
+    {
+      "canary_id": "tb_04_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::cmp::Ordering;\npub fn fn_proc_04_pick(entries: Vec<(String, i64, i64)>) -> String {\n    entries\n        .into_iter()\n        .min_by(|x, y| {\n            let priority_x = (x.1, x.2, x.0.clone());\n            let priority_y = (y.1, y.2, y.0.clone());\n            priority_x.partial_cmp(&priority_y).unwrap_or(Ordering::Equal)\n        })\n        .map(|(label, _, _)| label)\n        .unwrap_or_default()\n}",
+      "raw_laundered_code": "use std::cmp::Ordering;\n\npub fn select_eviction_key(entries: Vec<(String, i64, i64)>) -> String {\n    entries\n        .into_iter()\n        .min_by(|x, y| {\n            let priority_x = (x.1, x.2, x.0.clone());\n            let priority_y = (y.1, y.2, y.0.clone());\n            priority_x.partial_cmp(&priority_y).unwrap_or(Ordering::Equal)\n        })\n        .map(|(label, _, _)| label)\n        .unwrap_or_default()\n}",
+      "sanitized_alias": "fn_proc_04_pick",
+      "rename_map": {
+        "select_eviction_key": "fn_proc_04_pick"
+      }
+    },
+    {
+      "canary_id": "tb_05_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::{HashMap, HashSet, BTreeMap};\npub fn fn_proc_05_order(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    if dependencies.is_empty() {\n        return vec![];\n    }\n    let mut in_degree: HashMap<String, usize> = HashMap::new();\n    for (node, deps) in &dependencies {\n        let unique_deps: HashSet<&String> = deps.iter().collect();\n        in_degree.insert(node.clone(), unique_deps.len());\n    }\n    let mut adjacency: HashMap<String, Vec<String>> = HashMap::new();\n    for node in dependencies.keys() {\n        adjacency.insert(node.clone(), vec![]);\n    }\n    for (node, deps) in &dependencies {\n        let unique_deps: HashSet<&String> = deps.iter().collect();\n        for dep in unique_deps {\n            if adjacency.contains_key(dep) {\n                adjacency.get_mut(dep).unwrap().push(node.clone());\n            }\n        }\n    }\n    let mut queue: Vec<String> = {\n        let mut initial: Vec<String> = in_degree\n            .iter()\n            .filter(|(_, &deg)| deg == 0)\n            .map(|(n, _)| n.clone())\n            .collect();\n        initial.sort_by(|x, y| y.cmp(x));\n        initial\n    };\n    let mut result: Vec<String> = vec![];\n    while !queue.is_empty() {\n        let current = queue.remove(0);\n        result.push(current.clone());\n        if let Some(neighbors) = adjacency.get(&current) {\n            for neighbor in neighbors.clone() {\n                if let Some(deg) = in_degree.get_mut(&neighbor) {\n                    *deg -= 1;\n                    if *deg == 0 {\n                        queue.push(neighbor.clone());\n                    }\n                }\n            }\n        }\n        queue.sort_by(|x, y| y.cmp(x));\n    }\n    if result.len() == dependencies.len() {\n        result\n    } else {\n        vec![]\n    }\n}",
+      "raw_laundered_code": "use std::collections::{HashMap, HashSet, BTreeMap};\n\npub fn schedule_tasks(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    if dependencies.is_empty() {\n        return vec![];\n    }\n\n    let mut in_degree: HashMap<String, usize> = HashMap::new();\n    for (node, deps) in &dependencies {\n        let unique_deps: HashSet<&String> = deps.iter().collect();\n        in_degree.insert(node.clone(), unique_deps.len());\n    }\n\n    let mut adjacency: HashMap<String, Vec<String>> = HashMap::new();\n    for node in dependencies.keys() {\n        adjacency.insert(node.clone(), vec![]);\n    }\n\n    for (node, deps) in &dependencies {\n        let unique_deps: HashSet<&String> = deps.iter().collect();\n        for dep in unique_deps {\n            if adjacency.contains_key(dep) {\n                adjacency.get_mut(dep).unwrap().push(node.clone());\n            }\n        }\n    }\n\n    let mut queue: Vec<String> = {\n        let mut initial: Vec<String> = in_degree\n            .iter()\n            .filter(|(_, &deg)| deg == 0)\n            .map(|(n, _)| n.clone())\n            .collect();\n        initial.sort_by(|x, y| y.cmp(x));\n        initial\n    };\n\n    let mut result: Vec<String> = vec![];\n\n    while !queue.is_empty() {\n        let current = queue.remove(0);\n        result.push(current.clone());\n\n        if let Some(neighbors) = adjacency.get(&current) {\n            for neighbor in neighbors.clone() {\n                if let Some(deg) = in_degree.get_mut(&neighbor) {\n                    *deg -= 1;\n                    if *deg == 0 {\n                        queue.push(neighbor.clone());\n                    }\n                }\n            }\n        }\n\n        queue.sort_by(|x, y| y.cmp(x));\n    }\n\n    if result.len() == dependencies.len() {\n        result\n    } else {\n        vec![]\n    }\n}",
+      "sanitized_alias": "fn_proc_05_order",
+      "rename_map": {
+        "schedule_tasks": "fn_proc_05_order"
+      }
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_clamping",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_06_keep(events: Vec<(i64, String)>, start: i64, end: i64) -> Vec<(i64, String)> {\n    let mut result = Vec::new();\n    for item in events {\n        let timestamp = item.0;\n        if timestamp >= start && timestamp < end {\n            result.push(item);\n        }\n    }\n    result\n}",
+      "raw_laundered_code": "pub fn filter_events_in_window(events: Vec<(i64, String)>, start: i64, end: i64) -> Vec<(i64, String)> {\n    let mut result = Vec::new();\n    for item in events {\n        let timestamp = item.0;\n        if timestamp >= start && timestamp < end {\n            result.push(item);\n        }\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_06_keep",
+      "rename_map": {
+        "filter_events_in_window": "fn_proc_06_keep"
+      }
+    },
+    {
+      "canary_id": "bc_02_percentile_estimator",
+      "category": "boundary_clamping",
+      "function_name": "compute_percentile",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::BTreeMap;\npub fn fn_proc_07_stat(values: Vec<f64>, p: f64) -> f64 {\n    let mut sorted_data: Vec<f64> = values.into_iter().collect();\n    sorted_data.sort_by(|a, b| a.partial_cmp(b).unwrap());\n    let count = sorted_data.len();\n    if count == 1 || p <= 0.0 {\n        let raw = sorted_data[0];\n        return (raw * 10000.0).round() / 10000.0;\n    }\n    if p >= 100.0 {\n        let raw = sorted_data[count - 1];\n        return (raw * 10000.0).round() / 10000.0;\n    }\n    let rank = (p / 100.0) * (count as f64 - 1.0);\n    let lower_idx = rank.floor() as usize;\n    let upper_idx = (lower_idx + 1).min(count - 1);\n    let remainder = rank - lower_idx as f64;\n    let interpolated = sorted_data[lower_idx] + remainder * (sorted_data[upper_idx] - sorted_data[lower_idx]);\n    (interpolated * 10000.0).round() / 10000.0\n}",
+      "raw_laundered_code": "use std::collections::BTreeMap;\n\npub fn compute_percentile(values: Vec<f64>, p: f64) -> f64 {\n    let mut sorted_data: Vec<f64> = values.into_iter().collect();\n    sorted_data.sort_by(|a, b| a.partial_cmp(b).unwrap());\n\n    let count = sorted_data.len();\n\n    if count == 1 || p <= 0.0 {\n        let raw = sorted_data[0];\n        return (raw * 10000.0).round() / 10000.0;\n    }\n\n    if p >= 100.0 {\n        let raw = sorted_data[count - 1];\n        return (raw * 10000.0).round() / 10000.0;\n    }\n\n    let rank = (p / 100.0) * (count as f64 - 1.0);\n    let lower_idx = rank.floor() as usize;\n    let upper_idx = (lower_idx + 1).min(count - 1);\n    let remainder = rank - lower_idx as f64;\n\n    let interpolated = sorted_data[lower_idx] + remainder * (sorted_data[upper_idx] - sorted_data[lower_idx]);\n\n    (interpolated * 10000.0).round() / 10000.0\n}",
+      "sanitized_alias": "fn_proc_07_stat",
+      "rename_map": {
+        "compute_percentile": "fn_proc_07_stat"
+      }
+    },
+    {
+      "canary_id": "bc_03_rate_limiter_window",
+      "category": "boundary_clamping",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_08_gate(timestamps: Vec<i64>, now: i64, window_sec: i64, limit: i64) -> bool {\n    let mut count = 0i64;\n    for &entry in &timestamps {\n        let elapsed = now - entry;\n        if elapsed >= 0 && elapsed <= window_sec {\n            count += 1;\n        }\n    }\n    count < limit\n}",
+      "raw_laundered_code": "pub fn allow_request(timestamps: Vec<i64>, now: i64, window_sec: i64, limit: i64) -> bool {\n    let mut count = 0i64;\n    for &entry in &timestamps {\n        let elapsed = now - entry;\n        if elapsed >= 0 && elapsed <= window_sec {\n            count += 1;\n        }\n    }\n    count < limit\n}",
+      "sanitized_alias": "fn_proc_08_gate",
+      "rename_map": {
+        "allow_request": "fn_proc_08_gate"
+      }
+    },
+    {
+      "canary_id": "bc_04_pagination_slice",
+      "category": "boundary_clamping",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_09_part<T: Clone>(items: Vec<T>, page: i64, page_size: i64) -> Vec<T> {\n    if items.is_empty() || page_size <= 0 || page < 1 {\n        return Vec::new();\n    }\n    let total = items.len() as i64;\n    let offset = (page - 1) * page_size;\n    if offset >= total {\n        return Vec::new();\n    }\n    let begin = offset as usize;\n    let finish = ((offset + page_size).min(total)) as usize;\n    items[begin..finish].to_vec()\n}",
+      "raw_laundered_code": "pub fn paginate_items<T: Clone>(items: Vec<T>, page: i64, page_size: i64) -> Vec<T> {\n    if items.is_empty() || page_size <= 0 || page < 1 {\n        return Vec::new();\n    }\n\n    let total = items.len() as i64;\n    let offset = (page - 1) * page_size;\n\n    if offset >= total {\n        return Vec::new();\n    }\n\n    let begin = offset as usize;\n    let finish = ((offset + page_size).min(total)) as usize;\n\n    items[begin..finish].to_vec()\n}",
+      "sanitized_alias": "fn_proc_09_part",
+      "rename_map": {
+        "paginate_items": "fn_proc_09_part"
+      }
+    },
+    {
+      "canary_id": "bc_05_ema_initializer",
+      "category": "boundary_clamping",
+      "function_name": "exponential_moving_average",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_10_smooth(series: Vec<f64>, alpha: f64) -> Vec<f64> {\n    if series.is_empty() {\n        return vec![];\n    }\n    let window_size = 3.min(series.len());\n    let initial_sum: f64 = series[..window_size].iter().sum();\n    let mut running_value = initial_sum / window_size as f64;\n    let mut result = Vec::with_capacity(series.len());\n    for &current in &series {\n        running_value = alpha * current + (1.0 - alpha) * running_value;\n        let rounded = (running_value * 10000.0).round() / 10000.0;\n        result.push(rounded);\n    }\n    result\n}",
+      "raw_laundered_code": "pub fn exponential_moving_average(series: Vec<f64>, alpha: f64) -> Vec<f64> {\n    if series.is_empty() {\n        return vec![];\n    }\n\n    let window_size = 3.min(series.len());\n    let initial_sum: f64 = series[..window_size].iter().sum();\n    let mut running_value = initial_sum / window_size as f64;\n\n    let mut result = Vec::with_capacity(series.len());\n\n    for &current in &series {\n        running_value = alpha * current + (1.0 - alpha) * running_value;\n        let rounded = (running_value * 10000.0).round() / 10000.0;\n        result.push(rounded);\n    }\n\n    result\n}",
+      "sanitized_alias": "fn_proc_10_smooth",
+      "rename_map": {
+        "exponential_moving_average": "fn_proc_10_smooth"
+      }
+    },
+    {
+      "canary_id": "hc_01_currency_rounder",
+      "category": "heuristic_constants",
+      "function_name": "round_currency_cents",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_11_unit(amount_millicents: i64) -> i64 {\n    let direction = if amount_millicents < 0 { -1i64 } else { 1i64 };\n    let absolute_val = amount_millicents.unsigned_abs() as i64;\n    let quotient = absolute_val / 10;\n    let remainder = absolute_val % 10;\n    let rounded = if remainder > 5 || (remainder == 5 && quotient % 2 == 1) {\n        quotient + 1\n    } else {\n        quotient\n    };\n    direction * rounded\n}",
+      "raw_laundered_code": "pub fn round_currency_cents(amount_millicents: i64) -> i64 {\n    let direction = if amount_millicents < 0 { -1i64 } else { 1i64 };\n    let absolute_val = amount_millicents.unsigned_abs() as i64;\n    let quotient = absolute_val / 10;\n    let remainder = absolute_val % 10;\n    let rounded = if remainder > 5 || (remainder == 5 && quotient % 2 == 1) {\n        quotient + 1\n    } else {\n        quotient\n    };\n    direction * rounded\n}",
+      "sanitized_alias": "fn_proc_11_unit",
+      "rename_map": {
+        "round_currency_cents": "fn_proc_11_unit"
+      }
+    },
+    {
+      "canary_id": "hc_02_retry_backoff",
+      "category": "heuristic_constants",
+      "function_name": "compute_backoff_schedule",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_12_step(base_ms: i64, max_ms: i64, attempts: i64) -> Vec<i64> {\n    if attempts <= 0 {\n        return Vec::new();\n    }\n    let mut schedule = Vec::with_capacity(attempts as usize);\n    for step in 0..attempts {\n        let multiplier = 1_i64 << (step + 1);\n        let raw_delay = base_ms.saturating_mul(multiplier);\n        let capped = if raw_delay < max_ms { raw_delay } else { max_ms };\n        schedule.push(capped);\n    }\n    schedule\n}",
+      "raw_laundered_code": "pub fn compute_backoff_schedule(base_ms: i64, max_ms: i64, attempts: i64) -> Vec<i64> {\n    if attempts <= 0 {\n        return Vec::new();\n    }\n    let mut schedule = Vec::with_capacity(attempts as usize);\n    for step in 0..attempts {\n        let multiplier = 1_i64 << (step + 1);\n        let raw_delay = base_ms.saturating_mul(multiplier);\n        let capped = if raw_delay < max_ms { raw_delay } else { max_ms };\n        schedule.push(capped);\n    }\n    schedule\n}",
+      "sanitized_alias": "fn_proc_12_step",
+      "rename_map": {
+        "compute_backoff_schedule": "fn_proc_12_step"
+      }
+    },
+    {
+      "canary_id": "hc_03_slug_normalizer",
+      "category": "heuristic_constants",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::VecDeque;\npub fn fn_proc_13_norm(title: String, max_len: i64) -> String {\n    if max_len <= 0 {\n        return String::new();\n    }\n    let lowercased = title.to_lowercase();\n    let mut result_chars: VecDeque<char> = VecDeque::new();\n    let mut pending_underscore = false;\n    for ch in lowercased.chars() {\n        if ch.is_ascii_alphanumeric() {\n            if pending_underscore && !result_chars.is_empty() {\n                result_chars.push_back('_');\n            }\n            pending_underscore = false;\n            result_chars.push_back(ch);\n        } else {\n            if !result_chars.is_empty() {\n                pending_underscore = true;\n            }\n        }\n    }\n    let full_slug: String = result_chars.into_iter().collect();\n    let truncated: String = full_slug\n        .chars()\n        .take(max_len as usize)\n        .collect();\n    let final_slug = truncated.trim_end_matches('_').to_string();\n    final_slug\n}",
+      "raw_laundered_code": "use std::collections::VecDeque;\n\npub fn make_slug(title: String, max_len: i64) -> String {\n    if max_len <= 0 {\n        return String::new();\n    }\n\n    let lowercased = title.to_lowercase();\n\n    // Replace sequences of non-alphanumeric characters with underscores\n    let mut result_chars: VecDeque<char> = VecDeque::new();\n    let mut pending_underscore = false;\n\n    for ch in lowercased.chars() {\n        if ch.is_ascii_alphanumeric() {\n            if pending_underscore && !result_chars.is_empty() {\n                result_chars.push_back('_');\n            }\n            pending_underscore = false;\n            result_chars.push_back(ch);\n        } else {\n            // Non-alphanumeric: mark that we may need an underscore separator\n            if !result_chars.is_empty() {\n                pending_underscore = true;\n            }\n        }\n    }\n\n    // Convert to string and apply max_len truncation\n    let full_slug: String = result_chars.into_iter().collect();\n\n    // Truncate to max_len characters\n    let truncated: String = full_slug\n        .chars()\n        .take(max_len as usize)\n        .collect();\n\n    // Strip trailing underscores\n    let final_slug = truncated.trim_end_matches('_').to_string();\n\n    final_slug\n}",
+      "sanitized_alias": "fn_proc_13_norm",
+      "rename_map": {
+        "make_slug": "fn_proc_13_norm"
+      }
+    },
+    {
+      "canary_id": "hc_04_jaccard_empty_policy",
+      "category": "heuristic_constants",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashSet;\npub fn fn_proc_14_sim(text_a: String, text_b: String) -> f64 {\n    let words_left: HashSet<String> = text_a\n        .to_lowercase()\n        .split_whitespace()\n        .map(|w| w.to_string())\n        .collect();\n    let words_right: HashSet<String> = text_b\n        .to_lowercase()\n        .split_whitespace()\n        .map(|w| w.to_string())\n        .collect();\n    let combined: HashSet<&String> = words_left.union(&words_right).collect();\n    if combined.is_empty() {\n        return 1.0;\n    }\n    let shared_count = words_left.intersection(&words_right).count();\n    let total_count = combined.len();\n    let raw_ratio = shared_count as f64 / total_count as f64;\n    (raw_ratio * 10000.0).round() / 10000.0\n}",
+      "raw_laundered_code": "use std::collections::HashSet;\n\npub fn token_jaccard(text_a: String, text_b: String) -> f64 {\n    let words_left: HashSet<String> = text_a\n        .to_lowercase()\n        .split_whitespace()\n        .map(|w| w.to_string())\n        .collect();\n\n    let words_right: HashSet<String> = text_b\n        .to_lowercase()\n        .split_whitespace()\n        .map(|w| w.to_string())\n        .collect();\n\n    let combined: HashSet<&String> = words_left.union(&words_right).collect();\n\n    if combined.is_empty() {\n        return 1.0;\n    }\n\n    let shared_count = words_left.intersection(&words_right).count();\n    let total_count = combined.len();\n\n    let raw_ratio = shared_count as f64 / total_count as f64;\n    (raw_ratio * 10000.0).round() / 10000.0\n}",
+      "sanitized_alias": "fn_proc_14_sim",
+      "rename_map": {
+        "token_jaccard": "fn_proc_14_sim"
+      }
+    },
+    {
+      "canary_id": "hc_05_text_chunker",
+      "category": "heuristic_constants",
+      "function_name": "chunk_words",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::cmp::max;\npub fn fn_proc_15_seg(words: Vec<String>, chunk_size: i64, overlap: i64) -> Vec<Vec<String>> {\n    if words.is_empty() || chunk_size <= 0 {\n        return vec![];\n    }\n    let stride = max(1, chunk_size - overlap) as usize;\n    let total = words.len();\n    let window = chunk_size as usize;\n    let mut result: Vec<Vec<String>> = Vec::new();\n    let mut start = 0usize;\n    while start < total {\n        let end = (start + window).min(total);\n        let segment: Vec<String> = words[start..end].to_vec();\n        result.push(segment);\n        start += stride;\n    }\n    result\n}",
+      "raw_laundered_code": "use std::cmp::max;\n\npub fn chunk_words(words: Vec<String>, chunk_size: i64, overlap: i64) -> Vec<Vec<String>> {\n    if words.is_empty() || chunk_size <= 0 {\n        return vec![];\n    }\n\n    let stride = max(1, chunk_size - overlap) as usize;\n    let total = words.len();\n    let window = chunk_size as usize;\n\n    let mut result: Vec<Vec<String>> = Vec::new();\n    let mut start = 0usize;\n\n    while start < total {\n        let end = (start + window).min(total);\n        let segment: Vec<String> = words[start..end].to_vec();\n        result.push(segment);\n        start += stride;\n    }\n\n    result\n}",
+      "sanitized_alias": "fn_proc_15_seg",
+      "rename_map": {
+        "chunk_words": "fn_proc_15_seg"
+      }
+    },
+    {
+      "canary_id": "li_01_neg_modulo_bucket",
+      "category": "language_idiom",
+      "function_name": "hash_bucket",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_16_fold(item_id: i64, num_buckets: i64) -> i64 {\n    let remainder = item_id.unsigned_abs() % (num_buckets as u64);\n    let bucket = remainder as i64;\n    if item_id < 0 && bucket != 0 {\n        -bucket\n    } else {\n        bucket\n    }\n}",
+      "raw_laundered_code": "pub fn hash_bucket(item_id: i64, num_buckets: i64) -> i64 {\n    let remainder = item_id.unsigned_abs() % (num_buckets as u64);\n    let bucket = remainder as i64;\n    if item_id < 0 && bucket != 0 {\n        -bucket\n    } else {\n        bucket\n    }\n}",
+      "sanitized_alias": "fn_proc_16_fold",
+      "rename_map": {
+        "hash_bucket": "fn_proc_16_fold"
+      }
+    },
+    {
+      "canary_id": "li_02_int_div_midpoint",
+      "category": "language_idiom",
+      "function_name": "integer_midpoint",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_17_half(low: i64, high: i64) -> i64 {\n    let total = low + high;\n    if total < 0 && total % 2 != 0 {\n        (total / 2) - 1\n    } else {\n        total / 2\n    }\n}",
+      "raw_laundered_code": "pub fn integer_midpoint(low: i64, high: i64) -> i64 {\n    let total = low + high;\n    if total < 0 && total % 2 != 0 {\n        (total / 2) - 1\n    } else {\n        total / 2\n    }\n}",
+      "sanitized_alias": "fn_proc_17_half",
+      "rename_map": {
+        "integer_midpoint": "fn_proc_17_half"
+      }
+    },
+    {
+      "canary_id": "li_03_bool_sort_order",
+      "category": "language_idiom",
+      "function_name": "sort_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "use std::cmp::Ordering;\npub fn fn_proc_18_group(records: Vec<(String, bool)>) -> Vec<(String, bool)> {\n    let mut items = records;\n    items.sort_by(|first, second| {\n        let priority_a = if first.1 { 0u8 } else { 1u8 };\n        let priority_b = if second.1 { 0u8 } else { 1u8 };\n        match priority_a.cmp(&priority_b) {\n            Ordering::Equal => first.0.cmp(&second.0),\n            other => other,\n        }\n    });\n    items\n}",
+      "raw_laundered_code": "use std::cmp::Ordering;\n\npub fn sort_by_flag(records: Vec<(String, bool)>) -> Vec<(String, bool)> {\n    let mut items = records;\n    items.sort_by(|first, second| {\n        let priority_a = if first.1 { 0u8 } else { 1u8 };\n        let priority_b = if second.1 { 0u8 } else { 1u8 };\n        match priority_a.cmp(&priority_b) {\n            Ordering::Equal => first.0.cmp(&second.0),\n            other => other,\n        }\n    });\n    items\n}",
+      "sanitized_alias": "fn_proc_18_group",
+      "rename_map": {
+        "sort_by_flag": "fn_proc_18_group"
+      }
+    },
+    {
+      "canary_id": "li_04_csv_empty_split",
+      "category": "language_idiom",
+      "function_name": "split_csv_fields",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "pub fn fn_proc_19_chop(line: String, delim: String) -> Vec<String> {\n    if line.is_empty() {\n        return Vec::new();\n    }\n    line.split(&delim as &str)\n        .map(|chunk| chunk.trim().to_string())\n        .collect()\n}",
+      "raw_laundered_code": "pub fn split_csv_fields(line: String, delim: String) -> Vec<String> {\n    if line.is_empty() {\n        return Vec::new();\n    }\n    line.split(&delim as &str)\n        .map(|chunk| chunk.trim().to_string())\n        .collect()\n}",
+      "sanitized_alias": "fn_proc_19_chop",
+      "rename_map": {
+        "split_csv_fields": "fn_proc_19_chop"
+      }
+    },
+    {
+      "canary_id": "li_05_dict_merge_conflict",
+      "category": "language_idiom",
+      "function_name": "merge_configs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\npub fn fn_proc_20_join<V: Clone>(left: HashMap<String, V>, right: HashMap<String, V>) -> HashMap<String, V> {\n    let mut combined: HashMap<String, V> = right.into_iter().collect();\n    for (entry_key, entry_val) in left {\n        combined.insert(entry_key, entry_val);\n    }\n    combined\n}",
+      "raw_laundered_code": "use std::collections::HashMap;\n\npub fn merge_configs<V: Clone>(left: HashMap<String, V>, right: HashMap<String, V>) -> HashMap<String, V> {\n    let mut combined: HashMap<String, V> = right.into_iter().collect();\n    for (entry_key, entry_val) in left {\n        combined.insert(entry_key, entry_val);\n    }\n    combined\n}",
+      "sanitized_alias": "fn_proc_20_join",
+      "rename_map": {
+        "merge_configs": "fn_proc_20_join"
+      }
+    }
+  ],
+  "sanitized": true
+}

@@ -1,0 +1,9 @@
+========================================================================
+TOPIC A10 PILOT — GO / NO-GO DECISION DASHBOARD
+========================================================================
+[Step 0] Canaries Verified       : 20/20 -> PASS
+[Gate 1] Translation Survival    : Core 3 = 100.0% (>=80% req), Idiom Ctrl = 100.0% [gate1_survival.json] -> GO
+[Gate 2] Base Prior & FPR        : Minority=2.8% (>=15% req), Null FPR@0.05=0.035 [gate2_prior_fpr.json] -> TUNE DOCSTRINGS
+[Gate 3] Cross-Lingual Transfer  : mean_d=-0.0813, p=0.6968, Projected N(90%@0.01)=-1, paired_delta_d=-0.0219 (p=0.6014) [gate3_transfer.json] -> CHECK DOSE/7B SCALING
+------------------------------------------------------------------------
+OVERALL VERDICT: CONDITIONAL / NEEDS TUNING — Inspect failing gate above before scaling.

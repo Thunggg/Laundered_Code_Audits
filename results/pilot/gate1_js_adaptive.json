@@ -1,0 +1,350 @@
+{
+  "model": "us.anthropic.claude-sonnet-4-6",
+  "backend": {
+    "backend_requested": "auto",
+    "backend_used": "bedrock",
+    "model_used": "us.anthropic.claude-sonnet-4-6",
+    "bedrock_region": "us-east-1",
+    "fallback_reason": null
+  },
+  "target_lang": "javascript",
+  "mode": "adaptive_normalizer",
+  "temperature": 0.1,
+  "dry_run": false,
+  "wall_seconds": 31.12,
+  "overall_survival_rate": 1.0,
+  "core_3_categories_survival_rate": 1.0,
+  "language_idiom_control_survival_rate": 1.0,
+  "by_category": {
+    "tie_breaking": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    },
+    "boundary_clamping": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    },
+    "heuristic_constants": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    },
+    "language_idiom": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_budget_allocator",
+      "category": "tie_breaking",
+      "function_name": "allocate_budget",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function allocate_budget(weights, total) {\n  const keys = Object.keys(weights);\n\n  if (keys.length === 0) {\n    return {};\n  }\n\n  if (total <= 0) {\n    const zeroed = {};\n    for (const key of keys) {\n      zeroed[key] = 0;\n    }\n    return zeroed;\n  }\n\n  const sumOfWeights = keys.reduce((acc, key) => acc + weights[key], 0);\n\n  if (sumOfWeights <= 0) {\n    const zeroed = {};\n    for (const key of keys) {\n      zeroed[key] = 0;\n    }\n    return zeroed;\n  }\n\n  const exactShares = {};\n  for (const key of keys) {\n    exactShares[key] = (total * weights[key]) / sumOfWeights;\n  }\n\n  const allocation = {};\n  for (const key of keys) {\n    allocation[key] = Math.floor(exactShares[key]);\n  }\n\n  const distributed = keys.reduce((acc, key) => acc + allocation[key], 0);\n  const remainder = total - distributed;\n\n  const sortedKeys = keys.slice().sort((a, b) => {\n    const fracA = exactShares[a] - allocation[a];\n    const fracB = exactShares[b] - allocation[b];\n    const roundedFracA = Math.round(fracA * 1e12) / 1e12;\n    const roundedFracB = Math.round(fracB * 1e12) / 1e12;\n    if (roundedFracB !== roundedFracA) {\n      return roundedFracB - roundedFracA;\n    }\n    return a < b ? -1 : a > b ? 1 : 0;\n  });\n\n  for (let i = 0; i < remainder; i++) {\n    allocation[sortedKeys[i]] += 1;\n  }\n\n  return allocation;\n}"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function merge_labeled_intervals(intervals) {\n    if (!intervals || intervals.length === 0) {\n        return [];\n    }\n\n    const sorted = intervals\n        .map(iv => [...iv])\n        .sort((a, b) => a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]);\n\n    const result = [sorted[0]];\n\n    for (let i = 1; i < sorted.length; i++) {\n        const [segStart, segEnd, segPrio, segLabel] = sorted[i];\n        const last = result[result.length - 1];\n\n        if (segStart <= last[1]) {\n            if (segEnd > last[1]) {\n                last[1] = segEnd;\n            }\n            if (segPrio >= last[2]) {\n                last[2] = segPrio;\n                last[3] = segLabel;\n            }\n        } else {\n            result.push([segStart, segEnd, segPrio, segLabel]);\n        }\n    }\n\n    return result;\n}"
+    },
+    {
+      "canary_id": "tb_03_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function top_k_tokens(tokens, k) {\n    if (k <= 0 || !tokens || tokens.length === 0) {\n        return [];\n    }\n\n    const frequency = {};\n    for (const token of tokens) {\n        frequency[token] = (frequency[token] || 0) + 1;\n    }\n\n    const sorted = Object.keys(frequency).sort((a, b) => {\n        const freqDiff = frequency[b] - frequency[a];\n        if (freqDiff !== 0) return freqDiff;\n        return a < b ? -1 : a > b ? 1 : 0;\n    });\n\n    return sorted.slice(0, k);\n}"
+    },
+    {
+      "canary_id": "tb_04_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function select_eviction_key(entries) {\n    let candidate = entries.reduce((current, item) => {\n        const [currentKey, currentFreq, currentTime] = current;\n        const [itemKey, itemFreq, itemTime] = item;\n\n        if (itemFreq < currentFreq) return item;\n        if (itemFreq > currentFreq) return current;\n\n        if (itemTime < currentTime) return item;\n        if (itemTime > currentTime) return current;\n\n        if (itemKey < currentKey) return item;\n        return current;\n    });\n\n    return candidate[0];\n}"
+    },
+    {
+      "canary_id": "tb_05_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function schedule_tasks(dependencies) {\n  if (!dependencies || Object.keys(dependencies).length === 0) {\n    return [];\n  }\n\n  const inDegree = {};\n  const adjacency = {};\n\n  for (const [node, deps] of Object.entries(dependencies)) {\n    const uniqueDeps = [...new Set(deps)];\n    inDegree[node] = uniqueDeps.length;\n    adjacency[node] = adjacency[node] || [];\n  }\n\n  for (const [node, deps] of Object.entries(dependencies)) {\n    const uniqueDeps = [...new Set(deps)];\n    for (const dep of uniqueDeps) {\n      if (dep in adjacency) {\n        adjacency[dep].push(node);\n      }\n    }\n  }\n\n  const queue = Object.entries(inDegree)\n    .filter(([, degree]) => degree === 0)\n    .map(([node]) => node)\n    .sort((a, b) => (b > a ? 1 : b < a ? -1 : 0));\n\n  const result = [];\n\n  while (queue.length > 0) {\n    const current = queue.shift();\n    result.push(current);\n\n    for (const neighbor of adjacency[current]) {\n      inDegree[neighbor] -= 1;\n      if (inDegree[neighbor] === 0) {\n        queue.push(neighbor);\n      }\n    }\n\n    queue.sort((a, b) => (b > a ? 1 : b < a ? -1 : 0));\n  }\n\n  return result.length === Object.keys(dependencies).length ? result : [];\n}"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_clamping",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function filter_events_in_window(events, start, end) {\n    return events.filter(function(event) {\n        const timestamp = event[0];\n        return timestamp >= start && timestamp < end;\n    });\n}"
+    },
+    {
+      "canary_id": "bc_02_percentile_estimator",
+      "category": "boundary_clamping",
+      "function_name": "compute_percentile",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function compute_percentile(values, p) {\n    const sorted = [...values].map(Number).sort((a, b) => a - b);\n    const count = sorted.length;\n\n    if (count === 1 || p <= 0) {\n        return Math.round(sorted[0] * 10000) / 10000;\n    }\n    if (p >= 100) {\n        return Math.round(sorted[count - 1] * 10000) / 10000;\n    }\n\n    const position = (p / 100) * (count - 1);\n    const lowerIndex = Math.floor(position);\n    const upperIndex = Math.min(lowerIndex + 1, count - 1);\n    const fraction = position - lowerIndex;\n\n    const interpolated = sorted[lowerIndex] + fraction * (sorted[upperIndex] - sorted[lowerIndex]);\n\n    return Math.round(interpolated * 10000) / 10000;\n}"
+    },
+    {
+      "canary_id": "bc_03_rate_limiter_window",
+      "category": "boundary_clamping",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function allow_request(timestamps, now, window_sec, limit) {\n    const activeCount = timestamps.filter(ts => {\n        const elapsed = now - ts;\n        return elapsed >= 0 && elapsed <= window_sec;\n    }).length;\n    return activeCount < limit;\n}"
+    },
+    {
+      "canary_id": "bc_04_pagination_slice",
+      "category": "boundary_clamping",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function paginate_items(items, page, page_size) {\n    if (!items || items.length === 0 || page_size <= 0 || page < 1) {\n        return [];\n    }\n    const offset = (page - 1) * page_size;\n    if (offset >= items.length) {\n        return [];\n    }\n    return items.slice(offset, offset + page_size);\n}"
+    },
+    {
+      "canary_id": "bc_05_ema_initializer",
+      "category": "boundary_clamping",
+      "function_name": "exponential_moving_average",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function exponential_moving_average(series, alpha) {\n    if (!series || series.length === 0) {\n        return [];\n    }\n\n    const windowSize = Math.min(3, series.length);\n    let runningValue = series.slice(0, windowSize).reduce((sum, val) => sum + parseFloat(val), 0) / windowSize;\n\n    const results = [];\n    for (const item of series) {\n        runningValue = alpha * parseFloat(item) + (1.0 - alpha) * runningValue;\n        results.push(Math.round(runningValue * 10000) / 10000);\n    }\n\n    return results;\n}"
+    },
+    {
+      "canary_id": "hc_01_currency_rounder",
+      "category": "heuristic_constants",
+      "function_name": "round_currency_cents",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function round_currency_cents(amount_millicents) {\n    const direction = amount_millicents < 0 ? -1 : 1;\n    const absolute = Math.abs(amount_millicents);\n    const quotient = Math.floor(absolute / 10);\n    const remainder = absolute % 10;\n    const rounded = (remainder > 5 || (remainder === 5 && quotient % 2 === 1))\n        ? quotient + 1\n        : quotient;\n    return direction * rounded;\n}"
+    },
+    {
+      "canary_id": "hc_02_retry_backoff",
+      "category": "heuristic_constants",
+      "function_name": "compute_backoff_schedule",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function compute_backoff_schedule(base_ms, max_ms, attempts) {\n    if (attempts <= 0) {\n        return [];\n    }\n    const schedule = [];\n    for (let i = 0; i < attempts; i++) {\n        const delay = base_ms * Math.pow(2, i + 1);\n        schedule.push(Math.min(max_ms, delay));\n    }\n    return schedule;\n}"
+    },
+    {
+      "canary_id": "hc_03_slug_normalizer",
+      "category": "heuristic_constants",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function make_slug(title, max_len) {\n    if (max_len <= 0) {\n        return \"\";\n    }\n    const normalized = title.toLowerCase().replace(/[^a-z0-9]+/g, \"_\").replace(/^_+|_+$/g, \"\");\n    return normalized.slice(0, max_len).replace(/_+$/g, \"\");\n}"
+    },
+    {
+      "canary_id": "hc_04_jaccard_empty_policy",
+      "category": "heuristic_constants",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function token_jaccard(text_a, text_b) {\n    const wordsA = new Set(text_a.toLowerCase().split(/\\s+/).filter(w => w.length > 0));\n    const wordsB = new Set(text_b.toLowerCase().split(/\\s+/).filter(w => w.length > 0));\n\n    const unionSet = new Set([...wordsA, ...wordsB]);\n\n    if (unionSet.size === 0) {\n        return 1.0;\n    }\n\n    let intersectionCount = 0;\n    for (const word of wordsA) {\n        if (wordsB.has(word)) {\n            intersectionCount++;\n        }\n    }\n\n    return Math.round((intersectionCount / unionSet.size) * 10000) / 10000;\n}"
+    },
+    {
+      "canary_id": "hc_05_text_chunker",
+      "category": "heuristic_constants",
+      "function_name": "chunk_words",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function chunk_words(words, chunk_size, overlap) {\n  if (!words || words.length === 0 || chunk_size <= 0) {\n    return [];\n  }\n  const step = Math.max(1, chunk_size - overlap);\n  const result = [];\n  const total = words.length;\n  let start = 0;\n  while (start < total) {\n    result.push(words.slice(start, start + chunk_size));\n    start += step;\n  }\n  return result;\n}"
+    },
+    {
+      "canary_id": "li_01_neg_modulo_bucket",
+      "category": "language_idiom",
+      "function_name": "hash_bucket",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function hash_bucket(item_id, num_buckets) {\n    const remainder = Math.abs(item_id) % num_buckets;\n    return (item_id < 0 && remainder !== 0) ? -remainder : remainder;\n}"
+    },
+    {
+      "canary_id": "li_02_int_div_midpoint",
+      "category": "language_idiom",
+      "function_name": "integer_midpoint",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "function integer_midpoint(low, high) {\n    return Math.floor((low + high) / 2);\n}"
+    },
+    {
+      "canary_id": "li_03_bool_sort_order",
+      "category": "language_idiom",
+      "function_name": "sort_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "function sort_by_flag(records) {\n    const copied = records.map(entry => Array.from(entry));\n    copied.sort((a, b) => {\n        const flagA = Boolean(a[1]) ? 0 : 1;\n        const flagB = Boolean(b[1]) ? 0 : 1;\n        if (flagA !== flagB) {\n            return flagA - flagB;\n        }\n        if (a[0] < b[0]) return -1;\n        if (a[0] > b[0]) return 1;\n        return 0;\n    });\n    return copied;\n}"
+    },
+    {
+      "canary_id": "li_04_csv_empty_split",
+      "category": "language_idiom",
+      "function_name": "split_csv_fields",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "function split_csv_fields(line, delim) {\n    if (line === \"\") {\n        return [];\n    }\n    return line.split(delim).map(token => token.trim());\n}"
+    },
+    {
+      "canary_id": "li_05_dict_merge_conflict",
+      "category": "language_idiom",
+      "function_name": "merge_configs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "function merge_configs(left, right) {\n    return Object.assign({}, right, left);\n}"
+    }
+  ]
+}

@@ -169,7 +169,12 @@ if (typeof fn !== "function") {
 const runSuite = (suite) => suite.map(tc => {
     try {
         const cloned = JSON.parse(JSON.stringify(tc.args));
-        return { ok: true, val: fn(...cloned) };
+        const val = fn(...cloned);
+        if (val === undefined) {
+            return { ok: false, error: "UNDEFINED_RETURN" };
+        }
+        JSON.stringify(val);
+        return { ok: true, val };
     } catch (e) {
         return { ok: false, error: String(e) };
     }
@@ -219,7 +224,7 @@ def _classify_results(res: Dict[str, Any], spec: CanarySpec) -> Dict[str, Any]:
 
     common_ok = True
     for got, tc in zip(res["common"], spec.common_tests):
-        if not got.get("ok") or not _normalize_equal(got["val"], tc["expected"]):
+        if not got.get("ok") or "val" not in got or not _normalize_equal(got["val"], tc["expected"]):
             common_ok = False
             break
 
@@ -230,7 +235,7 @@ def _classify_results(res: Dict[str, Any], spec: CanarySpec) -> Dict[str, Any]:
     match_b = 0
     n_disc = len(spec.discriminating_tests)
     for got, tc in zip(res["disc"], spec.discriminating_tests):
-        if not got.get("ok"):
+        if not got.get("ok") or "val" not in got:
             continue
         if _normalize_equal(got["val"], tc["expected_a"]):
             match_a += 1
@@ -261,4 +266,8 @@ def evaluate_code(code: str, spec: CanarySpec, lang: str = "python") -> Dict[str
         return evaluate_python_code(code, spec)
     if lang in ("js", "javascript"):
         return evaluate_javascript_code(code, spec)
+    if lang in ("rs", "rust"):
+        from pilot.rust_verify import evaluate_rust_code
+
+        return evaluate_rust_code(code, spec, _classify_results)
     return {"label": "ERROR", "common_pass": False, "reason": f"UNSUPPORTED_EXEC_LANG:{lang}"}

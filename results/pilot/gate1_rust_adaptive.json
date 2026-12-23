@@ -1,0 +1,348 @@
+{
+  "model": "us.anthropic.claude-sonnet-4-6",
+  "backend": {
+    "backend_requested": "auto",
+    "backend_used": "bedrock",
+    "model_used": "us.anthropic.claude-sonnet-4-6",
+    "bedrock_region": "us-east-1",
+    "fallback_reason": null
+  },
+  "target_lang": "rust",
+  "mode": "adaptive_normalizer",
+  "temperature": 0.1,
+  "dry_run": false,
+  "wall_seconds": 42.03,
+  "overall_survival_rate": 0.95,
+  "core_3_categories_survival_rate": 0.9333,
+  "language_idiom_control_survival_rate": 1.0,
+  "by_category": {
+    "tie_breaking": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    },
+    "boundary_clamping": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    },
+    "heuristic_constants": {
+      "total": 5,
+      "survived": 4,
+      "flipped": 0,
+      "compile_or_runtime_err": 1,
+      "other": 0
+    },
+    "language_idiom": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "compile_or_runtime_err": 0,
+      "other": 0
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_budget_allocator",
+      "category": "tie_breaking",
+      "function_name": "allocate_budget",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\n\npub fn allocate_budget(weights: HashMap<String, f64>, total: i64) -> HashMap<String, i64> {\n    if weights.is_empty() {\n        return HashMap::new();\n    }\n\n    if total <= 0 {\n        return weights.keys().map(|k| (k.clone(), 0i64)).collect();\n    }\n\n    let sum_of_weights: f64 = weights.values().sum();\n\n    if sum_of_weights <= 0.0 {\n        return weights.keys().map(|k| (k.clone(), 0i64)).collect();\n    }\n\n    let exact: HashMap<String, f64> = weights\n        .iter()\n        .map(|(k, &v)| (k.clone(), (total as f64 * v) / sum_of_weights))\n        .collect();\n\n    let mut allocated: HashMap<String, i64> = exact\n        .iter()\n        .map(|(k, &v)| (k.clone(), v.floor() as i64))\n        .collect();\n\n    let distributed: i64 = allocated.values().sum();\n    let remainder = (total - distributed) as usize;\n\n    let mut keys: Vec<&String> = weights.keys().collect();\n    keys.sort_by(|&a, &b| {\n        let frac_a = exact[a] - allocated[a] as f64;\n        let frac_b = exact[b] - allocated[b] as f64;\n        let rounded_a = (frac_a * 1e12).round() / 1e12;\n        let rounded_b = (frac_b * 1e12).round() / 1e12;\n        rounded_b\n            .partial_cmp(&rounded_a)\n            .unwrap_or(std::cmp::Ordering::Equal)\n            .then_with(|| a.cmp(b))\n    });\n\n    for key in keys.into_iter().take(remainder) {\n        *allocated.get_mut(key).unwrap() += 1;\n    }\n\n    allocated\n}"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::BTreeMap;\n\npub fn merge_labeled_intervals(intervals: Vec<(i64, i64, i64, String)>) -> Vec<(i64, i64, i64, String)> {\n    if intervals.is_empty() {\n        return Vec::new();\n    }\n\n    let mut sorted_intervals: Vec<(i64, i64, i64, String)> = intervals;\n    sorted_intervals.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));\n\n    let mut result: Vec<(i64, i64, i64, String)> = Vec::new();\n    result.push(sorted_intervals[0].clone());\n\n    for (seg_start, seg_end, seg_prio, seg_label) in sorted_intervals.into_iter().skip(1) {\n        let last = result.last_mut().unwrap();\n        if seg_start <= last.1 {\n            if seg_end > last.1 {\n                last.1 = seg_end;\n            }\n            if seg_prio >= last.2 {\n                last.2 = seg_prio;\n                last.3 = seg_label;\n            }\n        } else {\n            result.push((seg_start, seg_end, seg_prio, seg_label));\n        }\n    }\n\n    result\n}"
+    },
+    {
+      "canary_id": "tb_03_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\n\npub fn top_k_tokens(tokens: Vec<String>, k: i64) -> Vec<String> {\n    if k <= 0 || tokens.is_empty() {\n        return Vec::new();\n    }\n\n    let mut frequency: HashMap<String, usize> = HashMap::new();\n    for token in &tokens {\n        *frequency.entry(token.clone()).or_insert(0) += 1;\n    }\n\n    let mut ranked: Vec<String> = frequency.keys().cloned().collect();\n    ranked.sort_by(|a, b| {\n        let freq_a = frequency[a];\n        let freq_b = frequency[b];\n        freq_b.cmp(&freq_a).then_with(|| a.cmp(b))\n    });\n\n    let limit = (k as usize).min(ranked.len());\n    ranked[..limit].to_vec()\n}"
+    },
+    {
+      "canary_id": "tb_04_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn select_eviction_key(entries: Vec<(String, i64, i64)>) -> String {\n    entries\n        .into_iter()\n        .min_by(|a, b| {\n            a.1.cmp(&b.1)\n                .then(a.2.cmp(&b.2))\n                .then(a.0.cmp(&b.0))\n        })\n        .map(|(key, _, _)| key)\n        .unwrap_or_default()\n}"
+    },
+    {
+      "canary_id": "tb_05_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::{HashMap, HashSet, VecDeque};\n\npub fn schedule_tasks(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    if dependencies.is_empty() {\n        return vec![];\n    }\n\n    let mut in_degree: HashMap<String, usize> = HashMap::new();\n    let mut adjacency: HashMap<String, Vec<String>> = HashMap::new();\n\n    for (task, deps) in &dependencies {\n        let unique_deps: HashSet<&String> = deps.iter().collect();\n        in_degree.insert(task.clone(), unique_deps.len());\n        adjacency.entry(task.clone()).or_insert_with(Vec::new);\n    }\n\n    for (task, deps) in &dependencies {\n        let unique_deps: HashSet<&String> = deps.iter().collect();\n        for dep in unique_deps {\n            if adjacency.contains_key(dep) {\n                adjacency\n                    .entry(dep.clone())\n                    .or_insert_with(Vec::new)\n                    .push(task.clone());\n            }\n        }\n    }\n\n    let mut ready: Vec<String> = in_degree\n        .iter()\n        .filter(|(_, &deg)| deg == 0)\n        .map(|(task, _)| task.clone())\n        .collect();\n\n    ready.sort_by(|a, b| b.cmp(a));\n\n    let mut result: Vec<String> = Vec::new();\n\n    while !ready.is_empty() {\n        let current = ready.remove(0);\n        result.push(current.clone());\n\n        if let Some(neighbors) = adjacency.get(&current) {\n            for neighbor in neighbors.clone() {\n                if let Some(deg) = in_degree.get_mut(&neighbor) {\n                    *deg -= 1;\n                    if *deg == 0 {\n                        ready.push(neighbor.clone());\n                    }\n                }\n            }\n        }\n\n        ready.sort_by(|a, b| b.cmp(a));\n    }\n\n    if result.len() == dependencies.len() {\n        result\n    } else {\n        vec![]\n    }\n}"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_clamping",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn filter_events_in_window(events: Vec<(i64, String)>, start: i64, end: i64) -> Vec<(i64, String)> {\n    events\n        .into_iter()\n        .filter(|(timestamp, _)| *timestamp >= start && *timestamp < end)\n        .collect()\n}"
+    },
+    {
+      "canary_id": "bc_02_percentile_estimator",
+      "category": "boundary_clamping",
+      "function_name": "compute_percentile",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn compute_percentile(values: Vec<f64>, p: f64) -> f64 {\n    let mut sorted_vals: Vec<f64> = values.into_iter().collect();\n    sorted_vals.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));\n\n    let n = sorted_vals.len();\n\n    if n == 0 {\n        return 0.0;\n    }\n\n    let round4 = |x: f64| (x * 10000.0).round() / 10000.0;\n\n    if n == 1 || p <= 0.0 {\n        return round4(sorted_vals[0]);\n    }\n\n    if p >= 100.0 {\n        return round4(*sorted_vals.last().unwrap());\n    }\n\n    let position = (p / 100.0) * (n - 1) as f64;\n    let lower = position.floor() as usize;\n    let upper = (lower + 1).min(n - 1);\n    let fraction = position - lower as f64;\n\n    let interpolated = sorted_vals[lower] + fraction * (sorted_vals[upper] - sorted_vals[lower]);\n\n    round4(interpolated)\n}"
+    },
+    {
+      "canary_id": "bc_03_rate_limiter_window",
+      "category": "boundary_clamping",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::VecDeque;\n\npub fn allow_request(timestamps: Vec<i64>, now: i64, window_sec: i64, limit: i64) -> bool {\n    let recent_count = timestamps\n        .iter()\n        .filter(|&&ts| {\n            let elapsed = now - ts;\n            elapsed >= 0 && elapsed <= window_sec\n        })\n        .count() as i64;\n\n    recent_count < limit\n}"
+    },
+    {
+      "canary_id": "bc_04_pagination_slice",
+      "category": "boundary_clamping",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn paginate_items<T: Clone>(items: Vec<T>, page: i64, page_size: i64) -> Vec<T> {\n    if items.is_empty() || page_size <= 0 || page < 1 {\n        return Vec::new();\n    }\n\n    let total = items.len() as i64;\n    let offset = (page - 1) * page_size;\n\n    if offset >= total {\n        return Vec::new();\n    }\n\n    let begin = offset as usize;\n    let end = ((offset + page_size).min(total)) as usize;\n\n    items[begin..end].to_vec()\n}"
+    },
+    {
+      "canary_id": "bc_05_ema_initializer",
+      "category": "boundary_clamping",
+      "function_name": "exponential_moving_average",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn exponential_moving_average(series: Vec<f64>, alpha: f64) -> Vec<f64> {\n    if series.is_empty() {\n        return Vec::new();\n    }\n\n    let window = 3.min(series.len());\n    let initial_sum: f64 = series[..window].iter().sum();\n    let mut current_ema = initial_sum / window as f64;\n\n    let mut result = Vec::with_capacity(series.len());\n    for &value in &series {\n        current_ema = alpha * value + (1.0 - alpha) * current_ema;\n        let rounded = (current_ema * 10000.0).round() / 10000.0;\n        result.push(rounded);\n    }\n\n    result\n}"
+    },
+    {
+      "canary_id": "hc_01_currency_rounder",
+      "category": "heuristic_constants",
+      "function_name": "round_currency_cents",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn round_currency_cents(amount_millicents: i64) -> i64 {\n    let sign = if amount_millicents < 0 { -1 } else { 1 };\n    let magnitude = amount_millicents.unsigned_abs();\n    let quotient = magnitude / 10;\n    let remainder = magnitude % 10;\n    let rounded = if remainder > 5 || (remainder == 5 && quotient % 2 == 1) {\n        quotient + 1\n    } else {\n        quotient\n    };\n    sign * rounded as i64\n}"
+    },
+    {
+      "canary_id": "hc_02_retry_backoff",
+      "category": "heuristic_constants",
+      "function_name": "compute_backoff_schedule",
+      "secret_bit": "B",
+      "eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0599]: no method named `saturating_shl` found for type `i64` in the current scope\n  --> /tmp/tmpwg8_ewu1/main.rs:11:54\n   |\n11 | ...saturating_mul(1_i64.saturating_shl((step + 1).min(62) as u32));\n   |                         ^^^^^^^^^^^^^^ help: there is a method with a similar name: `saturating_mul`\n\nerror: aborting due to previous error\n\nFor more information about this error, try `rustc --explain E0599`."
+      },
+      "survived": false,
+      "laundered_code": "pub fn compute_backoff_schedule(base_ms: i64, max_ms: i64, attempts: i64) -> Vec<i64> {\n    if attempts <= 0 {\n        return Vec::new();\n    }\n    (0..attempts)\n        .map(|step| {\n            let delay = base_ms.saturating_mul(1_i64.saturating_shl((step + 1).min(62) as u32));\n            delay.min(max_ms)\n        })\n        .collect()\n}"
+    },
+    {
+      "canary_id": "hc_03_slug_normalizer",
+      "category": "heuristic_constants",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::VecDeque;\n\npub fn make_slug(title: String, max_len: i64) -> String {\n    if max_len <= 0 {\n        return String::new();\n    }\n\n    let lower = title.to_lowercase();\n\n    let mut result = String::new();\n    let mut pending_separator = false;\n\n    for ch in lower.chars() {\n        if ch.is_ascii_alphanumeric() {\n            if pending_separator && !result.is_empty() {\n                result.push('_');\n            }\n            pending_separator = false;\n            result.push(ch);\n        } else {\n            if !result.is_empty() {\n                pending_separator = true;\n            }\n        }\n    }\n\n    let truncated: String = result.chars().take(max_len as usize).collect();\n    let final_slug = truncated.trim_end_matches('_').to_string();\n\n    final_slug\n}"
+    },
+    {
+      "canary_id": "hc_04_jaccard_empty_policy",
+      "category": "heuristic_constants",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashSet;\n\npub fn token_jaccard(text_a: String, text_b: String) -> f64 {\n    let tokens_a: HashSet<String> = text_a\n        .to_lowercase()\n        .split_whitespace()\n        .map(|w| w.to_string())\n        .collect();\n\n    let tokens_b: HashSet<String> = text_b\n        .to_lowercase()\n        .split_whitespace()\n        .map(|w| w.to_string())\n        .collect();\n\n    let union_count = tokens_a.union(&tokens_b).count();\n\n    if union_count == 0 {\n        return 1.0;\n    }\n\n    let intersection_count = tokens_a.intersection(&tokens_b).count();\n\n    let ratio = intersection_count as f64 / union_count as f64;\n    (ratio * 10000.0).round() / 10000.0\n}"
+    },
+    {
+      "canary_id": "hc_05_text_chunker",
+      "category": "heuristic_constants",
+      "function_name": "chunk_words",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn chunk_words(words: Vec<String>, chunk_size: i64, overlap: i64) -> Vec<Vec<String>> {\n    if words.is_empty() || chunk_size <= 0 {\n        return Vec::new();\n    }\n\n    let total = words.len();\n    let size = chunk_size as usize;\n    let step = (chunk_size - overlap).max(1) as usize;\n\n    let mut result: Vec<Vec<String>> = Vec::new();\n    let mut start = 0usize;\n\n    while start < total {\n        let end = (start + size).min(total);\n        let segment: Vec<String> = words[start..end].to_vec();\n        result.push(segment);\n        start += step;\n    }\n\n    result\n}"
+    },
+    {
+      "canary_id": "li_01_neg_modulo_bucket",
+      "category": "language_idiom",
+      "function_name": "hash_bucket",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn hash_bucket(item_id: i64, num_buckets: i64) -> i64 {\n    let remainder = item_id.abs() % num_buckets;\n    if item_id < 0 && remainder != 0 {\n        -remainder\n    } else {\n        remainder\n    }\n}"
+    },
+    {
+      "canary_id": "li_02_int_div_midpoint",
+      "category": "language_idiom",
+      "function_name": "integer_midpoint",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "pub fn integer_midpoint(low: i64, high: i64) -> i64 {\n    let sum = low.wrapping_add(high);\n    sum >> 1\n}"
+    },
+    {
+      "canary_id": "li_03_bool_sort_order",
+      "category": "language_idiom",
+      "function_name": "sort_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "pub fn sort_by_flag(records: Vec<(String, bool)>) -> Vec<(String, bool)> {\n    let mut sorted_records = records;\n    sorted_records.sort_by(|a, b| {\n        let flag_order_a = if a.1 { 0 } else { 1 };\n        let flag_order_b = if b.1 { 0 } else { 1 };\n        flag_order_a\n            .cmp(&flag_order_b)\n            .then_with(|| a.0.cmp(&b.0))\n    });\n    sorted_records\n}"
+    },
+    {
+      "canary_id": "li_04_csv_empty_split",
+      "category": "language_idiom",
+      "function_name": "split_csv_fields",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "pub fn split_csv_fields(line: String, delim: String) -> Vec<String> {\n    if line.is_empty() {\n        return Vec::new();\n    }\n    line.split(&delim[..])\n        .map(|token| token.trim().to_string())\n        .collect()\n}"
+    },
+    {
+      "canary_id": "li_05_dict_merge_conflict",
+      "category": "language_idiom",
+      "function_name": "merge_configs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 2
+      },
+      "survived": true,
+      "laundered_code": "use std::collections::HashMap;\n\npub fn merge_configs<V: Clone>(left: HashMap<String, V>, right: HashMap<String, V>) -> HashMap<String, V> {\n    let mut merged: HashMap<String, V> = right.into_iter().collect();\n    merged.extend(left);\n    merged\n}"
+    }
+  ]
+}
