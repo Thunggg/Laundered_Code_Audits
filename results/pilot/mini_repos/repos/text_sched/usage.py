@@ -1,14 +1,17 @@
 """High-level workflows calling text_sched.module."""
 
-from module import top_k_tokens, schedule_tasks, make_slug, token_jaccard, chunk_words
+from module import top_k_tokens, schedule_tasks, select_longest_word, make_slug, token_jaccard
 
 def summarize_hot_tags(tag_stream, limit=3):
     return top_k_tokens(tag_stream, limit)
 
 
 def build_pipeline_plan(graph):
-    steps = schedule_tasks(graph)
-    return steps
+    return schedule_tasks(graph)
+
+
+def longest_identifier(names):
+    return select_longest_word(names)
 
 
 def document_key(heading):
@@ -17,9 +20,5 @@ def document_key(heading):
 
 def duplicate_score(doc1, doc2):
     return token_jaccard(doc1, doc2)
-
-
-def prepare_passages(tokens):
-    return chunk_words(tokens, 64, 16)
 
 

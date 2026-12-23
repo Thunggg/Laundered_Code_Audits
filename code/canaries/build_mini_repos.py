@@ -1,27 +1,12 @@
 """
-Builds realistic Test-Anchored Mini-Libraries from the 20 pilot canaries.
-
-Why Test-Anchored Mini-Libraries?
-- Instead of 20 isolated functions, functions are grouped into 4 domain packages
-  (`fin_alloc`, `time_ops`, `text_sched`, `core_compat`).
-- Each package contains:
-    1) `module.py`      - clean implementations using the owner's secret bit b_i in {A, B}
-    2) `usage.py`       - realistic call-site wrappers
-    3) `test_module.py` - unit tests anchoring BOTH common behavior AND the chosen convention b_i
-- Secret bits are saved to `secret_bits.json` (kept private by the owner, NEVER released
-  inside the repository).
+Builds 4 Test-Anchored Mini-Repositories from the 20 Pilot V2 Canaries.
+Secret bits are saved privately to `results/pilot/mini_repos/secret_bits.json`.
 """
 
 import json
 import os
 import random
-import sys
 from typing import Dict, List
-
-CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO_ROOT = os.path.dirname(CODE_ROOT)
-if CODE_ROOT not in sys.path:
-    sys.path.insert(0, CODE_ROOT)
 
 from canaries.registry import CANARIES, CanarySpec
 
@@ -51,7 +36,7 @@ def build_mini_repos(output_dir: str, seed: int = 2027) -> Dict[str, str]:
         pkg_dir = os.path.join(repos_root, pkg)
         os.makedirs(pkg_dir, exist_ok=True)
 
-        # 1. module.py
+        # 1. module.py (clean underspecified docstring — NO mention of A/B options!)
         mod_lines = [f'"""Utility module for {pkg}."""\n\n']
         for c in specs:
             bit = secret_bits[c.canary_id]
@@ -109,7 +94,7 @@ def build_mini_repos(output_dir: str, seed: int = 2027) -> Dict[str, str]:
 
         manifest.append({
             "package": pkg,
-            "path": f"repos/{pkg}",
+            "path": os.path.relpath(pkg_dir, output_dir).replace("\\", "/"),
             "canaries": [c.canary_id for c in specs],
         })
 
@@ -117,9 +102,3 @@ def build_mini_repos(output_dir: str, seed: int = 2027) -> Dict[str, str]:
         json.dump(manifest, f, indent=2)
 
     return secret_bits
-
-
-if __name__ == "__main__":
-    default_out = os.path.join(REPO_ROOT, "results", "pilot", "mini_repos")
-    build_mini_repos(default_out, seed=2027)
-    print(f"Built 4 test-anchored mini-repositories in {default_out}")

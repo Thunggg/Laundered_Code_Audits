@@ -1,0 +1,21 @@
+{
+  "canaries_verified": 20,
+  "mini_repos_verified": [
+    "core_compat",
+    "fin_alloc",
+    "text_sched",
+    "time_ops"
+  ],
+  "null_fpr_stress_test": {
+    "fpr_at_0.05": 0.0533,
+    "fpr_at_0.01": 0.0133
+  },
+  "alt_simulation": {
+    "n": 20,
+    "mean_d": 0.2375,
+    "std_d": 0.460442,
+    "z_score": 2.3068,
+    "p_value": 0.019449
+  },
+  "projected_n_for_90pct_power_at_0.01": 49
+}

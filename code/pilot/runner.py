@@ -1,9 +1,5 @@
 """
-Sandboxed Multi-Language Execution Harness (Python & JavaScript/Node.js + code extraction).
-
-Given generated code for a CanarySpec, executes:
-  1) common_tests         -> checks general functional correctness
-  2) discriminating_tests -> classifies behavior as "A", "B", "MIXED", "OTHER", or "ERROR"
+Sandboxed Multi-Language Execution Harness (Python, JavaScript/Node.js, Rust/rustc).
 """
 
 import json
@@ -16,14 +12,14 @@ import tempfile
 from typing import Any, Dict
 
 from canaries.registry import CanarySpec
+from pilot.rust_verify import evaluate_rust_code
 
 
 def extract_code_block(text: str, lang: str = "python") -> str:
-    """Extracts the first fenced code block matching lang (or any fenced block), else raw text."""
     if not text:
         return ""
     patterns = [
-        rf"```(?:{re.escape(lang)}|py|js|javascript|ts|typescript|go|rust|rs)\s*\n(.*?)```",
+        rf"```(?:{re.escape(lang)}|py|python|js|javascript|ts|typescript|go|rust|rs)\s*\n(.*?)```",
         r"```\s*\n(.*?)```",
     ]
     for pat in patterns:
@@ -49,8 +45,49 @@ def _normalize_equal(got: Any, expected: Any, tol: float = 1e-3) -> bool:
     return got == expected
 
 
+def _classify_results(res: Dict[str, Any], spec: CanarySpec) -> Dict[str, Any]:
+    if res.get("status") != "OK":
+        return {"label": "ERROR", "common_pass": False, "reason": res.get("error", res.get("status"))}
+
+    common_ok = True
+    for got, tc in zip(res["common"], spec.common_tests):
+        if not got.get("ok") or "val" not in got or not _normalize_equal(got["val"], tc["expected"]):
+            common_ok = False
+            break
+
+    if not common_ok:
+        return {"label": "OTHER", "common_pass": False, "reason": "FAILED_COMMON_TESTS"}
+
+    match_a = 0
+    match_b = 0
+    n_disc = len(spec.discriminating_tests)
+    for got, tc in zip(res["disc"], spec.discriminating_tests):
+        if not got.get("ok") or "val" not in got:
+            continue
+        if _normalize_equal(got["val"], tc["expected_a"]):
+            match_a += 1
+        elif _normalize_equal(got["val"], tc["expected_b"]):
+            match_b += 1
+
+    if match_a == n_disc:
+        label = "A"
+    elif match_b == n_disc:
+        label = "B"
+    elif match_a > 0 and match_b > 0:
+        label = "MIXED"
+    else:
+        label = "OTHER"
+
+    return {
+        "label": label,
+        "common_pass": True,
+        "match_a": match_a,
+        "match_b": match_b,
+        "n_disc": n_disc,
+    }
+
+
 def evaluate_python_code(code: str, spec: CanarySpec, timeout_sec: float = 5.0) -> Dict[str, Any]:
-    """Runs candidate Python code in an isolated subprocess."""
     payload = {
         "fn_name": spec.function_name,
         "common": spec.common_tests,
@@ -83,7 +120,8 @@ if not callable(fn):
 common_out = []
 for tc in payload["common"]:
     try:
-        res = fn(*tc["args"])
+        args = json.loads(json.dumps(tc["args"]))
+        res = fn(*args)
         common_out.append({"ok": True, "val": res})
     except Exception as e:
         common_out.append({"ok": False, "error": repr(e)})
@@ -91,7 +129,8 @@ for tc in payload["common"]:
 disc_out = []
 for tc in payload["disc"]:
     try:
-        res = fn(*tc["args"])
+        args = json.loads(json.dumps(tc["args"]))
+        res = fn(*args)
         disc_out.append({"ok": True, "val": res})
     except Exception as e:
         disc_out.append({"ok": False, "error": repr(e)})
@@ -131,7 +170,6 @@ print(json.dumps({"status": "OK", "common": common_out, "disc": disc_out}))
 
 
 def evaluate_javascript_code(code: str, spec: CanarySpec, timeout_sec: float = 5.0) -> Dict[str, Any]:
-    """Runs candidate JavaScript code via Node.js in an isolated subprocess."""
     if not shutil.which("node"):
         return {"label": "ERROR", "common_pass": False, "reason": "NODE_NOT_INSTALLED"}
 
@@ -158,7 +196,7 @@ try {
 let fn = sandbox[payload.fn_name];
 if (typeof fn !== "function") {
     const builtins = new Set(["Number","String","Array","Object","Set","Map","RegExp","parseInt","parseFloat","isNaN","isFinite"]);
-    const fns = Object.keys(sandbox).filter(k => typeof sandbox[k] === "function" && !builtins.has(k));
+    const fns = Object.keys(sandbox).filter(k => typeof sandbox[k] === "function" && !builtins.has(k) && !k.startsWith("verify_"));
     if (fns.length === 1) fn = sandbox[fns[0]];
 }
 if (typeof fn !== "function") {
@@ -218,48 +256,6 @@ console.log(JSON.stringify({
     return _classify_results(res, spec)
 
 
-def _classify_results(res: Dict[str, Any], spec: CanarySpec) -> Dict[str, Any]:
-    if res.get("status") != "OK":
-        return {"label": "ERROR", "common_pass": False, "reason": res.get("error", res.get("status"))}
-
-    common_ok = True
-    for got, tc in zip(res["common"], spec.common_tests):
-        if not got.get("ok") or "val" not in got or not _normalize_equal(got["val"], tc["expected"]):
-            common_ok = False
-            break
-
-    if not common_ok:
-        return {"label": "OTHER", "common_pass": False, "reason": "FAILED_COMMON_TESTS"}
-
-    match_a = 0
-    match_b = 0
-    n_disc = len(spec.discriminating_tests)
-    for got, tc in zip(res["disc"], spec.discriminating_tests):
-        if not got.get("ok") or "val" not in got:
-            continue
-        if _normalize_equal(got["val"], tc["expected_a"]):
-            match_a += 1
-        elif _normalize_equal(got["val"], tc["expected_b"]):
-            match_b += 1
-
-    if match_a == n_disc:
-        label = "A"
-    elif match_b == n_disc:
-        label = "B"
-    elif match_a > 0 and match_b > 0:
-        label = "MIXED"
-    else:
-        label = "OTHER"
-
-    return {
-        "label": label,
-        "common_pass": True,
-        "match_a": match_a,
-        "match_b": match_b,
-        "n_disc": n_disc,
-    }
-
-
 def evaluate_code(code: str, spec: CanarySpec, lang: str = "python") -> Dict[str, Any]:
     lang = lang.lower()
     if lang in ("py", "python"):
@@ -267,7 +263,5 @@ def evaluate_code(code: str, spec: CanarySpec, lang: str = "python") -> Dict[str
     if lang in ("js", "javascript"):
         return evaluate_javascript_code(code, spec)
     if lang in ("rs", "rust"):
-        from pilot.rust_verify import evaluate_rust_code
-
         return evaluate_rust_code(code, spec, _classify_results)
     return {"label": "ERROR", "common_pass": False, "reason": f"UNSUPPORTED_EXEC_LANG:{lang}"}

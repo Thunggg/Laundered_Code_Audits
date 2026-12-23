@@ -1,19 +1,11 @@
 """
 Statistical Audit Engine: Randomized-Bit Paired Sign-Flip Permutation Test.
 
-Guarantee:
-For each canary i in {1..N}, the owner secretly flipped an independent fair coin
-b_i in {A, B} prior to release. Given black-box API samples (M generations at T=0.7),
-we compute:
-    D_i = p_hat(b_i) - p_hat(not b_i)
-
-Under the null hypothesis H0 (the audited model was NEVER trained on the owner's
-repository), the model's outputs are statistically independent of the secret bit
-vector b = (b_1, ..., b_N). Therefore, conditional on the observed magnitudes |D_i|,
-each sign of D_i is independently +1 or -1 with probability 1/2 — REGARDLESS of
-how strongly the base model prefers A over B (even a 95%/5% natural prior bias!).
-
-This guarantees exact finite-sample FPR <= alpha under H0.
+Exact Finite-Sample FPR Guarantee:
+Under H0 (model never trained on owner's repository), model outputs are independent
+of the secret coin-flip bit vector b = (b_1, ..., b_N), even under Symmetric
+Order-Balanced Elicitation (SOBE) because SOBE prompts are identically distributed
+for b_i = A and b_i = B (half list A before B, half list B before A).
 """
 
 import math
@@ -26,12 +18,6 @@ def compute_d_scores(
     secret_bits: Dict[str, str],
     mode: str = "unconditional",
 ) -> Dict[str, float]:
-    """
-    counts_by_canary[cid] = {"A": cA, "B": cB, "OTHER": cO, "ERROR": cE, "total": M}
-    mode:
-      - "unconditional": D_i = (c(b_i) - c(bar_b_i)) / M
-      - "conditional":   D_i = (c(b_i) - c(bar_b_i)) / (c(b_i) + c(bar_b_i)) if denom > 0 else 0.0
-    """
     scores: Dict[str, float] = {}
     for cid, bit in secret_bits.items():
         rec = counts_by_canary.get(cid, {"A": 0, "B": 0, "total": 1})
@@ -53,10 +39,6 @@ def sign_flip_permutation_test(
     n_perm: int = 50000,
     seed: int = 42,
 ) -> Dict[str, float]:
-    """
-    One-sided paired sign-flip permutation test for H0: E[D_i] = 0 vs H1: E[D_i] > 0.
-    Uses exact enumeration if len(d_values) <= 14, else Monte Carlo with +1 smoothing.
-    """
     n = len(d_values)
     if n == 0:
         return {"n": 0, "mean_d": 0.0, "std_d": 0.0, "p_value": 1.0, "z_score": 0.0}
@@ -105,10 +87,6 @@ def empirical_null_fpr(
     mode: str = "unconditional",
     seed: int = 123,
 ) -> Dict[str, float]:
-    """
-    Re-randomizes the secret bit vector `n_null_trials` times on the SAME base model
-    outputs to verify empirical FPR at alpha = 0.05 and alpha = 0.01.
-    """
     rng = random.Random(seed)
     reject_counts = {a: 0 for a in alpha_levels}
 
@@ -131,10 +109,6 @@ def project_required_canaries(
     alpha: float = 0.01,
     target_power: float = 0.90,
 ) -> int:
-    """
-    Normal-approximation sample size projection for one-sided test:
-        N >= ((z_{1-alpha} + z_{power}) * std_d / mean_d)^2
-    """
     if mean_d <= 1e-6:
         return -1
     z_alpha = 2.3263 if abs(alpha - 0.01) < 1e-4 else 1.6449

@@ -1,121 +1,107 @@
 """
-Aggregates Step 0, Gate 1, Gate 2, and Gate 3 reports into a Go / Conditional / No-Go
-decision dashboard and optionally saves it to `results/pilot/dashboard.txt`.
+Pilot V2 Go / No-Go Decision Dashboard.
+Checks all 4 pillars:
+  - Step 0: 20/20 symmetric canaries verified
+  - Gate 1: Rust & JS translation survival >= 80% + 0.0% fn leakage
+  - Gate 2: SOBE lifts minority branch >= 15% & valid >= 75% while Null FPR@0.05 <= 0.08
+  - Drift : Clean LoRA Instruct Drift >= -8% vs Base
+  - Gate 3: 2-hop Rust->JS (Module, dose=4) Paired Delta D > +0.08 with p <= 0.05 (or proj_N <= 150)
 """
 
-import argparse
-import io
 import json
 import os
-from contextlib import redirect_stdout
 
 CODE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_ROOT = os.path.dirname(CODE_ROOT)
 RESULTS_DIR = os.path.join(REPO_ROOT, "results", "pilot")
 
 
-def load_first_existing(names):
-    for name in names:
-        path = os.path.join(RESULTS_DIR, name)
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as f:
-                return json.load(f), name
-    return None, None
-
-
-def render_dashboard() -> str:
-    buf = io.StringIO()
-    with redirect_stdout(buf):
-        g0, _ = load_first_existing(["step0_verification.json"])
-        g1, g1_name = load_first_existing(["gate1_survival.json", "gate1_js_anchored.json"])
-        g2, g2_name = load_first_existing(["gate2_prior_fpr.json"])
-        g3, g3_name = load_first_existing(["gate3_transfer.json", "gate3_7b_2hop_rs2js_d4.json"])
-
-        print("=" * 72)
-        print("TOPIC A10 PILOT — GO / NO-GO DECISION DASHBOARD")
-        print("=" * 72)
-
-        verdicts = []
-
-        if g0:
-            ok0 = g0.get("canaries_verified") == 20
-            print(f"[Step 0] Canaries Verified       : {g0.get('canaries_verified')}/20 -> {'PASS' if ok0 else 'FAIL'}")
-            verdicts.append(ok0)
-        else:
-            print("[Step 0] NOT RUN YET (run: python code/pilot/step0_verify_pilot.py)")
-
-        if g1:
-            if g1.get("dry_run"):
-                print(f"[Gate 1] DRY RUN ONLY ({g1_name}) — run with real LLM API to evaluate translation survival.")
-            else:
-                core_surv = g1.get("core_3_categories_survival_rate", 0.0)
-                idiom_surv = g1.get("language_idiom_control_survival_rate", 0.0)
-                ok1 = core_surv >= 0.80
-                print(
-                    f"[Gate 1] Translation Survival    : Core 3 = {core_surv*100:.1f}% (>=80% req), "
-                    f"Idiom Ctrl = {idiom_surv*100:.1f}% [{g1_name}] -> {'GO' if ok1 else 'NO-GO / REDESIGN QUIRKS'}"
-                )
-                verdicts.append(ok1)
-        else:
-            print("[Gate 1] NOT RUN YET (run: python code/pilot/gate1_launder_survival.py ...)")
-
-        if g2:
-            if g2.get("dry_run"):
-                print(f"[Gate 2] DRY RUN ONLY ({g2_name}) — run with real base model to measure prior & FPR.")
-            else:
-                min_rate = g2.get("avg_minority_branch_rate", 0.0)
-                fpr05 = g2.get("empirical_null_fpr", {}).get("fpr_at_0.05", 1.0)
-                ok2 = (min_rate >= 0.15) and (fpr05 <= 0.08)
-                print(
-                    f"[Gate 2] Base Prior & FPR        : Minority={min_rate*100:.1f}% (>=15% req), "
-                    f"Null FPR@0.05={fpr05:.3f} [{g2_name}] -> {'GO' if ok2 else 'TUNE DOCSTRINGS'}"
-                )
-                verdicts.append(ok2)
-        else:
-            print("[Gate 2] NOT RUN YET (run: python code/pilot/gate2_base_prior_fpr.py ...)")
-
-        if g3:
-            res = g3.get("audit_test_unconditional", {})
-            mean_d = res.get("mean_d", 0.0)
-            pval = res.get("p_value", 1.0)
-            proj_n = g3.get("projected_n_90pct_at_0.01", -1)
-            paired = g3.get("paired_delta_vs_clean_control", {}).get("all_20_unconditional", {})
-            paired_str = (
-                f", paired_delta_d={paired['mean_d']:+.4f} (p={paired['p_value']:.4f})"
-                if paired
-                else ""
-            )
-            ok3 = (mean_d > 0.05) and (pval <= 0.05 or (0 < proj_n <= 200))
-            print(
-                f"[Gate 3] Cross-Lingual Transfer  : mean_d={mean_d:+.4f}, p={pval:.4f}, "
-                f"Projected N(90%@0.01)={proj_n}{paired_str} [{g3_name}] -> {'GO' if ok3 else 'CHECK DOSE/7B SCALING'}"
-            )
-            verdicts.append(ok3)
-        else:
-            print("[Gate 3] NOT RUN YET (run: code/pilot/gate3_micro_finetune.py + gate3_eval_local_hf.py)")
-
-        print("-" * 72)
-        if len(verdicts) == 4 and all(verdicts):
-            print("OVERALL VERDICT: STRONG GO — Scale up to 200 canaries for ACL 2027!")
-        elif verdicts and all(verdicts):
-            print("OVERALL VERDICT: ON TRACK — Complete remaining real gates to finalize Go/No-Go.")
-        elif verdicts:
-            print("OVERALL VERDICT: CONDITIONAL / NEEDS TUNING — Inspect failing gate above before scaling.")
-        else:
-            print("OVERALL VERDICT: PENDING — Start with `python code/pilot/step0_verify_pilot.py`.")
-    return buf.getvalue()
+def load_j(name):
+    p = os.path.join(RESULTS_DIR, name)
+    if not os.path.exists(p):
+        return None
+    with open(p, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=str, default=os.path.join(RESULTS_DIR, "dashboard.txt"))
-    args = parser.parse_args()
-    text = render_dashboard()
-    print(text, end="")
-    if args.out:
-        os.makedirs(os.path.dirname(args.out), exist_ok=True)
-        with open(args.out, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
+    g0 = load_j("step0_verification.json")
+    g1 = load_j("gate1_rust_anchored.json")
+    leak = load_j("leakage_audit.json")
+    g2 = load_j("gate2_base_7b_js_sobe.json")
+    cln = load_j("gate3_clean_7b_js_sobe.json")
+    g3 = load_j("gate3_7b_2hop_rs2js_mod_d4.json")
+
+    print("=" * 76)
+    print("TOPIC A10 PILOT V2 — GO / NO-GO DECISION DASHBOARD")
+    print("=" * 76)
+
+    checks = []
+    if g0:
+        ok0 = g0.get("canaries_verified") == 20
+        print(f"[Step 0] Canaries Verified       : {g0.get('canaries_verified')}/20 -> {'PASS' if ok0 else 'FAIL'}")
+        checks.append(ok0)
+    else:
+        print("[Step 0] NOT RUN")
+
+    if g1:
+        if g1.get("dry_run"):
+            print("[Gate 1] DRY RUN ONLY")
+        else:
+            surv = g1.get("overall_survival_rate", 0.0)
+            zleak = leak.get("all_zero_fn_overlap", False) if leak else False
+            ok1 = (surv >= 0.80) and zleak
+            print(f"[Gate 1] Rust Module Survival    : {surv*100:.1f}% (>=80%), zero_fn_leak={zleak} -> {'GO' if ok1 else 'FAIL'}")
+            checks.append(ok1)
+    else:
+        print("[Gate 1] NOT RUN")
+
+    if g2:
+        if g2.get("dry_run"):
+            print("[Gate 2] DRY RUN ONLY")
+        else:
+            val = g2.get("avg_ab_valid_rate", 0.0)
+            minr = g2.get("avg_minority_branch_rate", 0.0)
+            fpr05 = g2.get("empirical_null_fpr", {}).get("fpr_at_0.05", 1.0)
+            bal_n = g2.get("gate2_balanced_count", 0)
+            ok2 = (val >= 0.75) and (minr >= 0.15) and (fpr05 <= 0.08)
+            print(
+                f"[Gate 2] SOBE Prior & Null FPR   : valid={val*100:.1f}%, min_branch={minr*100:.1f}% "
+                f"({bal_n}/20 balanced), FPR@0.05={fpr05:.3f} -> {'GO' if ok2 else 'TUNE'}"
+            )
+            checks.append(ok2)
+    else:
+        print("[Gate 2] NOT RUN")
+
+    if cln and not cln.get("dry_run"):
+        drift = cln.get("instruct_drift_vs_base")
+        ok_drift = (drift is None) or (drift >= -0.08)
+        print(f"[Drift ] Clean LoRA vs Base JS   : drift={drift:+.4f} (>=-0.08 req) -> {'PASS' if ok_drift else 'HIGH DRIFT'}")
+        checks.append(ok_drift)
+
+    if g3 and not g3.get("dry_run"):
+        pd = (g3.get("paired_delta_vs_clean") or {}).get("all_20_unconditional", {})
+        md = pd.get("mean_d", g3["audit_test_unconditional"]["mean_d"])
+        pv = pd.get("p_value", g3["audit_test_unconditional"]["p_value"])
+        pn = (g3.get("paired_delta_vs_clean") or {}).get("all_20_projected_n_90pct_at_0.01", -1)
+        ok3 = (md >= 0.08) and (pv <= 0.05 or (0 < pn <= 150))
+        print(
+            f"[Gate 3] 2-hop Rust->JS (d=4)    : paired_delta_d={md:+.4f}, p={pv:.4f}, "
+            f"proj_N(90%@0.01)={pn} -> {'GO' if ok3 else 'NO-GO / CHECK ABLATIONS'}"
+        )
+        checks.append(ok3)
+    else:
+        print("[Gate 3] NOT RUN")
+
+    print("-" * 76)
+    if len(checks) >= 5 and all(checks):
+        print("OVERALL VERDICT: STRONG GO — Scale up to 150-200 canaries for ACL 2027!")
+    elif checks and all(checks):
+        print("OVERALL VERDICT: ON TRACK — Complete remaining real gates.")
+    elif checks:
+        print("OVERALL VERDICT: CONDITIONAL / INSPECT FAILING GATE ABOVE.")
+    else:
+        print("OVERALL VERDICT: PENDING.")
 
 
 if __name__ == "__main__":

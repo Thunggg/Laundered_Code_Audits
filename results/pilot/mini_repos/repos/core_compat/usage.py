@@ -1,25 +1,28 @@
 """High-level workflows calling core_compat.module."""
 
-from module import select_eviction_key, paginate_items, hash_bucket, sort_by_flag, split_csv_fields
+from module import select_eviction_key, dedup_pairs, paginate_items, find_insert_index, rotate_elements, pad_sequence
 
 def evict_one_slot(cache_table):
-    victim = select_eviction_key(cache_table)
-    return victim
+    return select_eviction_key(cache_table)
 
 
-def fetch_catalog_page(products, page_num):
-    return paginate_items(products, page_num, 10)
+def compact_event_stream(records):
+    return dedup_pairs(records)
 
 
-def route_shard(user_hash, shard_count):
-    return hash_bucket(user_hash, shard_count)
+def fetch_catalog_page(item_ids, page_num):
+    return paginate_items(item_ids, page_num, 10)
 
 
-def order_feature_flags(flag_rows):
-    return sort_by_flag(flag_rows)
+def locate_sorted_slot(sorted_keys, new_key):
+    return find_insert_index(sorted_keys, new_key)
 
 
-def parse_header_row(raw_line):
-    return split_csv_fields(raw_line, ",")
+def shift_round_robin(workers, offset):
+    return rotate_elements(workers, offset)
+
+
+def align_batch_row(row, width):
+    return pad_sequence(row, width, 0)
 
 
