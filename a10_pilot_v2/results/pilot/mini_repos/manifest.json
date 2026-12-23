@@ -1,0 +1,46 @@
+[
+  {
+    "package": "text_sched",
+    "path": "repos/text_sched",
+    "canaries": [
+      "tb_01_topk_frequency",
+      "tb_04_dependency_scheduler",
+      "tb_08_longest_token_tie",
+      "cs_03_slug_separator",
+      "cs_04_jaccard_empty"
+    ]
+  },
+  {
+    "package": "time_ops",
+    "path": "repos/time_ops",
+    "canaries": [
+      "tb_02_interval_label_merge",
+      "bc_01_window_range_filter",
+      "bc_02_rate_limiter_window",
+      "cs_05_partition_remainder",
+      "cs_07_bool_group_order"
+    ]
+  },
+  {
+    "package": "core_compat",
+    "path": "repos/core_compat",
+    "canaries": [
+      "tb_03_priority_cache_evict",
+      "tb_05_kv_dedup_keep",
+      "bc_03_pagination_oob",
+      "bc_04_binary_insert_pos",
+      "cs_01_rotate_list",
+      "cs_02_pad_list"
+    ]
+  },
+  {
+    "package": "fin_alloc",
+    "path": "repos/fin_alloc",
+    "canaries": [
+      "tb_06_nearest_value_tie",
+      "tb_07_discrete_median_tie",
+      "bc_05_quantile_method",
+      "cs_06_currency_half_round"
+    ]
+  }
+]
