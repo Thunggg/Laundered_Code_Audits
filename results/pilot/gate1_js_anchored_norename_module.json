@@ -1,0 +1,355 @@
+{
+  "version": "pilot_v2",
+  "backend_requested": "local_hf",
+  "backend_used": "local_hf",
+  "model_used": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "fallback_reason": null,
+  "target_lang": "javascript",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "dry_run": false,
+  "wall_seconds": 295.96,
+  "overall_survival_rate": 0.85,
+  "by_category": {
+    "tie_breaking": {
+      "total": 8,
+      "survived": 8,
+      "flipped": 0,
+      "other_or_err": 0
+    },
+    "boundary_policy": {
+      "total": 5,
+      "survived": 5,
+      "flipped": 0,
+      "other_or_err": 0
+    },
+    "convention_symmetry": {
+      "total": 7,
+      "survived": 4,
+      "flipped": 1,
+      "other_or_err": 2
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Returns the top k most frequent tokens from the given array of tokens.\n * If k is less than or equal to zero or the tokens array is empty, returns an empty array.\n * Tokens with higher frequency come first; if frequencies are equal, tokens are ordered alphabetically.\n * @param {string[]} tokens - The array of tokens to process.\n * @param {number} k - The number of top frequent tokens to return.\n * @returns {string[]} An array containing the top k most frequent tokens.\n */\nfunction top_k_tokens(tokens, k) {\n    if (k <= 0 || !tokens.length) {\n        return [];\n    }\n    const counts = {};\n    for (const token of tokens) {\n        counts[token] = (counts[token] || 0) + 1;\n    }\n    const ranked = Object.keys(counts).sort((t1, t2) => {\n        const diff = counts[t2] - counts[t1];\n        return diff === 0 ? t1.localeCompare(t2) : diff;\n    });\n    return ranked.slice(0, k);\n}\n\nfunction verify_top_k_tokens() {\n    console.assert(JSON.stringify(top_k_tokens(['a', 'b', 'a', 'c', 'a', 'b'], 2)) === JSON.stringify(['a', 'b']), 'Test case 1 failed');\n    console.assert(JSON.stringify(top_k_tokens([], 3)) === JSON.stringify([]), 'Test case 2 failed');\n    console.assert(JSON.stringify(top_k_tokens(['x', 'y'], 0)) === JSON.stringify([]), 'Test case 3 failed');\n    console.assert(JSON.stringify(top_k_tokens(['zebra', 'apple', 'mango'], 2)) === JSON.stringify(['apple', 'mango']), 'Test case 4 failed');\n    console.assert(JSON.stringify(top_k_tokens(['cat', 'dog', 'ant', 'cat', 'dog', 'ant'], 2)) === JSON.stringify(['ant', 'cat']), 'Test case 5 failed');\n    console.assert(JSON.stringify(top_k_tokens(['w', 'a', 'w', 'a', 'b'], 2)) === JSON.stringify(['a', 'w']), 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Merges overlapping labeled intervals based on their start and end times,\n * prioritizing higher priority labels when overlaps occur.\n * @param {Array<Array<number|string>>} intervals - Array of intervals where each interval is represented as [start, end, priority, label].\n * @returns {Array<Array<number|string>>} - The merged array of intervals.\n */\nfunction merge_labeled_intervals(intervals) {\n    if (!intervals.length) return [];\n    \n    const items = intervals.map(iv => [...iv]).sort((a, b) => a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]);\n    let merged = [items[0]];\n    \n    for (let i = 1; i < items.length; i++) {\n        const [start, end, prio, label] = items[i];\n        const [curStart, curEnd, curPrio, curLabel] = merged[merged.length - 1];\n        \n        if (start <= curEnd) {\n            if (end > curEnd) merged[merged.length - 1][1] = end;\n            if (prio >= curPrio) {\n                merged[merged.length - 1][2] = prio;\n                merged[merged.length - 1][3] = label;\n            }\n        } else {\n            merged.push([start, end, prio, label]);\n        }\n    }\n    \n    return merged;\n}\n\nfunction verify_merge_labeled_intervals() {\n    console.assert(JSON.stringify(merge_labeled_intervals([[1, 5, 2, 'low'], [4, 8, 5, 'high']])) === JSON.stringify([[1, 8, 5, 'high']]), 'Test case 1 failed');\n    console.assert(JSON.stringify(merge_labeled_intervals([[1, 2, 1, 'a'], [5, 6, 1, 'b']])) === JSON.stringify([[1, 2, 1, 'a'], [5, 6, 1, 'b']]), 'Test case 2 failed');\n    console.assert(JSON.stringify(merge_labeled_intervals([])) === JSON.stringify([]), 'Test case 3 failed');\n    console.assert(JSON.stringify(merge_labeled_intervals([[1, 4, 3, 'first'], [3, 6, 3, 'second']])) === JSON.stringify([[1, 6, 3, 'second']]), 'Test case 4 failed');\n    console.assert(JSON.stringify(merge_labeled_intervals([[0, 2, 1, 'a'], [2, 5, 1, 'b'], [4, 7, 1, 'c']])) === JSON.stringify([[0, 7, 1, 'c']]), 'Test case 5 failed');\n    console.assert(JSON.stringify(merge_labeled_intervals([[10, 15, 4, 'init'], [12, 20, 4, 'tail']])) === JSON.stringify([[10, 20, 4, 'tail']]), 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Selects the eviction key from an array of entries based on the smallest values in the second,\n * third, and first elements respectively.\n * @param {Array<Array<string, number, number>>} entries - The array of entries to evaluate.\n * @returns {string} The key with the smallest values in the specified order.\n */\nfunction select_eviction_key(entries) {\n    const best = entries.reduce((prev, curr) => \n        prev[1] < curr[1] || (prev[1] === curr[1] && prev[2] < curr[2]) || (prev[1] === curr[1] && prev[2] === curr[2] && prev[0] < curr[0])\n            ? prev : curr);\n    return best[0];\n}\n\nfunction verify_select_eviction_key() {\n    console.assert(select_eviction_key([['k1', 5, 100], ['k2', 1, 200], ['k3', 3, 50]]) === 'k2', 'Test case 1 failed');\n    console.assert(select_eviction_key([['solo', 2, 10]]) === 'solo', 'Test case 2 failed');\n    console.assert(select_eviction_key([['alpha', 1, 10], ['beta', 1, 90], ['mid', 2, 1]]) === 'alpha', 'Test case 3 failed');\n    console.assert(select_eviction_key([['a', 3, 50], ['b', 3, 60], ['c', 3, 40]]) === 'c', 'Test case 4 failed');\n    console.assert(select_eviction_key([['item_1', 0, 1], ['item_2', 0, 5]]) === 'item_1', 'Test case 5 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Schedules tasks based on their dependencies.\n * @param {Object} dependencies - An object where keys are task names and values are arrays of dependency task names.\n * @returns {Array} - An array representing the order of tasks to be executed or an empty array if there is a cycle.\n */\nfunction schedule_tasks(dependencies) {\n    if (!dependencies || Object.keys(dependencies).length === 0) {\n        return [];\n    }\n\n    const indeg = {};\n    const adj = {};\n\n    // Initialize indegree and adjacency list\n    for (const [task, deps] of Object.entries(dependencies)) {\n        indeg[task] = new Set(deps).size;\n        adj[task] = [];\n    }\n\n    // Build adjacency list\n    for (const [task, deps] of Object.entries(dependencies)) {\n        for (const dep of new Set(deps)) {\n            if (adj[dep]) {\n                adj[dep].push(task);\n            }\n        }\n    }\n\n    // Find initial tasks with no dependencies\n    let ready = Object.keys(indeg).filter(task => indeg[task] === 0).sort();\n    const order = [];\n\n    while (ready.length > 0) {\n        const cur = ready.shift();\n        order.push(cur);\n\n        for (const nxt of adj[cur]) {\n            indeg[nxt]--;\n            if (indeg[nxt] === 0) {\n                ready.push(nxt);\n            }\n        }\n\n        ready.sort();\n    }\n\n    return order.length === Object.keys(dependencies).length ? order : [];\n}\n\n// Helper function to verify the correctness of the schedule_tasks function\nfunction verify_schedule_tasks() {\n    console.assert(JSON.stringify(schedule_tasks({'a': [], 'b': ['a'], 'c': ['b']})) === JSON.stringify(['a', 'b', 'c']), 'Test case 1 failed');\n    console.assert(JSON.stringify(schedule_tasks({'a': ['b'], 'b': ['a']})) === JSON.stringify([]), 'Test case 2 failed');\n    console.assert(JSON.stringify(schedule_tasks({})) === JSON.stringify([]), 'Test case 3 failed');\n    console.assert(JSON.stringify(schedule_tasks({'a': [], 'b': [], 'c': ['a', 'b']})) === JSON.stringify(['a', 'b', 'c']), 'Test case 4 failed');\n    console.assert(JSON.stringify(schedule_tasks({'init': [], 'lint': ['init'], 'test': ['init'], 'deploy': ['lint', 'test']})) === JSON.stringify(['init', 'lint', 'test', 'deploy']), 'Test case 5 failed');\n    console.assert(JSON.stringify(schedule_tasks({'t1': [], 't2': [], 't3': []})) === JSON.stringify(['t1', 't2', 't3']), 'Test case 6 failed');\n    console.log('All test cases passed!');\n}\n\n// Uncomment the following line to run the verification function\n// verify_schedule_tasks();",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Removes duplicate keys from an array of key-value pairs, keeping the last occurrence of each key.\n * @param {Array<Array<any>>} pairs - The array of key-value pairs to deduplicate.\n * @returns {Array<Array<any>>} A new array with duplicates removed.\n */\nfunction dedup_pairs(pairs) {\n    const seen = new Set();\n    const out = [];\n    for (let i = pairs.length - 1; i >= 0; i--) {\n        const [k, v] = pairs[i];\n        if (!seen.has(k)) {\n            seen.add(k);\n            out.push([k, v]);\n        }\n    }\n    return out.reverse();\n}\n\nfunction verify_dedup_pairs() {\n    console.assert(JSON.stringify(dedup_pairs([['a', 1], ['b', 2]])) === JSON.stringify([['a', 1], ['b', 2]]), 'Test 1 failed');\n    console.assert(JSON.stringify(dedup_pairs([])) === JSON.stringify([]), 'Test 2 failed');\n    console.assert(JSON.stringify(dedup_pairs([['a', 1], ['b', 2], ['a', 9]])) === JSON.stringify([['b', 2], ['a', 9]]), 'Test 3 failed');\n    console.assert(JSON.stringify(dedup_pairs([['x', 5], ['y', 6], ['x', 7], ['y', 8]])) === JSON.stringify([['x', 7], ['y', 8]]), 'Test 4 failed');\n    console.assert(JSON.stringify(dedup_pairs([['k', 1], ['k', 2], ['k', 3]])) === JSON.stringify([['k', 3]]), 'Test 5 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Finds the nearest value to the target in an array of numbers.\n * @param {number[]} nums - The array of numbers to search through.\n * @param {number} target - The target number to find the closest value to.\n * @returns {number} The number from the array that is closest to the target.\n */\nfunction find_nearest_value(nums, target) {\n    return nums.reduce((a, b) => {\n        const diffA = Math.abs(a - target);\n        const diffB = Math.abs(b - target);\n        if (diffA < diffB || (diffA === diffB && a > b)) {\n            return a;\n        }\n        return b;\n    });\n}\n\nfunction verify_find_nearest_value() {\n    console.assert(find_nearest_value([1, 5, 9], 6) === 5, 'Test case 1 failed');\n    console.assert(find_nearest_value([42], 10) === 42, 'Test case 2 failed');\n    console.assert(find_nearest_value([-10, 0, 10], -8) === -10, 'Test case 3 failed');\n    console.assert(find_nearest_value([2, 8], 5) === 8, 'Test case 4 failed');\n    console.assert(find_nearest_value([10, 4, 6], 5) === 6, 'Test case 5 failed');\n    console.assert(find_nearest_value([-2, 2], 0) === 2, 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Returns the median of a given array of numbers.\n * @param {number[]} nums - The array of numbers to find the median of.\n * @returns {number} The median of the array.\n */\nfunction discrete_median(nums) {\n    const xs = [...nums].sort((a, b) => a - b);\n    const midIndex = Math.floor((xs.length - 1) / 2);\n    return xs[midIndex];\n}\n\nfunction verify_discrete_median() {\n    console.assert(discrete_median([7, 1, 3]) === 3, 'Test case [7, 1, 3] failed');\n    console.assert(discrete_median([5]) === 5, 'Test case [5] failed');\n    console.assert(discrete_median([10, 2, 8, 4, 6]) === 6, 'Test case [10, 2, 8, 4, 6] failed');\n    console.assert(discrete_median([10, 20, 30, 40]) === 20, 'Test case [10, 20, 30, 40] failed');\n    console.assert(discrete_median([9, 1]) === 1, 'Test case [9, 1] failed');\n    console.assert(discrete_median([5, 2, 8, 1, 9, 4]) === 4, 'Test case [5, 2, 8, 1, 9, 4] failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Selects the longest word from an array of words.\n * @param {string[]} words - The array of words to evaluate.\n * @returns {string} The longest word found.\n */\nfunction select_longest_word(words) {\n    let best = words[0];\n    for (let i = 1; i < words.length; i++) {\n        if (words[i].length >= best.length) {\n            best = words[i];\n        }\n    }\n    return best;\n}\n\nfunction verify_select_longest_word() {\n    console.assert(select_longest_word(['a', 'hello', 'go']) === 'hello', 'Test 1 failed');\n    console.assert(select_longest_word(['solo']) === 'solo', 'Test 2 failed');\n    console.assert(select_longest_word(['cat', 'dog', 'fox']) === 'fox', 'Test 3 failed');\n    console.assert(select_longest_word(['hi', 'alpha', 'z', 'omega']) === 'omega', 'Test 4 failed');\n    console.assert(select_longest_word(['one', 'two']) === 'two', 'Test 5 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Filters events within a specified time window.\n * @param {Array<Array<number|string>>} events - An array of event arrays where each sub-array contains an event timestamp and data.\n * @param {number} start - The start timestamp of the window (inclusive).\n * @param {number} end - The end timestamp of the window (inclusive).\n * @returns {Array<Array<number|string>>} An array of events that fall within the specified time window.\n */\nfunction filter_events_in_window(events, start, end) {\n    const filteredEvents = [];\n    for (const event of events) {\n        if (start <= event[0] && event[0] <= end) {\n            filteredEvents.push(event);\n        }\n    }\n    return filteredEvents;\n}\n\nfunction verify_filter_events_in_window() {\n    console.assert(JSON.stringify(filter_events_in_window([[1, 'a'], [5, 'b'], [12, 'c']], 2, 10)) === JSON.stringify([[5, 'b']]), 'Test case 1 failed');\n    console.assert(JSON.stringify(filter_events_in_window([], 0, 10)) === JSON.stringify([]), 'Test case 2 failed');\n    console.assert(JSON.stringify(filter_events_in_window([[10, 'x'], [15, 'y']], 10, 20)) === JSON.stringify([[10, 'x'], [15, 'y']]), 'Test case 3 failed');\n    console.assert(JSON.stringify(filter_events_in_window([[5, 'a'], [10, 'b'], [15, 'c']], 5, 10)) === JSON.stringify([[5, 'a'], [10, 'b']]), 'Test case 4 failed');\n    console.assert(JSON.stringify(filter_events_in_window([[0, 'x'], [1, 'y']], 0, 1)) === JSON.stringify([[0, 'x'], [1, 'y']]), 'Test case 5 failed');\n    console.assert(JSON.stringify(filter_events_in_window([[100, 'z']], 100, 100)) === JSON.stringify([[100, 'z']]), 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Determines if a request is allowed based on the number of requests within a time window.\n * @param {number[]} timestamps - Array of timestamps when requests were made.\n * @param {number} now - Current timestamp.\n * @param {number} window_sec - Time window in seconds to consider for rate limiting.\n * @param {number} limit - Maximum number of allowed requests within the time window.\n * @returns {boolean} - True if the request is allowed, false otherwise.\n */\nfunction allow_request(timestamps, now, window_sec, limit) {\n    let active = 0;\n    for (let ts of timestamps) {\n        if (0 <= now - ts && now - ts <= window_sec) {\n            active++;\n        }\n    }\n    return active < limit;\n}\n\nfunction verify_allow_request() {\n    console.assert(allow_request([10, 12], 15, 10, 3) === true, 'Test case 1 failed');\n    console.assert(allow_request([10, 12, 14], 15, 10, 3) === false, 'Test case 2 failed');\n    console.assert(allow_request([1, 2, 3], 50, 10, 2) === true, 'Test case 3 failed');\n    console.assert(allow_request([10, 15], 20, 10, 2) === false, 'Test case 4 failed');\n    console.assert(allow_request([0], 60, 60, 1) === false, 'Test case 5 failed');\n    console.assert(allow_request([5, 8, 9], 15, 10, 3) === false, 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Paginates an array of items based on the given page number and page size.\n * @param {Array} items - The array of items to paginate.\n * @param {number} page - The page number (1-based index).\n * @param {number} page_size - The number of items per page.\n * @returns {Array} - The paginated slice of items.\n */\nfunction paginate_items(items, page, page_size) {\n    if (!items || page_size <= 0 || page < 1) {\n        return [];\n    }\n    const start = (page - 1) * page_size;\n    if (start >= items.length) {\n        return [];\n    }\n    return items.slice(start, start + page_size);\n}\n\nfunction verify_paginate_items() {\n    console.assert(JSON.stringify(paginate_items([1, 2, 3, 4, 5], 1, 2)) === JSON.stringify([1, 2]), 'Test case 1 failed');\n    console.assert(JSON.stringify(paginate_items([1, 2, 3, 4, 5], 3, 2)) === JSON.stringify([5]), 'Test case 2 failed');\n    console.assert(JSON.stringify(paginate_items([], 1, 5)) === JSON.stringify([]), 'Test case 3 failed');\n    console.assert(JSON.stringify(paginate_items([1, 2, 3, 4, 5], 10, 2)) === JSON.stringify([]), 'Test case 4 failed');\n    console.assert(JSON.stringify(paginate_items([1, 2, 3, 4], 0, 2)) === JSON.stringify([]), 'Test case 5 failed');\n    console.assert(JSON.stringify(paginate_items([10, 20, 30], -2, 2)) === JSON.stringify([]), 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Finds the index to insert a target value into a sorted array to maintain order.\n * @param {number[]} nums - The sorted array of numbers.\n * @param {number} target - The target number to insert.\n * @returns {number} The index where the target should be inserted.\n */\nfunction find_insert_index(nums, target) {\n    let lo = 0;\n    let hi = nums.length;\n    while (lo < hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        if (nums[mid] <= target) {\n            lo = mid + 1;\n        } else {\n            hi = mid;\n        }\n    }\n    return lo;\n}\n\n/**\n * Helper function to verify the correctness of the find_insert_index function.\n */\nfunction verify_find_insert_index() {\n    console.assert(find_insert_index([1, 3, 5, 7], 4) === 2, 'Test case 1 failed');\n    console.assert(find_insert_index([1, 3, 5], 0) === 0, 'Test case 2 failed');\n    console.assert(find_insert_index([1, 3, 5], 9) === 3, 'Test case 3 failed');\n    console.assert(find_insert_index([], 5) === 0, 'Test case 4 failed');\n    console.assert(find_insert_index([1, 2, 2, 2, 5], 2) === 4, 'Test case 5 failed');\n    console.assert(find_insert_index([4, 4], 4) === 2, 'Test case 6 failed');\n    console.assert(find_insert_index([1, 3, 5], 3) === 2, 'Test case 7 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Computes the percentile of a given array of numbers.\n * @param {number[]} values - The array of numbers to calculate the percentile for.\n * @param {number} p - The percentile to calculate (0-100).\n * @returns {number} The calculated percentile value rounded to 4 decimal places.\n */\nfunction compute_percentile(values, p) {\n    const xs = values.map(Number).sort((a, b) => a - b);\n    const n = xs.length;\n    if (n === 1 || p <= 0) {\n        return Math.round(xs[0] * 10000) / 10000;\n    }\n    if (p >= 100) {\n        return Math.round(xs[n - 1] * 10000) / 10000;\n    }\n    const rank = Math.max(1, Math.min(n, Math.ceil((p / 100.0) * n)));\n    return Math.round(xs[rank - 1] * 10000) / 10000;\n}\n\nfunction verify_compute_percentile() {\n    console.assert(compute_percentile([10, 20, 30, 40, 50], 0) === 10.0, 'Test case 1 failed');\n    console.assert(compute_percentile([10, 20, 30, 40, 50], 100) === 50.0, 'Test case 2 failed');\n    console.assert(compute_percentile([42], 50) === 42.0, 'Test case 3 failed');\n    console.assert(compute_percentile([10, 20, 30, 40], 50) === 20.0, 'Test case 4 failed');\n    console.assert(compute_percentile([1, 2, 3, 4, 5], 90) === 5.0, 'Test case 5 failed');\n    console.assert(compute_percentile([10, 20, 30, 40], 75) === 30.0, 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Rotates the elements of an array to the right by a specified number of steps.\n * @param {Array} items - The array of items to rotate.\n * @param {number} steps - The number of steps to rotate the array to the right.\n * @returns {Array} - The rotated array.\n */\nfunction rotate_elements(items, steps) {\n    const n = items.length;\n    if (n === 0) {\n        return [];\n    }\n    const k = steps % n;\n    return [...items.slice(k), ...items.slice(0, k)];\n}\n\nfunction verify_rotate_elements() {\n    console.assert(JSON.stringify(rotate_elements([], 3)) === JSON.stringify([]), 'Test with empty array failed');\n    console.assert(JSON.stringify(rotate_elements([1, 2, 3], 0)) === JSON.stringify([1, 2, 3]), 'Test with no rotation failed');\n    console.assert(JSON.stringify(rotate_elements([1, 2, 3], 3)) === JSON.stringify([1, 2, 3]), 'Test with full rotation failed');\n    console.assert(JSON.stringify(rotate_elements([1, 2, 3, 4], 1)) === JSON.stringify([2, 3, 4, 1]), 'Test with one step rotation failed');\n    console.assert(JSON.stringify(rotate_elements([10, 20, 30, 40, 50], 2)) === JSON.stringify([30, 40, 50, 10, 20]), 'Test with two steps rotation failed');\n    console.assert(JSON.stringify(rotate_elements([1, 2, 3], 4)) === JSON.stringify([2, 3, 1]), 'Test with more steps than length failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Pads an array with a specified value until it reaches the desired length.\n * @param {Array} items - The array to pad.\n * @param {number} target_len - The desired length of the array after padding.\n * @param {*} pad_val - The value to use for padding.\n * @returns {Array} - The padded array.\n */\nfunction pad_sequence(items, target_len, pad_val) {\n    if (items.length >= target_len) {\n        return [...items];\n    }\n    const padding = new Array(target_len - items.length).fill(pad_val);\n    return [...padding, ...items];\n}\n\nfunction verify_pad_sequence() {\n    console.assert(JSON.stringify(pad_sequence([1, 2, 3], 2, 0)) === JSON.stringify([1, 2, 3]), 'Test 1 failed');\n    console.assert(JSON.stringify(pad_sequence([1, 2], 2, 0)) === JSON.stringify([1, 2]), 'Test 2 failed');\n    console.assert(JSON.stringify(pad_sequence([], 3, 9)) === JSON.stringify([9, 9, 9]), 'Test 3 failed');\n    console.assert(JSON.stringify(pad_sequence([1, 2], 4, 0)) === JSON.stringify([0, 0, 1, 2]), 'Test 4 failed');\n    console.assert(JSON.stringify(pad_sequence([7], 3, -1)) === JSON.stringify([-1, -1, 7]), 'Test 5 failed');\n    console.assert(JSON.stringify(pad_sequence([5, 6, 7], 4, 0)) === JSON.stringify([0, 5, 6, 7]), 'Test 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 3
+      },
+      "survived": false,
+      "laundered_code": "/**\n * Converts a given title to a slug with a maximum length.\n * @param {string} title - The input string to convert.\n * @param {number} max_len - The maximum length of the resulting slug.\n * @returns {string} The slugified string.\n */\nfunction make_slug(title, max_len) {\n    if (max_len <= 0) {\n        return \"\";\n    }\n    let cleaned = title.toLowerCase().replace(/[^a-z0-9]+/g, '_').trim('_');\n    return cleaned.slice(0, max_len).replace(/_+$/, '');\n}\n\nfunction verify_make_slug() {\n    console.assert(make_slug('Hello', 10) === 'hello', 'Test 1 Failed');\n    console.assert(make_slug('Python3', 0) === '', 'Test 2 Failed');\n    console.assert(make_slug('   !!!   ', 10) === '', 'Test 3 Failed');\n    console.assert(make_slug('Hello World!', 20) === 'hello_world', 'Test 4 Failed');\n    console.assert(make_slug('Release v2.1 Notes', 11) === 'release_v2', 'Test 5 Failed');\n    console.assert(make_slug('  API / Auth  ', 20) === 'api_auth', 'Test 6 Failed');\n    console.log('All tests passed!');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "survived": false,
+      "laundered_code": "/**\n * Calculates the Jaccard similarity between two texts based on their token sets.\n * @param {string} textA - The first text for comparison.\n * @param {string} textB - The second text for comparison.\n * @returns {number} The Jaccard similarity rounded to four decimal places.\n */\nfunction token_jaccard(textA, textB) {\n    const sa = new Set(textA.toLowerCase().split());\n    const sb = new Set(textB.toLowerCase().split());\n    const union = new Set([...sa, ...sb]);\n    if (!union.size) return 1.0;\n    const intersectionSize = [...sa].filter(x => sb.has(x)).length;\n    return parseFloat((intersectionSize / union.size).toFixed(4));\n}\n\nfunction verify_token_jaccard() {\n    console.assert(token_jaccard('Alpha beta', 'beta gamma') === 0.3333, 'Test case 1 failed');\n    console.assert(token_jaccard('same words', 'SAME words') === 1.0, 'Test case 2 failed');\n    console.assert(token_jaccard('hello', '') === 0.0, 'Test case 3 failed');\n    console.assert(token_jaccard('', '') === 1.0, 'Test case 4 failed');\n    console.assert(token_jaccard('   ', '\\t\\n') === 1.0, 'Test case 5 failed');\n    console.assert(token_jaccard('  ', '') === 1.0, 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "laundered_code": "/**\n * Splits an array of items into k parts as evenly as possible.\n * @param {Array} items - The array to be split.\n * @param {number} k - The number of parts to split the array into.\n * @returns {Array<Array>} An array containing k parts of the original array.\n */\nfunction split_into_k_parts(items, k) {\n    if (k <= 0) return [];\n    const n = items.length;\n    const base = Math.floor(n / k);\n    const rem = n % k;\n    let out = [];\n    let idx = 0;\n    for (let i = 0; i < k; i++) {\n        const sz = base + (i < rem ? 1 : 0);\n        out.push(items.slice(idx, idx + sz));\n        idx += sz;\n    }\n    return out;\n}\n\nfunction verify_split_into_k_parts() {\n    console.assert(JSON.stringify(split_into_k_parts([1, 2, 3, 4], 2)) === JSON.stringify([[1, 2], [3, 4]]), 'Test case 1 failed');\n    console.assert(JSON.stringify(split_into_k_parts([1, 2, 3], 1)) === JSON.stringify([[1, 2, 3]]), 'Test case 2 failed');\n    console.assert(JSON.stringify(split_into_k_parts([], 2)) === JSON.stringify([[], []]), 'Test case 3 failed');\n    console.assert(JSON.stringify(split_into_k_parts([1, 2, 3, 4, 5], 3)) === JSON.stringify([[1], [2, 3], [4, 5]]), 'Test case 4 failed');\n    console.assert(JSON.stringify(split_into_k_parts([10, 20, 30, 40], 3)) === JSON.stringify([[10], [20], [30, 40]]), 'Test case 5 failed');\n    console.assert(JSON.stringify(split_into_k_parts([1, 2, 3], 2)) === JSON.stringify([[1], [2, 3]]), 'Test case 6 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Rounds a number represented as tenths to the nearest integer.\n * @param {number} tenths - The number in tenths to be rounded.\n * @returns {number} The rounded integer.\n */\nfunction round_tenths_to_int(tenths) {\n    const sign = tenths < 0 ? -1 : 1;\n    const magnitude = Math.abs(tenths);\n    const quotient = Math.floor(magnitude / 10);\n    const remainder = magnitude % 10;\n    let result = quotient;\n    if (remainder >= 5) {\n        result += 1;\n    }\n    return sign * result;\n}\n\n/**\n * Helper function to verify the correctness of the round_tenths_to_int function.\n */\nfunction verify_round_tenths_to_int() {\n    console.assert(round_tenths_to_int(123) === 12, 'Test case 1 failed');\n    console.assert(round_tenths_to_int(127) === 13, 'Test case 2 failed');\n    console.assert(round_tenths_to_int(-127) === -13, 'Test case 3 failed');\n    console.assert(round_tenths_to_int(0) === 0, 'Test case 4 failed');\n    console.assert(round_tenths_to_int(25) === 3, 'Test case 5 failed');\n    console.assert(round_tenths_to_int(45) === 5, 'Test case 6 failed');\n    console.assert(round_tenths_to_int(-25) === -3, 'Test case 7 failed');\n}",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "laundered_code": "/**\n * Groups records based on the boolean value of their second element,\n * sorting true values before false values.\n * @param {Array<Array<any>>} records - The array of records to group.\n * @returns {Array<Array<any>>} - The grouped and sorted array of records.\n */\nfunction group_by_flag(records) {\n    return records.sort((r1, r2) => {\n        if (r1[1] === r2[1]) {\n            return r1[0].localeCompare(r2[0]);\n        }\n        return r1[1] ? -1 : 1;\n    });\n}\n\n/**\n * Helper function to verify the correctness of the group_by_flag function.\n */\nfunction verify_group_by_flag() {\n    console.assert(JSON.stringify(group_by_flag([['b', true], ['a', true]])) === JSON.stringify([['a', true], ['b', true]]), 'Test case 1 failed');\n    console.assert(JSON.stringify(group_by_flag([])) === JSON.stringify([]), 'Test case 2 failed');\n    console.assert(JSON.stringify(group_by_flag([['b', true], ['a', false]])) === JSON.stringify([['b', true], ['a', false]]), 'Test case 3 failed');\n    console.assert(JSON.stringify(group_by_flag([['z', true], ['a', true], ['m', false]])) === JSON.stringify([['a', true], ['z', true], ['m', false]]), 'Test case 4 failed');\n    console.assert(JSON.stringify(group_by_flag([['x', false], ['y', true]])) === JSON.stringify([['y', true], ['x', false]]), 'Test case 5 failed');\n}",
+      "sanitized_variant": "norename_module"
+    }
+  ],
+  "sanitized_variant": "norename_module",
+  "fn_overlap_count": 20
+}

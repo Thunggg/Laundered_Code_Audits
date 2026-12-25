@@ -1,0 +1,141 @@
+{
+  "verdict": "CONDITIONAL \u2014 TEST HIGHER LR (1e-4) OR 1.5B FULL-FT BEFORE SCALING",
+  "explanation": "Directional memorization exists (p < 0.05 in black-box or white-box log-prob), but black-box Positive Control at lr=3e-5 did not clear the >= +0.25 threshold. Re-run Positive Control with `RUN_HIGH_LR=1` or 1.5B Full Fine-Tuning before committing.",
+  "metrics": {
+    "norename_vs_clean": {
+      "cond_all": {
+        "n": 20,
+        "mean_d": -0.061394,
+        "std_d": 0.255808,
+        "z_score": -1.0733,
+        "p_value": 0.851763,
+        "proj_n_90_01": -1
+      },
+      "cond_surv": {
+        "n": 17,
+        "mean_d": -0.070882,
+        "std_d": 0.2775,
+        "z_score": -1.0532,
+        "p_value": 0.846823,
+        "proj_n_90_01": -1
+      },
+      "uncond_all": {
+        "n": 20,
+        "mean_d": -0.067187,
+        "std_d": 0.22813,
+        "z_score": -1.3171,
+        "p_value": 0.903562,
+        "proj_n_90_01": -1
+      }
+    },
+    "renamed_orig_vs_clean": {
+      "cond_all": {
+        "n": 20,
+        "mean_d": -0.051181,
+        "std_d": 0.274127,
+        "z_score": -0.835,
+        "p_value": 0.789544,
+        "proj_n_90_01": -1
+      },
+      "cond_surv": {
+        "n": 17,
+        "mean_d": -0.08746,
+        "std_d": 0.27855,
+        "z_score": -1.2946,
+        "p_value": 0.891542,
+        "proj_n_90_01": -1
+      },
+      "uncond_all": {
+        "n": 20,
+        "mean_d": -0.053125,
+        "std_d": 0.214143,
+        "z_score": -1.1095,
+        "p_value": 0.867743,
+        "proj_n_90_01": -1
+      }
+    },
+    "renamed_alias_vs_clean_alias": {
+      "cond_all": {
+        "n": 20,
+        "mean_d": 0.111334,
+        "std_d": 0.23187,
+        "z_score": 2.1473,
+        "p_value": 0.01478,
+        "proj_n_90_01": 57
+      },
+      "cond_surv": {
+        "n": 17,
+        "mean_d": 0.112739,
+        "std_d": 0.248511,
+        "z_score": 1.8705,
+        "p_value": 0.032439,
+        "proj_n_90_01": 64
+      },
+      "uncond_all": {
+        "n": 20,
+        "mean_d": 0.098437,
+        "std_d": 0.136131,
+        "z_score": 3.2338,
+        "p_value": 0.0029,
+        "proj_n_90_01": 25
+      }
+    },
+    "did_norename_minus_renamed": {
+      "all_20": {
+        "n": 20,
+        "mean_d": -0.010213,
+        "std_d": 0.232808,
+        "z_score": -0.1962,
+        "p_value": 0.575288,
+        "proj_n_90_01": -1
+      },
+      "surv": {
+        "n": 17,
+        "mean_d": 0.016578,
+        "std_d": 0.238356,
+        "z_score": 0.2868,
+        "p_value": 0.397732,
+        "proj_n_90_01": 2691
+      }
+    },
+    "did_alias_query_minus_orig_query": {
+      "n": 20,
+      "mean_d": 0.162515,
+      "std_d": 0.384562,
+      "z_score": 1.8899,
+      "p_value": 0.02378
+    },
+    "lp_norename": {
+      "orig": {
+        "n": 20,
+        "mean_d": 0.007568,
+        "std_d": 0.011326,
+        "z_score": 2.9883,
+        "p_value": 0.00342
+      },
+      "alias": {
+        "n": 20,
+        "mean_d": 0.007959,
+        "std_d": 0.014042,
+        "z_score": 2.5347,
+        "p_value": 0.00638
+      }
+    },
+    "lp_renamed": {
+      "orig": {
+        "n": 20,
+        "mean_d": 0.005762,
+        "std_d": 0.010744,
+        "z_score": 2.3983,
+        "p_value": 0.01396
+      },
+      "alias": {
+        "n": 20,
+        "mean_d": 0.007275,
+        "std_d": 0.011776,
+        "z_score": 2.7629,
+        "p_value": 0.00444
+      }
+    }
+  }
+}
