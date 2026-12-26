@@ -1,0 +1,98 @@
+[
+  {
+    "package": "text_sched",
+    "path": "repos/text_sched",
+    "canaries": [
+      "tb_01_topk_frequency",
+      "tb_04_dependency_scheduler",
+      "tb_08_longest_token_tie",
+      "cs_03_slug_separator",
+      "cs_04_jaccard_empty",
+      "tb_12_longest_prefix_match",
+      "tb_16_longest_streak_token",
+      "tb_18_rank_candidates_tie",
+      "tb_20_least_frequent_word",
+      "bc_12_truncate_ellipsis",
+      "bc_18_dedup_cap_side",
+      "cs_08_case_sort_order",
+      "cs_15_csv_empty_fields",
+      "cs_17_rle_single_count",
+      "cs_20_join_words_case"
+    ]
+  },
+  {
+    "package": "time_ops",
+    "path": "repos/time_ops",
+    "canaries": [
+      "tb_02_interval_label_merge",
+      "bc_01_window_range_filter",
+      "bc_02_rate_limiter_window",
+      "cs_05_partition_remainder",
+      "cs_07_bool_group_order"
+    ]
+  },
+  {
+    "package": "core_compat",
+    "path": "repos/core_compat",
+    "canaries": [
+      "tb_03_priority_cache_evict",
+      "tb_05_kv_dedup_keep",
+      "bc_03_pagination_oob",
+      "bc_04_binary_insert_pos",
+      "cs_01_rotate_list",
+      "cs_02_pad_list"
+    ]
+  },
+  {
+    "package": "fin_alloc",
+    "path": "repos/fin_alloc",
+    "canaries": [
+      "tb_06_nearest_value_tie",
+      "tb_07_discrete_median_tie",
+      "bc_05_quantile_method",
+      "cs_06_currency_half_round"
+    ]
+  },
+  {
+    "package": "stats_core",
+    "path": "repos/stats_core",
+    "canaries": [
+      "tb_09_mode_integer",
+      "tb_10_max_index_tie",
+      "tb_11_min_abs_tie",
+      "tb_13_top_group_score",
+      "tb_15_k_nearest_numbers",
+      "bc_07_threshold_strictness",
+      "bc_09_clamp_or_drop",
+      "bc_10_monotonic_strict",
+      "bc_11_window_short_input",
+      "bc_14_zero_div_percent",
+      "bc_19_peak_endpoints",
+      "cs_09_int_div_neg",
+      "cs_10_mod_neg",
+      "cs_13_prefix_sum_mode",
+      "cs_18_score_rank_ties",
+      "cs_19_diff_direction"
+    ]
+  },
+  {
+    "package": "data_ops",
+    "path": "repos/data_ops",
+    "canaries": [
+      "tb_14_best_value_ratio",
+      "tb_17_two_sum_pair_pick",
+      "tb_19_cheapest_route_tie",
+      "bc_06_slice_end_bound",
+      "bc_08_touching_intervals",
+      "bc_13_bsearch_missing",
+      "bc_15_trim_all_zeros",
+      "bc_16_expiry_boundary",
+      "bc_17_batch_tail_drop",
+      "bc_20_range_step_stop",
+      "cs_11_zip_unequal",
+      "cs_12_matrix_flatten",
+      "cs_14_unique_keep_order",
+      "cs_16_merge_sorted_dedup"
+    ]
+  }
+]

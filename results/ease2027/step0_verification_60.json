@@ -1,0 +1,23 @@
+{
+  "version": "ease2027_full_60",
+  "canaries_verified": 60,
+  "by_category": {
+    "tie_breaking": 20,
+    "boundary_policy": 20,
+    "convention_symmetry": 20
+  },
+  "aliases_verified": 60,
+  "rustc_stubs_typechecked": 0,
+  "mini_repos_verified": [
+    "core_compat",
+    "data_ops",
+    "fin_alloc",
+    "stats_core",
+    "text_sched",
+    "time_ops"
+  ],
+  "null_fpr_stress_test": {
+    "fpr_at_0.05": 0.07,
+    "fpr_at_0.01": 0.0125
+  }
+}
