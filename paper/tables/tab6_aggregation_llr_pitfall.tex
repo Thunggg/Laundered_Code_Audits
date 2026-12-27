@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Diagnostic B: Token-Aggregation Ablation (\texttt{alias}, $p$-values under Oracle / Shrinkage; $R=50{,}000$, \texttt{fp32} across $9/18$ representative checkpoints including all $4$ Clean controls). Differences $\le 0.0034$ vs.\ Table~\ref{tab:four_axis}'s \texttt{bf16} reduction shift \emph{Ax1 Bare} Shrinkage ($0.0510 \to 0.0492$); on \texttt{orig}, Clean \texttt{sum}/\texttt{div\_sum} alarm on $2/4$ axes ($p=0.0216$--$0.0318$). Bold Clean values mark false alarms ($p < 0.05$).}
+\caption{Diagnostic B: Token-Aggregation Ablation (\texttt{alias}, $p$-values under Oracle / Shrinkage; $R=50{,}000$, \texttt{fp32} across $9/18$ representative checkpoints including all $4$ Clean controls). Per-canary margin differences $\le 0.0034$ vs.\ Table~\ref{tab:four_axis}'s \texttt{bf16} reduction shift $p$-values by $\le 0.0113$ (\emph{Ax1 Bare} Sh $0.0510 \to 0.0492$; \emph{Ax4 Rust Mod} Sh $0.1335 \to 0.1448$); on \texttt{orig}, Clean \texttt{sum}/\texttt{div\_sum} alarm on $2/4$ axes ($p=0.0216$--$0.0318$). Bold Clean values mark false alarms ($p < 0.05$).}
 \label{tab:agg_ablation}
 \small
 \begin{tabular}{@{}lcccc@{}}
