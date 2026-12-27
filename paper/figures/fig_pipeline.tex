@@ -1,0 +1,20 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[audit diagram,x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (16,2.15);
+\node[honest,text width=2.55cm] (author) at (1.42,.78) {1. Author $N=60$\\[-1pt]{\scriptsize Secret bits $\mathbf{b}\in\{A,B\}^N$}};
+\node[failure,text width=2.55cm] (rewrite) at (5.15,.78) {2. Cross-lang launder\\[-1pt]{\scriptsize JS/Rust + zero-leak alias}};
+\node[infrastructure,text width=2.75cm] (train) at (9.15,.78) {3. Continual train\\[-1pt]{\scriptsize the-stack-smol + Magicoder}};
+\node[defense,text width=2.80cm] (audit) at (14.45,.78) {4. Functional audit\\[-1pt]{\scriptsize + Public Base / Oracle}};
+\draw[boundary] (.02,.10) rectangle (2.82,1.46);
+\draw[boundary] (12.93,.10) rectangle (15.97,1.46);
+\node[panel title] at (.07,1.76) {Owner (Private Key)};
+\node[panel title] at (3.85,1.76) {Developer Simulation (Untrusted Deployment)};
+\node[panel title] at (12.98,1.76) {Owner Auditor};
+\draw[flow] (author.east) -- node[flow label,above] {release} (rewrite.west);
+\draw[adversarial] (rewrite.east) -- node[flow label,above] {code} (train.west);
+\draw[verification] (train.east) -- node[flow label,above] {SOBE / Log-Prob} node[flow label,below] {\scriptsize $+ M_B$ / $M_C$} (audit.west);
+\end{tikzpicture}
+\caption{\textbf{End-to-end threat model and auditing pipeline ($N=60$ symmetric canaries).} Solid arrows denote public source release, dotted arrows denote cross-language laundering into diluted continual training (\texttt{the-stack-smol} + \texttt{Magicoder}), and dashed arrows denote black-box SOBE or gray-box log-probability auditing calibrated against a public base $M_B$ (or idealized Oracle clean control $M_C$). Dashed enclosures mark owner-private artifacts ($\mathbf{b}$ and tests).}
+\label{fig:pipeline}
+\end{figure*}

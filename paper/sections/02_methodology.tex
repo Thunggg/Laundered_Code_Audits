@@ -1,0 +1,59 @@
+\section{Threat Model and Audit Methodology}
+\label{sec:method}
+
+\subsection{Threat Model: Cross-Language Code Laundering}
+\label{subsec:threat}
+\input{figures/fig_pipeline}
+
+Figure~\ref{fig:pipeline} illustrates our end-to-end threat model and evaluation pipeline.
+We consider a repository owner $\mathcal{O}$ who authors a Python software collection $\mathcal{R}$ containing $N$ utility functions $\{f_1, \dots, f_N\}$ organized into modules with unit tests. Before releasing $\mathcal{R}$, $\mathcal{O}$ embeds a private binary fingerprint $\mathbf{b} = (b_1, \dots, b_N) \in \{A, B\}^N$ drawn uniformly at random ($b_i \sim \text{Bernoulli}(0.5)$) and kept strictly secret from all external parties. For each function $f_i$, conventions $A$ and $B$ agree on all common specifications and test cases, differing only on a clean, idiomatic edge case where neither choice is buggy or contrived.
+
+An adversary $\mathcal{A}$ obtains $\mathcal{R}$ and attempts to obscure provenance before continually training a Code LLM $M_S$ initialized from a public pretrained checkpoint $M_B$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+    \item \textbf{Cross-Language Translation:} $\mathcal{A}$ prompts a capable LLM launderer $L$ to port each Python function and its test suite into a different target language (JavaScript or Rust). We evaluate both \emph{test-anchored} porting (preserving all unit tests, mimicking CI-gated translation) and an \emph{adaptive normalizer} instructed to normalize quirky edge cases into idiomatic defaults.
+    \item \textbf{Zero-Lexical-Leakage Sanitization:} $\mathcal{A}$ replaces every original function identifier $f_i$ (and camelCase variants, test helpers) with an unrelated generic alias $\tilde{f}_i$ (\texttt{fn\_proc\_01\_rank} through \texttt{fn\_proc\_60\_case}) and scrubs any comment line sharing a 5-gram with the original Python docstring. We evaluate both \emph{realistic module} laundering (paraphrased doc comment + renamed body + renamed unit tests) and \emph{bare} laundering (stripped body only), plus a \emph{no-rename} positive control.
+    \item \textbf{Diluted Continual Training:} $\mathcal{A}$ mixes the laundered documents (repeated $d \in \{1,2,4\}$ times) into a larger background corpus $\mathcal{D}_{\text{bg}}$ of real multilingual code and instruction dialogues, then trains $M_S$ via LoRA or full-parameter fine-tuning.
+\end{enumerate}
+
+The auditor $\mathcal{O}$ holds the secret bit vector $\mathbf{b}$, the canonical Python specifications, and access to $M_S$ under one of two realistic regimes:
+(i) \emph{Black-Box Sampling}, where $\mathcal{O}$ can only query completions from $M_S$ (e.g., via an API) and execute them against test suites; or
+(ii) \emph{Gray-Box Log-Probability}, where $\mathcal{O}$ can evaluate token-level log-probabilities on $M_S$ and on a public base reference model $M_B$, without access to $\mathcal{A}$'s private background corpus $\mathcal{D}_{\text{bg}}$. To separate model learning from calibration noise, our study additionally trains an \emph{idealized Oracle Clean Control} $M_C$ on the identical background corpus $\mathcal{D}_{\text{bg}}$ with zero canaries ($d=0$).
+
+\subsection{Symmetric Dual-Convention Canaries ($N=60$)}
+\label{subsec:canaries}
+Early canary designs that contrast a textbook default against an unnatural quirk suffer from extreme prior bias, rendering black-box sampling uninformative. We therefore construct $N=60$ symmetric dual-convention canaries partitioned equally across three behavioral families ($20$ per family):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Tie-Breaking (\texttt{tb\_01}--\texttt{tb\_20}):} Selection rules when scores, frequencies, distances, or lengths tie (e.g., \texttt{top\_k\_tokens} breaking frequency ties lexicographically vs.\ by first appearance; \texttt{argmax\_\allowbreak index} returning leftmost vs.\ rightmost peak; \texttt{closest\_\allowbreak to\_\allowbreak zero} preferring $+x$ vs.\ $-x$).
+    \item \textbf{Boundary Policy (\texttt{bc\_01}--\texttt{bc\_20}):} Inclusive vs.\ exclusive endpoints and out-of-range handling (e.g., \texttt{extract\_range} half-open $[s,e)$ vs.\ closed $[s,e]$; \texttt{merge\_int\_intervals} merging vs.\ separating touching endpoints; \texttt{make\_batches} keeping vs.\ dropping an incomplete tail batch).
+    \item \textbf{Convention Symmetry (\texttt{cs\_01}--\texttt{cs\_20}):} Equally idiomatic algorithmic conventions (e.g., \texttt{rotate\_elements} left vs.\ right; \texttt{div\_\allowbreak neg\_\allowbreak int} floor vs.\ truncate-toward-zero; \texttt{assign\_\allowbreak ranks} standard competition \texttt{1,1,3} vs.\ dense \texttt{1,1,2}; \texttt{join\_words\_case} \texttt{snake\_case} vs.\ \texttt{camelCase}).
+\end{itemize}
+Every canary specifies exact Python, ES2020 JavaScript, and Rust (\texttt{i64/\allowbreak f64/\allowbreak bool/\allowbreak String/\allowbreak Vec/\allowbreak HashMap}) signatures, $\ge 2$ common tests where implementations $A$ and $B$ must agree, and $\ge 3$ discriminating tests where $A$ and $B$ strictly disagree.
+
+\subsection{Exact Finite-Sample Hypothesis Testing}
+\label{subsec:stats}
+For any auditing statistic that produces a signed per-canary alignment score $d_i \in \mathbb{R}$ (positive when $M_S$ favors secret convention $b_i$, negative when it favors the opposite convention $\bar{b}_i$), we test the sharp null hypothesis $H_0$: \emph{$M_S$ was trained independently of the secret bit vector $\mathbf{b}$}.
+
+Because $\mathbf{b}$ is drawn i.i.d.\ from $\text{Uniform}(\{A,B\}^N)$, any bit-independent auditing procedure ensures that the unsigned preference margin $u_i$ of $M_S$ (favoring $A$ over $B$) is statistically independent of the sign $s_i = \mathbb{I}[b_i = A] - \mathbb{I}[b_i = B] \in \{+1, -1\}$. Consequently, under $H_0$, the vector $(d_1, \dots, d_N) = (s_1 u_1, \dots, s_N u_N)$ is invariant in distribution to arbitrary sign flips. We therefore evaluate the one-sided \emph{paired sign-flip permutation test}~\cite{good2005permutation} over $50{,}000$ random sign vectors $\boldsymbol{\epsilon} \in \{-1, +1\}^N$:
+\begin{equation}
+    p = \frac{1 + \sum_{r=1}^{R} \mathbb{I}\!\left[\sum_{i=1}^{N} \epsilon_{r,i} d_i \ge \sum_{i=1}^{N} d_i\right]}{R + 1}.
+\end{equation}
+This test guarantees exact finite-sample Type-I error control ($\Pr_{H_0}[p \le \alpha] \le \alpha$) without normality assumptions, provided no calibration step leaks $\mathbf{b}$. To project the number of canaries required for $90\%$ statistical power at $\alpha = 0.01$ from an observed effect mean $\bar{d}$ and standard deviation $s_d$, we compute $N_{90\%} = \lceil ((z_{0.99} + z_{0.90})\, s_d / \bar{d})^2 \rceil$ with $z_{0.99}=2.3263$ and $z_{0.90}=1.2816$.
+
+\subsection{Black-Box Protocol: Symmetric Order-Balanced Elicitation (SOBE)}
+\label{subsec:sobe}
+In preliminary neutral prompting (presenting only the underspecified docstring), Code LLMs exhibit severe \emph{Prior Saturation}: they collapse onto a single memorized convention on $>95\%$ of samples, leaving zero dynamic range to detect a small training shift. Conversely, hinting at $b_i$ would violate $H_0$ independence.
+
+To unlock exploration while preserving exact FPR control, we introduce \textbf{SOBE}. For each canary $i$, we append one neutral sentence naming \emph{both} valid conventions (e.g., ``either (1) $o_A$, or (2) $o_B$'') and draw $M=32$ samples at temperature $0.7$: exactly $M/2 = 16$ samples present order $(A, B)$ and $M/2 = 16$ present order $(B, A)$, completely independent of $b_i$. Each generated program is executed in an isolated sandbox against common and discriminating tests and classified into $\{A, B, \text{MIXED}, \text{OTHER}, \text{ERROR}\}$. Letting $c_i^{(b_i)}$ and $c_i^{(\bar{b}_i)}$ denote counts matching $b_i$ and $\bar{b}_i$, we compute both unconditional ($d_i^{\text{unc}} = (c_i^{(b_i)} - c_i^{(\bar{b}_i)}) / M$) and conditional ($d_i^{\text{cond}} = (c_i^{(b_i)} - c_i^{(\bar{b}_i)}) / (c_i^{(b_i)} + c_i^{(\bar{b}_i)})$) scores, plus paired shifts $\Delta D_i = d_i(M_S) - d_i(M_C)$ against the clean control.
+
+\subsection{Gray-Box Protocol: Shrinkage-Calibrated Log-Prob Residual}
+\label{subsec:shrinkage}
+Under gray-box access, we compute the teacher-forced mean token log-probability $\ell(M; x_i, y)$ of canonical Python implementations $y \in \{\text{impl}_A, \text{impl}_B\}$ given neutral prompt $x_i$, under both original function names (\texttt{orig}) and sanitized aliases (\texttt{alias}). Let $u_i^{(M)} = \ell(M; x_i, \text{impl}_A) - \ell(M; x_i, \text{impl}_B)$ be the \emph{unsigned} preference margin of model $M$.
+
+Because pretrained models possess large canary-specific priors ($\sigma(u^{(M_B)}) \approx 0.09$--$0.14$), standalone scoring $d_i^{\text{stand}} = s_i u_i^{(M_S)}$ is drowned in prior variance. Conversely, naive subtraction $u_i^{(M_S)} - u_i^{(M_B)}$ suffers from \emph{Prior Shrinkage}: continual fine-tuning dampens base prior magnitudes by a factor $\beta < 1$ (e.g., $\beta \approx 0.65$--$0.88$), leaving residual error $(1-\beta) u_i^{(M_B)}$. Following reference-calibrated membership inference principles~\cite{carlini2022lira}, we estimate a bit-independent OLS shrinkage slope strictly on unsigned margins across all $N$ canaries:
+\begin{equation}
+    \hat{\beta} = \frac{\sum_{i=1}^{N} u_i^{(M_B)} u_i^{(M_S)}}{\sum_{i=1}^{N} (u_i^{(M_B)})^2},
+    \qquad
+    d_i^{\text{shrink}} = s_i \left(u_i^{(M_S)} - \hat{\beta}\, u_i^{(M_B)}\right).
+    \label{eq:shrinkage}
+\end{equation}
+Crucially, $\hat{\beta}$ depends only on unsigned $(A,B)$ margins and is completely blind to the secret bits $\mathbf{b}$, preserving the exact sign-flip null guarantee. We benchmark $d_i^{\text{shrink}}$ against three baselines: \emph{Standalone} ($s_i u_i^{(M_S)}$), \emph{Naive} ($s_i(u_i^{(M_S)} - u_i^{(M_B)})$), and the idealized \emph{Oracle} ($s_i(u_i^{(M_S)} - u_i^{(M_C)})$).

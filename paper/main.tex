@@ -1,0 +1,77 @@
+\documentclass[sigconf,anonymous,review]{acmart}
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[htt]{hyphenat}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\input{figures/tikz_styles}
+
+\emergencystretch=1.5em
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+
+%% Remove ACM reference/copyright blocks during double-blind review
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\begin{document}
+
+\title{Memorized, Not Auditable: Empirical Limits and Measurement Pitfalls of Auditing Cross-Language Laundered Code}
+
+\author{Anonymous Author(s)}
+\affiliation{%
+  \institution{Anonymous Institution}
+  \country{Anonymous Country}
+}
+\email{anonymous@example.com}
+
+\begin{abstract}
+Software license compliance and intellectual property (IP) disputes increasingly center on whether code large language models (LLMs) were trained on restricted open-source repositories. Because surface-level membership inference and string-matching detectors are easily defeated by refactoring, recent proposals advocate \emph{functional} or \emph{behavioral} canary auditing: embedding semantically valid but underspecified edge-case conventions into source repositories and testing whether a suspect model inherits those choices. A critical open question is whether such audits remain viable under \emph{cross-language code laundering}---where a repository is automatically translated into another programming language (e.g., Python to JavaScript or Rust), stripped of original identifiers, and bundled with translated unit tests prior to training.
+
+We present a controlled empirical investigation and negative result for cross-language functional code auditing using $N=60$ symmetric dual-convention canaries (20 tie-breaking, 20 boundary-policy, 20 convention-symmetry) verified across Python, JavaScript, and Rust compilers. We launder all 60 canaries with two frontier model families (Claude Sonnet 4.6 and Llama 3.3 70B) under zero identifier overlap ($0/60$ name matches; 4-gram Jaccard $0.0007$--$0.0043$) and train 18 controlled checkpoints across four model axes: Qwen2.5-Coder-7B-Instruct (LoRA), Qwen2.5-Coder-7B Base (LoRA), DeepSeek-Coder-6.7B-Instruct (LoRA), and Qwen2.5-Coder-1.5B-Instruct (full-parameter fine-tuning), diluted in $2{,}000$ real multilingual code and instruction documents. Our findings expose a stark gap between memorization and auditability:
+(1) cross-language laundering preserves $91.7\%$--$100\%$ of functional canary conventions even under adaptive normalization ($96.7\%$);
+(2) black-box auditing collapses completely ($p = 0.097$--$0.552$) despite our order-balanced elicitation protocol (SOBE) increasing minority-branch exploration $4.4\times$ and canceling a $9.5$\,pp primacy bias;
+(3) gray-box log-probability auditing reveals that latent cross-language transfer \emph{does} exist under an idealized Oracle clean control (e.g., $p = 0.0004$--$0.0016$ on full-FT 1.5B, $p = 0.0035$--$0.0103$ on DeepSeek-6.7B, $p = 0.0001$ on bare Rust), yet realistic auditing calibrated only against a public base model hits a \emph{Background-Drift Noise Floor} ($2.2\times$--$3.5\times$ Oracle noise), inflating 90\%-power sample requirements from $52$--$136$ to $208$--$863$ canaries; and
+(4) forward-pass mechanistic diagnostics uncover strong surface memorization ($-38.4\%$ to $-65.8\%$ NLL drop, $p=0.0001$) decoupled from cross-language transfer, \emph{Test-Block Boilerplate Dilution} ($74.8\%$ test-code share reducing body memorization $1.54\times$, $p = 1.4\times 10^{-20}$), and two false-alarm traps: unnormalized log-likelihood length bias ($3/4$ clean models alarmed) and cross-reference base mismatch ($3/12$ clean pairs alarmed). We distill four measurement pitfalls and concrete sample-size and protocol guidelines for future software IP auditing research.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10011007.10011074.10011099</concept_id>
+  <concept_desc>Software and its engineering~Software verification and validation</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10002978.10003022</concept_id>
+  <concept_desc>Security and privacy~Software and application security</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Software and its engineering~Software verification and validation}
+\ccsdesc[300]{Security and privacy~Software and application security}
+
+\keywords{Code LLMs, Training Data Auditing, Cross-Language Laundering, Negative Results, Membership Inference, Measurement Methodology}
+
+\maketitle
+
+\input{sections/01_introduction}
+\input{sections/02_methodology}
+\input{sections/03_setup}
+\input{sections/04_results_rq1_rq2}
+\input{sections/05_results_rq3}
+\input{sections/06_results_rq4}
+\input{sections/07_discussion_threats}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

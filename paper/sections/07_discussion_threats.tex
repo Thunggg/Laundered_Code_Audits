@@ -1,0 +1,34 @@
+\section{Discussion, Threats to Validity, and Related Work}
+\label{sec:discussion}
+
+\subsection{Measurement Pitfalls and Actionable Guidelines}
+
+\input{tables/tab7_pitfalls_guidelines}
+
+Table~\ref{tab:pitfalls} synthesizes the four empirical pitfalls uncovered in this study into concrete guidelines for software IP auditors and researchers designing future benchmarks. Three broader implications follow for the software engineering community:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Beware of ``Positive'' Results Without Clean Controls:} In our data, evaluating \texttt{sum} LLR on DeepSeek-6.7B \emph{Rust Module} yields an alluring $p = 0.0016$---until inspecting the Clean control reveals $p = 0.0053$ driven purely by length bias. Similarly, testing \emph{Ax4 Rust Mod} against a mismatched \emph{Ax1 Base} yields $p = 0.019$ while \emph{Ax4 Clean} yields $p = 0.040$. Every future code-auditing study should report matched Clean negative controls alongside suspect checkpoints.
+    \item \textbf{Realistic Sample-Size Budgeting:} Under realistic continual training with public-base access only, $N=60$ canaries is fundamentally underpowered for cross-language modules. Auditors targeting $90\%$ power at $\alpha=0.01$ should budget $N \ge 300$ independent, length-balanced functional canaries (or restrict audits to same-language verbatim/structural artifacts where memorization drops exceed $40\%$).
+    \item \textbf{Regulatory Implications:} Because cross-language laundering preserves $91.7\%$--$100\%$ of functional utility while pushing detection below realistic black-box and small-$N$ gray-box thresholds, technical post-hoc auditing alone cannot reliably enforce copyleft compliance against determined LLM laundering without complementary provenance transparency (e.g., signed training-data manifests or regulator access to matched base/clean baselines).
+\end{enumerate}
+
+\subsection{Threats to Validity}
+\label{subsec:threats}
+Following Wohlin et al.~\cite{wohlin2012experimentation}, we assess threats across three dimensions:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Internal Validity:} In Diagnostic A, \emph{JS Renamed} lowered \texttt{rust\_body} NLL relative to Clean ($1.145 \to 0.860$) because both arms shared the generic alias naming pattern \texttt{fn\_proc\_XX}. Including \emph{JS No-Rename} ($1.113$) explicitly isolated this identifier familiarity effect from genuine Rust-body memorization ($0.860 \to 0.656$ for \emph{Mod}, $\to 0.392$ for \emph{Bare}). In Diagnostic B, our fixed secret bit seed (\texttt{2027}) happened to produce a $-4.23$-token branch length imbalance ($p=0.018$); rather than hiding this artifact, diagnosing it directly uncovered Pitfall \#4 and demonstrated that length-normalized \texttt{mean}/\texttt{div\_mean} eliminate it completely.
+    \item \textbf{Construct Validity:} Our canaries are self-contained algorithmic utilities ($10$--$40$ lines) rather than multi-file architectures. However, simpler self-contained functions represent a \emph{best-case} scenario for cross-language functional transfer; larger entangled systems would suffer even greater boilerplate dilution, strengthening our negative result. Likewise, our $12.5\%$--$14.7\%$ canary token fraction at $d=4$ is denser than web-scale pretraining ($<0.01\%$); because public-base auditing already hits the Background-Drift Noise Floor at $14\%$ density, realistic pretraining dilutions will be strictly harder.
+    \item \textbf{External Validity:} We evaluated four model axes spanning $1.5$B--$7$B parameters, two model families (Qwen2.5-Coder, DeepSeek-Coder), base vs.\ instruct variants, LoRA vs.\ full-parameter fine-tuning, and two distinct launderers (Claude Sonnet 4.6, Llama 3.3 70B). Larger frontier models ($70$B+) may exhibit stronger cross-language semantic abstraction~\cite{tirumala2022memorization}, though they also undergo substantially larger background updates that could amplify background drift; testing frontier-scale continual pretraining remains valuable future work.
+\end{itemize}
+
+\subsection{Related Work}
+\label{subsec:related}
+\textbf{Membership Inference and Dataset Auditing.}
+Classical membership inference attacks (MIAs) compare target loss against reference models (LiRA~\cite{carlini2022lira}) or inspect tail token probabilities (Min-$K\%$~\cite{shi2024mink}). Recent large-scale audits show that surface MIAs perform near chance on modern LLMs once temporal and domain shifts are controlled~\cite{duan2024mia}, motivating dataset-level aggregation~\cite{maini2024dataset} and randomized canary/watermark proofs with exact FPR guarantees~\cite{carlini2019secret,wei2024proving,oren2024proving,golchin2024time}. Our study extends randomized-bit auditing to \emph{cross-language code laundering}, showing that reference calibration breaks down when background continual training introduces uncalibrated drift.
+
+\textbf{Code Provenance, Memorization, and Watermarking.}
+Prior software engineering studies have documented verbatim memorization in Code LLMs~\cite{yang2024unveiling} and proposed licensing probes~\cite{yu2023codeipprompt}, data-poisoning/watermarking defenses (CoProtector~\cite{sun2022coprotector}, CodeMark~\cite{sun2023codemark}), and generation-time code watermarks (SWEET~\cite{lee2024sweet}). CodeMark~\cite{sun2023codemark} embeds semantics-preserving syntactic transformations (e.g., loop rewrites) within the same language; however, syntactic transformations rarely survive translation across disparate languages such as Python and Rust. We test the stronger semantic limit---embedding functional edge-case conventions---and quantify why both black-box and realistic gray-box auditing fail under cross-language laundering.
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented a controlled empirical study and mechanistic negative result on auditing cross-language laundered training code using $N=60$ compiler-verified functional canaries across four model axes and two frontier launderers. Although cross-language translation preserves $91.7\%$--$100\%$ of functional conventions while eliminating lexical overlap, black-box auditing collapses completely even after fixing prior saturation and primacy bias with SOBE. Gray-box log-probability analysis proves that latent cross-language transfer does exist under idealized Oracle clean controls---across model families and full-parameter fine-tuning---yet practical public-base auditing is blocked by a $2.2\times$--$3.5\times$ \emph{Background-Drift Noise Floor} and \emph{Test-Block Boilerplate Dilution}, while naive LLR scoring and mismatched references induce severe false alarms on clean models. To support full reproducibility, our anonymized replication package (all $60$ canaries, verification harnesses, laundered datasets, JSON logs, and figure/table scripts) will be released upon acceptance.

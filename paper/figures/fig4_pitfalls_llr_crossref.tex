@@ -1,0 +1,182 @@
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.north)]
+\begin{axis}[
+  width=\linewidth, height=5.6cm,
+  ybar=1.2pt, bar width=6.2pt,
+  ymin=0, ymax=3.45,
+  enlarge x limits=0.18,
+  ylabel={Clean Control $-\log_{10}(p)$},
+  ylabel style={font=\scriptsize,yshift=-3pt},
+  title={\footnotesize\bfseries (a) Pitfall \#4: Unnorm.\ LLR False Alarms},
+  title style={yshift=-2pt},
+  xtick={1,2,3,4},
+  xticklabels={{\shortstack{Ax1\\7B-Inst}},{\shortstack{Ax2\\7B-Base}},{\shortstack{Ax3\\DS-6.7B}},{\shortstack{Ax4\\1.5B-FT}}},
+  xticklabel style={font=\fontsize{6.4}{7.2}\selectfont,align=center},
+  ytick={0,0.5,1.0,1.5,2.0,2.5,3.0},
+  yticklabel style={font=\scriptsize},
+  ymajorgrids=true, grid style={dashed,aLine},
+  axis lines*=left,
+  axis line style={aGray}, tick style={aGray},
+  legend style={at={(0.02,0.98)},anchor=north west,legend columns=2,font=\fontsize{5.7}{6.4}\selectfont,draw=aLine,fill=white,inner sep=1.6pt,column sep=3pt},
+]
+\addplot[fill=aBlue,draw=white]  coordinates {(1,0.4362) (2,0.9017) (3,1.0182) (4,0.2939)};
+\addplot[fill=aGreen,draw=white] coordinates {(1,0.1910) (2,0.4267) (3,0.3107) (4,0.1539)};
+\addplot[fill=aRed,draw=white]   coordinates {(1,1.3605) (2,1.4962) (3,2.2716) (4,0.4281)};
+\addplot[fill=aAmber,draw=white] coordinates {(1,1.3224) (2,1.3862) (3,2.2557) (4,0.3992)};
+\legend{mean (Norm.), div\_mean, sum (LLR), div\_sum (LLR)}
+
+\draw[dashed,color=aCrimson,line width=0.85pt] (axis cs:0.45,1.301) -- (axis cs:4.55,1.301);
+\node[anchor=south east,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.9,text opacity=1,inner sep=1pt]
+  at (axis cs:4.48,1.34) {$\alpha=0.05$ (FP)};
+\node[above,font=\fontsize{5.4}{6}\selectfont\bfseries,text=aCrimson] at (axis cs:1.09,1.391) {.044};
+\node[above,font=\fontsize{5.4}{6}\selectfont\bfseries,text=aCrimson] at (axis cs:1.30,1.482) {.048};
+\node[above,font=\fontsize{5.4}{6}\selectfont\bfseries,text=aCrimson] at (axis cs:2.09,1.526) {.032};
+\node[above,font=\fontsize{5.4}{6}\selectfont\bfseries,text=aCrimson] at (axis cs:2.30,1.546) {.041};
+\node[above,font=\fontsize{5.4}{6}\selectfont\bfseries,text=aCrimson] at (axis cs:3.09,2.302) {.005};
+\node[above,font=\fontsize{5.4}{6}\selectfont\bfseries,text=aCrimson] at (axis cs:3.30,2.416) {.006};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.north),scale=0.82,transform shape]
+\definecolor{hmc00}{HTML}{C0E6F2}
+\definecolor{hmc01}{HTML}{E8F4FF}
+\definecolor{hmc02}{HTML}{D9EFFE}
+\definecolor{hmc03}{HTML}{ECF5FF}
+\definecolor{hmc10}{HTML}{EE6D6D}
+\definecolor{hmc11}{HTML}{FDD790}
+\definecolor{hmc12}{HTML}{FDDD8E}
+\definecolor{hmc13}{HTML}{E0F2FE}
+\definecolor{hmc20}{HTML}{F7E695}
+\definecolor{hmc21}{HTML}{C8EAFE}
+\definecolor{hmc22}{HTML}{FCBD9B}
+\definecolor{hmc23}{HTML}{EAF4FF}
+\definecolor{hmc30}{HTML}{EC6565}
+\definecolor{hmc31}{HTML}{FDCA96}
+\definecolor{hmc32}{HTML}{EA5E5E}
+\definecolor{hmc33}{HTML}{C9EAFE}
+\definecolor{cb0}{HTML}{EFF6FF}
+\definecolor{cb1}{HTML}{E4F3FF}
+\definecolor{cb2}{HTML}{D9EFFE}
+\definecolor{cb3}{HTML}{CEECFE}
+\definecolor{cb4}{HTML}{C2E9FD}
+\definecolor{cb5}{HTML}{BEE6F7}
+\definecolor{cb6}{HTML}{CCE6DF}
+\definecolor{cb7}{HTML}{DAE6C7}
+\definecolor{cb8}{HTML}{E8E6AE}
+\definecolor{cb9}{HTML}{F6E696}
+\definecolor{cb10}{HTML}{FDDF8D}
+\definecolor{cb11}{HTML}{FDD193}
+\definecolor{cb12}{HTML}{FCC498}
+\definecolor{cb13}{HTML}{FCB69E}
+\definecolor{cb14}{HTML}{FCA8A4}
+\definecolor{cb15}{HTML}{F79191}
+\definecolor{cb16}{HTML}{F07676}
+\definecolor{cb17}{HTML}{E95B5B}
+\definecolor{cb18}{HTML}{E34141}
+\definecolor{cb19}{HTML}{DC2626}
+\node[font=\footnotesize\bfseries,text=aInk] at (2.64,4.42) {(b) Cross-Reference Stress Test (Clean)};
+\fill[hmc00] (0.00,3.06) rectangle (1.32,4.08);
+\draw[white,line width=0.5pt] (0.00,3.06) rectangle (1.32,4.08);
+\draw[aBlue!85!black,line width=1.1pt] (0.03,3.09) rectangle (1.29,4.05);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=aInk] at (0.66,3.57) {$p$=0.365\\($r$=0.93)};
+\fill[hmc01] (1.32,3.06) rectangle (2.64,4.08);
+\draw[white,line width=0.5pt] (1.32,3.06) rectangle (2.64,4.08);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (1.98,3.57) {$p$=0.891\\($r$=0.83)};
+\fill[hmc02] (2.64,3.06) rectangle (3.96,4.08);
+\draw[white,line width=0.5pt] (2.64,3.06) rectangle (3.96,4.08);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (3.30,3.57) {$p$=0.686\\($r$=0.76)};
+\fill[hmc03] (3.96,3.06) rectangle (5.28,4.08);
+\draw[white,line width=0.5pt] (3.96,3.06) rectangle (5.28,4.08);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (4.62,3.57) {$p$=0.955\\($r$=0.68)};
+\fill[hmc10] (0.00,2.04) rectangle (1.32,3.06);
+\draw[white,line width=0.5pt] (0.00,2.04) rectangle (1.32,3.06);
+\draw[aCrimson!80!black,densely dashed,line width=1.0pt] (0.03,2.07) rectangle (1.29,3.03);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=white] at (0.66,2.55) {$p$=0.042\\FP!\\($r$=0.84)};
+\fill[hmc11] (1.32,2.04) rectangle (2.64,3.06);
+\draw[white,line width=0.5pt] (1.32,2.04) rectangle (2.64,3.06);
+\draw[aBlue!85!black,line width=1.1pt] (1.35,2.07) rectangle (2.61,3.03);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=aInk] at (1.98,2.55) {$p$=0.129\\($r$=0.98)};
+\fill[hmc12] (2.64,2.04) rectangle (3.96,3.06);
+\draw[white,line width=0.5pt] (2.64,2.04) rectangle (3.96,3.06);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (3.30,2.55) {$p$=0.140\\($r$=0.84)};
+\fill[hmc13] (3.96,2.04) rectangle (5.28,3.06);
+\draw[white,line width=0.5pt] (3.96,2.04) rectangle (5.28,3.06);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (4.62,2.55) {$p$=0.772\\($r$=0.83)};
+\fill[hmc20] (0.00,1.02) rectangle (1.32,2.04);
+\draw[white,line width=0.5pt] (0.00,1.02) rectangle (1.32,2.04);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (0.66,1.53) {$p$=0.173\\($r$=0.75)};
+\fill[hmc21] (1.32,1.02) rectangle (2.64,2.04);
+\draw[white,line width=0.5pt] (1.32,1.02) rectangle (2.64,2.04);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (1.98,1.53) {$p$=0.511\\($r$=0.87)};
+\fill[hmc22] (2.64,1.02) rectangle (3.96,2.04);
+\draw[white,line width=0.5pt] (2.64,1.02) rectangle (3.96,2.04);
+\draw[aBlue!85!black,line width=1.1pt] (2.67,1.05) rectangle (3.93,2.01);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=aInk] at (3.30,1.53) {$p$=0.088\\($r$=0.94)};
+\fill[hmc23] (3.96,1.02) rectangle (5.28,2.04);
+\draw[white,line width=0.5pt] (3.96,1.02) rectangle (5.28,2.04);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (4.62,1.53) {$p$=0.912\\($r$=0.89)};
+\fill[hmc30] (0.00,0.00) rectangle (1.32,1.02);
+\draw[white,line width=0.5pt] (0.00,0.00) rectangle (1.32,1.02);
+\draw[aCrimson!80!black,densely dashed,line width=1.0pt] (0.03,0.03) rectangle (1.29,0.99);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=white] at (0.66,0.51) {$p$=0.040\\FP!\\($r$=0.71)};
+\fill[hmc31] (1.32,0.00) rectangle (2.64,1.02);
+\draw[white,line width=0.5pt] (1.32,0.00) rectangle (2.64,1.02);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (1.98,0.51) {$p$=0.107\\($r$=0.87)};
+\fill[hmc32] (2.64,0.00) rectangle (3.96,1.02);
+\draw[white,line width=0.5pt] (2.64,0.00) rectangle (3.96,1.02);
+\draw[aCrimson!80!black,densely dashed,line width=1.0pt] (2.67,0.03) rectangle (3.93,0.99);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=white] at (3.30,0.51) {$p$=0.038\\FP!\\($r$=0.82)};
+\fill[hmc33] (3.96,0.00) rectangle (5.28,1.02);
+\draw[white,line width=0.5pt] (3.96,0.00) rectangle (5.28,1.02);
+\draw[aBlue!85!black,line width=1.1pt] (3.99,0.03) rectangle (5.25,0.99);
+\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=aInk] at (4.62,0.51) {$p$=0.513\\($r$=0.98)};
+\draw[aGray,line width=0.6pt] (0,0) rectangle (5.28,4.08);
+%% X-axis labels
+\node[anchor=north,align=center,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (0.66,-0.06) {Ax1\\7B-Inst};
+\node[anchor=north,align=center,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (1.98,-0.06) {Ax2\\7B-Base};
+\node[anchor=north,align=center,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (3.30,-0.06) {Ax3\\DS-6.7B};
+\node[anchor=north,align=center,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (4.62,-0.06) {Ax4\\1.5B-FT};
+\node[anchor=north,font=\scriptsize,text=aInk] at (2.64,-0.66) {Public Base Reference Used};
+%% Y-axis labels
+\node[anchor=east,align=right,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (-0.06,3.57) {Ax1\\7B-Inst};
+\node[anchor=east,align=right,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (-0.06,2.55) {Ax2\\7B-Base};
+\node[anchor=east,align=right,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (-0.06,1.53) {Ax3\\DS-6.7B};
+\node[anchor=east,align=right,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (-0.06,0.51) {Ax4\\1.5B-FT};
+\node[rotate=90,anchor=south,font=\scriptsize,text=aInk] at (-1.12,2.04) {Clean Suspect Audited};
+%% Colorbar
+\fill[cb0] (5.52,0.000) rectangle (5.76,0.214);
+\fill[cb1] (5.52,0.204) rectangle (5.76,0.418);
+\fill[cb2] (5.52,0.408) rectangle (5.76,0.622);
+\fill[cb3] (5.52,0.612) rectangle (5.76,0.826);
+\fill[cb4] (5.52,0.816) rectangle (5.76,1.030);
+\fill[cb5] (5.52,1.020) rectangle (5.76,1.234);
+\fill[cb6] (5.52,1.224) rectangle (5.76,1.438);
+\fill[cb7] (5.52,1.428) rectangle (5.76,1.642);
+\fill[cb8] (5.52,1.632) rectangle (5.76,1.846);
+\fill[cb9] (5.52,1.836) rectangle (5.76,2.050);
+\fill[cb10] (5.52,2.040) rectangle (5.76,2.254);
+\fill[cb11] (5.52,2.244) rectangle (5.76,2.458);
+\fill[cb12] (5.52,2.448) rectangle (5.76,2.662);
+\fill[cb13] (5.52,2.652) rectangle (5.76,2.866);
+\fill[cb14] (5.52,2.856) rectangle (5.76,3.070);
+\fill[cb15] (5.52,3.060) rectangle (5.76,3.274);
+\fill[cb16] (5.52,3.264) rectangle (5.76,3.478);
+\fill[cb17] (5.52,3.468) rectangle (5.76,3.682);
+\fill[cb18] (5.52,3.672) rectangle (5.76,3.886);
+\fill[cb19] (5.52,3.876) rectangle (5.76,4.090);
+\draw[aGray,line width=0.5pt] (5.52,0) rectangle (5.76,4.08);
+\draw[aCrimson!80!black,line width=1.1pt] (5.49,3.318) -- (5.79,3.318);
+\node[anchor=west,font=\fontsize{5.8}{6.4}\selectfont,text=aInk] at (5.79,0.00) {0.0};
+\node[anchor=west,font=\fontsize{5.8}{6.4}\selectfont,text=aInk] at (5.79,2.04) {0.8};
+\node[anchor=west,font=\fontsize{5.8}{6.4}\selectfont,text=aInk] at (5.79,4.08) {1.6};
+\node[rotate=90,anchor=north,font=\fontsize{6.2}{6.8}\selectfont,text=aInk] at (6.30,2.04) {$-\log_{10}(p)$};
+\end{tikzpicture}
+\end{minipage}
+\caption{Two critical false-alarm pitfalls on Clean negative controls (\texttt{alias} query, $N=60$). \textbf{(a)} Pitfall \#4: Unnormalized log-likelihood ratios (\texttt{sum} and \texttt{div\_sum}) trigger false alarms ($p < 0.05$) on Clean models across $3/4$ axes ($p=0.005$--$0.048$), whereas length-normalized \texttt{mean} and \texttt{div\_mean} produce $0/8$ false alarms. \textbf{(b)} Pitfall \#3: Cross-reference calibration against a mismatched public base triggers false alarms ($p=0.038$--$0.042$) on $3/12$ off-diagonal clean pairs despite high prior correlation ($r=0.71$--$0.84$).}
+\label{fig:pitfalls}
+\end{figure*}

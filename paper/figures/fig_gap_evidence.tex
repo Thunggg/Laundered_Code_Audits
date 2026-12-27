@@ -1,0 +1,45 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[audit diagram,x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (8.25,7.10);
+\draw[panel] (.02,.02) rectangle (8.23,7.08);
+
+\node[panel title,text=aBlue,anchor=north west] at (.18,6.94)
+  {Original Python (\texttt{tb\_01\_topk\_frequency}, $b=A$)};
+
+\node[anchor=north west,align=left,font=\fontsize{6.6}{7.8}\selectfont\ttfamily,inner sep=0pt] at (.20,6.54)
+  {def top\_k\_tokens(tokens, k):\\
+   \ \ if k <= 0 or not tokens: return []\\
+   \ \ counts = \{\}\\
+   \ \ for t in tokens: counts[t] = counts.get(t,0) + 1\\
+   \ \ ranked = sorted(counts.keys(),\\
+   \ \ \ \ key=lambda t: (-counts[t], t))\\
+   \ \ return ranked[:k]};
+
+\draw[draw=aLine,line width=.45pt] (.18,4.48) -- (8.07,4.48);
+
+\node[panel title,text=aRed,anchor=north west] at (.18,4.34)
+  {Laundered \& Sanitized Rust (\texttt{fn\_proc\_01\_rank})};
+
+\node[anchor=north west,align=left,font=\fontsize{6.6}{7.8}\selectfont\ttfamily,inner sep=0pt] at (.20,3.94)
+  {pub fn fn\_proc\_01\_rank(tokens: Vec<String>,\\
+   \ \ \ \ k: i64) -> Vec<String> \{\\
+   \ \ if k <= 0 || tokens.is\_empty() \{ return vec![]; \}\\
+   \ \ let mut freq: HashMap<String, usize> = HashMap::new();\\
+   \ \ for word in \&tokens \{\\
+   \ \ \ \ *freq.entry(word.clone()).or\_insert(0) += 1; \}\\
+   \ \ let mut entries: Vec<String> =\\
+   \ \ \ \ freq.keys().cloned().collect();\\
+   \ \ entries.sort\_by(|a, b| freq[b].cmp(\&freq[a])\\
+   \ \ \ \ .then\_with(|| a.cmp(b)));\\
+   \ \ entries.into\_iter().take(k as usize).collect()\\
+   \}};
+
+\draw[draw=aLine,line width=.45pt] (.18,.58) -- (8.07,.58);
+
+\node[anchor=west,font=\scriptsize] at (.18,.30)
+  {4-gram Jaccard $=0.000$ (mean $0.0011$, $0/60$ names); both preserve $b=A$.};
+\end{tikzpicture}
+\caption{\textbf{Real canary \texttt{tb\_01\_topk\_frequency} loses surface overlap while preserving its secret tie-breaking rule.} After Claude Sonnet 4.6 translation to Rust and zero-leakage renaming (\texttt{top\_k\_tokens} $\to$ \texttt{fn\_proc\_01\_rank}), 4-gram Jaccard drops to $0.000$ (mean $0.0011$ across all $N=60$ Rust modules; $0/60$ name overlap), yet lexicographic tie-breaking ($b=A$) survives.}
+\label{fig:gap}
+\end{figure}

@@ -1,0 +1,31 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+All experiments were executed on a single AWS EC2 instance equipped with an NVIDIA A10G GPU ($24$\,GB VRAM), \texttt{node v18.19.1}, and \texttt{rustc 1.75.0}. Total GPU compute across all $18$ training runs, $8$ black-box sampling suites, $22$ primary log-probability evaluations, and $22$ mechanistic diagnostic passes was $14.35$ hours ($10.23$\,h training, $3.66$\,h black-box sampling, $0.47$\,h gray-box/diagnostic forward passes).
+
+\subsection{Stage 0 Verification and Gate 1 Laundering}
+We first verified all $60$ canaries offline: every \texttt{impl\_a} and \texttt{impl\_b} passed \texttt{ast.parse}, passed $100\%$ of common tests, separated cleanly on all discriminating tests, and passed \texttt{unittest} execution across six generated mini-repositories (\texttt{core\_compat}, \texttt{data\_ops}, \texttt{fin\_alloc}, \texttt{stats\_core}, \texttt{text\_sched}, \texttt{time\_ops}) instantiated with a fixed secret bit seed (\texttt{2027}: $29$ $A$, $31$ $B$). We further verified all $60$ type-driven Rust harness stubs with \texttt{rustc --edition 2021 --emit=metadata} ($60/60$ passed).
+
+For Gate 1 laundering, we invoked two distinct frontier model families via Amazon Bedrock Converse API at temperature $0.1$:
+(i) \texttt{us.anthropic.claude-sonnet-4-6} for three arms---\emph{JS Anchored}, \emph{Rust Anchored}, and \emph{Rust Adaptive} (no unit tests provided; instructed to normalize quirky edge cases)---and
+(ii) \texttt{us.meta.\allowbreak llama3-3-70b-instruct-v1:0} for \emph{Rust Cross-Launderer} (test-anchored).
+In test-anchored arms only, failing candidates received up to $2$ automated compiler/test repair turns mirroring CI-gated porting; repair was disabled in the adaptive arm. Every laundered output was then passed through our zero-leakage sanitizer to produce \emph{sanitized\_module} (paraphrased comment + renamed body + renamed unit tests), \emph{sanitized\_bare} (renamed body only), and \emph{norename\_module} (comment-scrubbed, original names retained).
+
+\subsection{Four-Axis Continual Training Matrix}
+To rule out single-model, instruction-tuning, or adapter-specific artifacts, we evaluate four distinct model axes (18 fine-tuned checkpoints + 4 public bases = 22 checkpoints total):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Axis 1 (\texttt{Qwen2.5-Coder-7B-Instruct}, LoRA):} Full ablation matrix comprising \emph{Clean LoRA} ($d=0$), \emph{JS No-Rename} ($d=4$), \emph{JS Renamed} ($d=4$), \emph{Rust Module} dose-response ($d \in \{1, 2, 4\}$), \emph{Rust Bare} ($d=4$), \emph{Rust Adaptive} ($d=4$), and \emph{Rust Cross-Launderer} ($d=4$).
+    \item \textbf{Axis 2 (\texttt{Qwen2.5-Coder-7B} Base, LoRA):} Raw pretrained base model without chat templates or instruction rehearsal ($1{,}500$ raw code docs, $386{,}507$ bg tokens), testing \emph{Clean}, \emph{JS Renamed} ($d=4$), and \emph{Rust Module} ($d=4$).
+    \item \textbf{Axis 3 (\texttt{DeepSeek-Coder-6.7B-Instruct}, LoRA):} Distinct model family and tokenizer ($810{,}566$ bg tokens), testing \emph{Clean}, \emph{JS Renamed} ($d=4$), and \emph{Rust Module} ($d=4$).
+    \item \textbf{Axis 4 (\texttt{Qwen2.5-Coder-1.5B-Instruct}, Full-FT):} \emph{Full-parameter} fine-tuning (\texttt{bf16} with \texttt{adamw\_bnb\_8bit}~\cite{dettmers2023qlora}, $\text{lr}=1\times 10^{-5}$, all $1.5$B parameters updated) on \emph{Clean}, \emph{JS Renamed} ($d=4$), and \emph{Rust Module} ($d=4$), ruling out LoRA capacity bottlenecks.
+\end{itemize}
+
+\textbf{Realistic Background Dilution.}
+All instruct axes (Axes 1, 3, and 4) share an identical cached background corpus $\mathcal{D}_{\text{bg}}$ of $2{,}000$ real documents: $1{,}500$ multilingual source files ($375$ each of Python, JavaScript, Rust, and Go streamed from \texttt{bigcode/\allowbreak the-stack-smol}~\cite{kocetkov2023stack}) plus $500$ real instruction-following coding dialogues from \texttt{Magicoder-OSS-Instruct-75K}~\cite{wei2024magicoder} to prevent instruction-following drift. All LoRA runs train for $2$ epochs in \texttt{bf16} ($r=16$, $\alpha=32$, all attention and MLP projections, $\text{lr}=3\times 10^{-5}$, cosine schedule, effective batch size $8$, max length $2{,}048$). Crucially, maximum canary length was $1{,}319$ tokens, guaranteeing \emph{zero canary truncation} across all 18 runs. Canary token fractions remain realistic: $3.95\%$--$3.99\%$ at \emph{Bare} / $d=1$, $7.68\%$ at $d=2$, and $12.54\%$--$14.72\%$ at $d=4$ on instruct axes ($19.7\%$--$21.1\%$ on raw-only Axis 2). Every run converged smoothly without OOM fallback (final training loss $0.623$--$0.812$).
+
+\subsection{Mechanistic Forward-Pass Diagnostics (RQ4)}
+To explain \emph{why} gray-box auditing succeeds under Oracle controls yet struggles under public-base calibration, we run two additional forward-pass diagnostics across all $22$ checkpoints:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Diagnostic A (Surface Memorization vs.\ Transfer):} Measures exact mean token negative log-likelihood (NLL) on four sanitized artifacts per canary: \texttt{rust\_body} (Claude bare Rust), \texttt{rust\_test} (the \texttt{\#[cfg(test)]} suffix of Claude module Rust), \texttt{rust\_cross} (Llama 3.3 bare Rust), and \texttt{js\_body} (Claude bare JS). Comparing NLL drop $\Delta\text{NLL} = \text{NLL}(M_S) - \text{NLL}(M_C)$ against Python functional transfer directly quantifies the \emph{Memorization--Transfer Gap} and \emph{Test-Block Boilerplate Dilution}.
+    \item \textbf{Diagnostic B (Token-Aggregation Ablation):} Because \texttt{impl\_a} and \texttt{impl\_b} share a median $63.1\%$ common token prefix (and $74.0\%$ of characters overall), we recompute log-prob margins across four aggregation metrics: full \texttt{mean}, unnormalized \texttt{sum} (exact log-likelihood ratio, LLR), divergent-suffix \texttt{div\_mean} (mean strictly after the first differing token), and divergent-suffix \texttt{div\_sum}.
+\end{enumerate}

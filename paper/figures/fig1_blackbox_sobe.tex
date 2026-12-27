@@ -1,0 +1,86 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.north)]
+\begin{axis}[
+  width=\linewidth, height=5.4cm,
+  ybar=2pt, bar width=9pt,
+  ymin=0, ymax=33,
+  enlarge x limits=0.18,
+  ylabel={Mean Minority-Branch Rate (\%)},
+  ylabel style={font=\scriptsize,yshift=-3pt},
+  title={\footnotesize\bfseries (a) Prior Saturation vs.\ SOBE (Base 7B)},
+  title style={yshift=-2pt},
+  xtick={1,2,3,4},
+  xticklabels={{\shortstack{Tie-\\Break\\(20)}},{\shortstack{Bound.\\Policy\\(20)}},{\shortstack{Conv.\\Sym.\\(20)}},{\shortstack{Overall\\(N=60)}}},
+  xticklabel style={font=\fontsize{6.5}{7.2}\selectfont,align=center},
+  ytick={0,5,10,15,20,25,30},
+  yticklabel style={font=\scriptsize},
+  ymajorgrids=true, grid style={dashed,aLine},
+  axis lines*=left,
+  axis line style={aGray}, tick style={aGray},
+  legend style={at={(0.50,0.98)},anchor=north,legend columns=2,font=\fontsize{6.3}{7}\selectfont,draw=aLine,fill=white,inner sep=1.8pt,column sep=5pt},
+]
+\addplot[fill=aGray!75,draw=white] coordinates {(1,2.86) (2,2.98) (3,3.36) (4,3.07)};
+\addplot[fill=aBlue,draw=white]    coordinates {(1,18.64) (2,14.04) (3,8.15) (4,13.61)};
+\legend{Neutral Prompt, SOBE (Order-Balanced)}
+
+%% Bar value annotations
+\node[above,font=\fontsize{6.0}{6.8}\selectfont,text=aGray] at (axis cs:0.84,2.86) {2.9\%};
+\node[above,font=\fontsize{6.0}{6.8}\selectfont,text=aGray] at (axis cs:1.84,2.98) {3.0\%};
+\node[above,font=\fontsize{6.0}{6.8}\selectfont,text=aGray] at (axis cs:2.84,3.36) {3.4\%};
+\node[above,font=\fontsize{6.0}{6.8}\selectfont,text=aGray] at (axis cs:3.84,3.07) {3.1\%};
+
+\node[above,align=center,font=\fontsize{6.0}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:1.18,18.64) {18.6\%\\(6.5$\times$)};
+\node[above,align=center,font=\fontsize{6.0}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:2.18,14.04) {14.0\%\\(4.7$\times$)};
+\node[above,align=center,font=\fontsize{6.0}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:3.18,8.15) {8.2\%\\(2.4$\times$)};
+\node[above,align=center,font=\fontsize{6.0}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:4.18,13.61) {13.6\%\\(4.4$\times$)};
+
+%% Order-split callout box in open upper-right whitespace
+\node[anchor=north east,align=right,font=\fontsize{5.8}{6.8}\selectfont,draw=aLine,fill=aSlateBg,rounded corners=2pt,inner sep=2.5pt]
+  at (axis description cs:0.98,0.80) {SOBE Order-Split:\\AB: 65.4\% A $|$ BA: 55.9\% A\\Null $\bar{d}=+0.003$ ($p=0.49$)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hspace{4mm}%
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.north)]
+\begin{axis}[
+  width=\linewidth, height=5.4cm,
+  xmin=-0.13, xmax=0.47,
+  ymin=0.4, ymax=6.6,
+  xlabel={Paired Conditional $\Delta D$ (Suspect $-$ Clean, 95\% CI)},
+  xlabel style={font=\scriptsize},
+  title={\footnotesize\bfseries (b) Black-Box SOBE Collapse (Laundered $d=4$)},
+  title style={yshift=-2pt},
+  ytick={6,5,4,3,2,1},
+  yticklabels={JS No-Ren. (all),JS Ren. (all),JS Ren. (Alias),Rust Mod (all),JS Ren. (Bal. 16),Rust Mod (Bal. 16)},
+  yticklabel style={font=\fontsize{6.5}{7.2}\selectfont},
+  xtick={-0.1,0.0,0.1,0.2,0.3,0.4},
+  xticklabel style={font=\scriptsize},
+  xmajorgrids=true, grid style={dashed,aLine},
+  axis lines*=left,
+  axis line style={aGray}, tick style={aGray},
+]
+\addplot[dashed,color=aInk,line width=0.75pt,forget plot] coordinates {(0,0.4) (0,6.6)};
+\addplot[only marks,mark=*,mark size=1.8pt,color=aBlue,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt,color=aBlue},error mark options={rotate=90,mark size=2pt,line width=0.8pt,color=aBlue}] coordinates {(0.0446,6) +- (0.0964,0)};
+\node[anchor=west,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (axis cs:0.1530,6) {+0.045 ($p$=0.19, ns)};
+\addplot[only marks,mark=*,mark size=1.8pt,color=aBlue,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt,color=aBlue},error mark options={rotate=90,mark size=2pt,line width=0.8pt,color=aBlue}] coordinates {(0.0514,5) +- (0.0755,0)};
+\node[anchor=west,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (axis cs:0.1389,5) {+0.051 ($p$=0.10, ns)};
+\addplot[only marks,mark=*,mark size=1.8pt,color=aSky,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt,color=aSky},error mark options={rotate=90,mark size=2pt,line width=0.8pt,color=aSky}] coordinates {(-0.0056,4) +- (0.0858,0)};
+\node[anchor=west,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (axis cs:0.0922,4) {-0.006 ($p$=0.55, ns)};
+\addplot[only marks,mark=*,mark size=1.8pt,color=aRed,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt,color=aRed},error mark options={rotate=90,mark size=2pt,line width=0.8pt,color=aRed}] coordinates {(0.0055,3) +- (0.0839,0)};
+\node[anchor=west,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (axis cs:0.1014,3) {+0.005 ($p$=0.45, ns)};
+\addplot[only marks,mark=*,mark size=1.8pt,color=aGreen,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt,color=aGreen},error mark options={rotate=90,mark size=2pt,line width=0.8pt,color=aGreen}] coordinates {(0.0906,2) +- (0.1529,0)};
+\node[anchor=west,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (axis cs:0.2554,2) {+0.091 ($p$=0.14, ns)};
+\addplot[only marks,mark=*,mark size=1.8pt,color=aAmber,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt,color=aAmber},error mark options={rotate=90,mark size=2pt,line width=0.8pt,color=aAmber}] coordinates {(0.0744,1) +- (0.1447,0)};
+\node[anchor=west,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (axis cs:0.2311,1) {+0.074 ($p$=0.17, ns)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}%
+}
+\caption{Black-box auditing on Axis 1 (\texttt{Qwen2.5-Coder-7B-Instruct}, JavaScript, $N=60$, $M=32$). \textbf{(a)} Neutral prompting suffers severe prior saturation ($3.1\%$ minority-branch rate); SOBE boosts minority-branch exploration $4.4\times$ ($6.5\times$ on tie-breaking) while canceling a $9.5$\,pp primacy bias. \textbf{(b)} Despite SOBE calibration, paired conditional $\Delta D$ (Suspect $-$ Clean) fails to reach significance on any laundered checkpoint, even on the $n=16$ balanced subset.}
+\label{fig:blackbox}
+\end{figure*}

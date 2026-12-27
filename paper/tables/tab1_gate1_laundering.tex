@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Gate 1 Cross-Language Laundering Survival and Zero-Lexical-Leakage Audit ($N=60$: 20 TB, 20 BC, 20 CS).}
+\label{tab:gate1}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllcccccc@{}}
+\toprule
+\textbf{Laundering Arm} & \textbf{Lang} & \textbf{Launderer} & \textbf{Survival} & \textbf{TB/BC/CS} & \textbf{Calls} & \textbf{Fn Ovlp} & \textbf{4g(Py,Mod)} & \textbf{4g(Mod,SOBE)} \\
+\midrule
+JS Anchored & JavaScript & Claude Sonnet 4.6 & \textbf{100.0\%} (60/60) & 20/20/20 & 60 & 0/60 & 0.0043 & 0.0013 \\
+Rust Anchored & Rust & Claude Sonnet 4.6 & \textbf{100.0\%} (60/60) & 20/20/20 & 61 & 0/60 & 0.0011 & 0.0014 \\
+Rust Adaptive & Rust & Claude Sonnet 4.6 & \textbf{96.7\%} (58/60) & 19/20/19 & 60 & 0/60 & 0.0027 & 0.0012 \\
+Rust Cross-Launderer & Rust & Llama 3.3 70B & \textbf{91.7\%} (55/60) & 17/20/18 & 85 & 0/60 & 0.0007 & 0.0007 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,31 @@
+\section{RQ3: Latent Signal vs.\ the Background-Drift Noise Floor}
+\label{sec:rq3}
+
+Black-box failure leaves a fundamental ambiguity: did the models fail to internalize cross-language semantics altogether, or is the latent preference shift simply too small to survive discrete sampling and reference calibration noise? Gray-box log-probability auditing across all four model axes resolves this question decisively.
+
+\input{figures/fig2_four_axis_noise_floor}
+
+\input{tables/tab3_four_axis_logprob}
+
+\subsection{Latent Cross-Language Transfer Exists Under Oracle Controls}
+First, all four public base models exhibit zero pre-training alignment with the secret bits ($p \in [0.389, 0.869]$ on both \texttt{orig} and \texttt{alias}), though instruction tuning sharpens prior magnitudes by $+43\%$ (Axis 2 Base $\sigma = 0.089$ vs.\ Axis 1 Instruct $\sigma = 0.143$).
+
+Examining the \textbf{Oracle (\texttt{Suspect $-$ Clean})} columns of Table~\ref{tab:four_axis} and Figure~\ref{fig:four_axis}(a) demonstrates that \emph{cross-language functional transfer genuinely occurs inside fine-tuned weights}---and is neither an artifact of LoRA nor specific to a single model family:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Axis 4 (Full-Parameter FT, Qwen-1.5B):} Both laundered languages produce strong, highly consistent shifts despite updating all $1.5$B parameters: \emph{JS Renamed} achieves $\Delta\text{LP} = +0.00446$ ($p=0.0005$, $42/60$ positive, Wilcoxon $p=0.0004$) on \texttt{orig} and $+0.00472$ ($p=0.0004$, $39/60$ positive) on \texttt{alias}; \emph{Rust Module} reaches $+0.00364$ ($p=0.0016$, $38/60$ positive, Wilcoxon $p=0.0017$) on \texttt{alias}.
+    \item \textbf{Axis 3 (Cross-Family, DeepSeek-Coder-6.7B):} Both \emph{Rust Module} ($+0.00349, p=0.0035$, $39/60$ positive, Wilcoxon $p=0.0028$ on \texttt{orig}; $p=0.0400$ on \texttt{alias}) and \emph{JS Renamed} ($+0.00251, p=0.0103$, $39/60$ positive, Wilcoxon $p=0.0081$ on \texttt{orig}) are clearly detected.
+    \item \textbf{Axis 1 (Qwen-7B-Instruct):} \emph{Rust Bare} ($d=4$, no test boilerplate) yields the strongest signal in the entire study: $+0.00710$ ($p=0.0008$, $41/60$ positive) on \texttt{orig} and $+0.00833$ ($p=0.0001$, $42/60$ positive) on \texttt{alias}. \emph{Rust Cross-Launderer} (Llama 3.3) also reaches significance on \texttt{alias} ($+0.00560, p=0.0062$, $35/60$ positive). In stark contrast, \emph{Rust Module} ($d=1,2,4$) and \emph{Rust Adaptive} collapse to null ($p \ge 0.234$), and \emph{JS Renamed} remains marginal ($p=0.103$ \texttt{alias}).
+    \item \textbf{Axis 2 (Qwen-7B Base):} Point estimates are consistently positive ($+0.0040$ to $+0.0057$ on \texttt{orig}), but larger per-canary variance ($\sigma \approx 0.032$) keeps \emph{Rust Module} marginally non-significant ($p=0.087$).
+    \item \textbf{4-Axis Pooled Meta-Analysis:} Averaging each canary's score across all four axes (preserving exact independence of the $60$ secret bits) confirms an overall cross-language effect for both \emph{JS Renamed} ($+0.00303, p=0.0240$) and \emph{Rust Module} ($+0.00279, p=0.0374$) on \texttt{orig}, with zero signal on Clean controls.
+\end{itemize}
+Under Oracle access, required canary budgets for $90\%$ power at $\alpha=0.01$ are practical: $N_{\text{Or}} = 52$ (\emph{Ax1 Bare}), $63$--$84$ (\emph{Ax4 Full-FT}), and $119$--$136$ (\emph{Ax3 DeepSeek}).
+
+\subsection{Why Realistic Public-Base Auditing Hits a Noise Floor}
+
+\input{tables/tab4_noise_floor_clean_fpr}
+
+In real IP disputes, however, an auditor cannot train an Oracle Clean Control $M_C$ on the adversary's private background corpus $\mathcal{D}_{\text{bg}}$; they possess only the public base model $M_B$. Table~\ref{tab:four_axis} shows that replacing $M_C$ with Public-Base Shrinkage ($S - \hat{\beta} B$) preserves clean FPR across all four axes (Table~\ref{tab:noise_floor}: Clean $p \in [0.089, 0.513]$; empirical Null $\text{FPR}_{.05} \in [0.045, 0.058]$, $\text{FPR}_{.01} \in [0.003, 0.022]$), and improves substantially over both Standalone (which fails $100\%$ of tests, $p \ge 0.258$) and Naive subtraction (which leaves shrinkage bias where $\hat{\beta} \in [0.65, 0.90]$).
+
+Yet despite cutting standalone prior variance by \textbf{2.0$\times$ to 4.9$\times$}, Public-Base Shrinkage detects only $4$ of $14$ trained arms at $p < 0.05$: \emph{Ax1 Rust Bare} (\texttt{orig} $p=0.0293$, \texttt{alias} $p=0.0510$), \emph{Ax3 DeepSeek JS/Rust} (\texttt{alias} $p=0.0461, 0.0354$), and \emph{Ax4 Full-FT JS} (\texttt{orig} $p=0.0486$). Notably, none of the realistic module arms clears $\alpha=0.01$ at $N=60$.
+
+Table~\ref{tab:noise_floor} and Figure~\ref{fig:four_axis}(b) pinpoint the exact statistical cause: \textbf{Pitfall \#2 (Background-Drift Noise Floor)}. Continual training on $2{,}000$ unrelated background documents perturbs the log-probability margin of every canary by a non-uniform, model-specific drift vector $\boldsymbol{\delta}_{\text{bg}} = \mathbf{u}^{(M_C)} - \hat{\beta}_c \mathbf{u}^{(M_B)}$. Because $M_S$ and $M_C$ share $\mathcal{D}_{\text{bg}}$, Oracle subtraction cancels $\boldsymbol{\delta}_{\text{bg}}$ completely ($\sigma_{\text{Oracle}} = 0.008$--$0.019$ on instruct axes). Public-base calibration cannot observe $\boldsymbol{\delta}_{\text{bg}}$, leaving residual noise $\sigma_{\text{Shrink}}$ \textbf{2.29$\times$ to 3.53$\times$ higher} than $\sigma_{\text{Oracle}}$ on all three instruct axes ($1.17\times$--$1.48\times$ on raw-only Axis 2). Because sample-size requirements scale quadratically with noise ($\propto \sigma^2$), a $2.5\times$--$3.4\times$ noise multiplier inflates required canary counts by $6\times$--$11\times$, pushing $N_{90\%}$ to \textbf{208--863 canaries}---well beyond $N=60$.

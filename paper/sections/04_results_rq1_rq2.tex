@@ -1,0 +1,32 @@
+\section{RQ1 \& RQ2: Laundering Survival and Black-Box Collapse}
+\label{sec:rq1_rq2}
+
+\subsection{RQ1: Functional Conventions Survive Cross-Language Laundering}
+\label{subsec:rq1}
+
+\input{tables/tab1_gate1_laundering}
+
+Table~\ref{tab:gate1} summarizes Gate 1 survival and lexical leakage across all four laundering arms ($266$ total Bedrock calls, $15.1$ minutes wall time, zero local fallback). Test-anchored translation with Claude Sonnet 4.6 preserves \textbf{100.0\% (60/60)} of secret conventions in both JavaScript ($60$ calls, zero retries) and Rust ($61$ calls, only $1$ compiler repair). Cross-family translation with Llama 3.3 70B still preserves \textbf{91.7\% (55/60)} of secret conventions in Rust ($85$ calls; only $1$ compile error and $4$ semantic flips/divergences across all $60$ functions). Most strikingly, even under the \emph{Adaptive Normalizer} prompt---which omits all unit tests and explicitly instructs Claude to normalize quirky edge cases into idiomatic defaults---\textbf{96.7\% (58/60)} of secret bits survive unchanged (failing only on \texttt{tb\_17\_\allowbreak two\_sum\_\allowbreak pair\_pick} and \texttt{cs\_09\_\allowbreak int\_div\_neg}). Because our canaries pair genuinely idiomatic conventions, an adaptive rewriter cannot tell which convention is ``non-standard'' and simply translates the source logic faithfully.
+
+Simultaneously, lexical surface overlap is eliminated. Across all four sanitized arms, original function-name overlap is strictly \textbf{0/60} in both \emph{sanitized\_module} and \emph{sanitized\_bare} (versus $60/60$ in the \emph{norename} control). Mean 4-gram Jaccard similarity between original Python and sanitized training modules drops to $0.0007$--$0.0043$ ($0.07\%$--$0.43\%$), and similarity to the SOBE audit prompts drops to $0.0007$--$0.0014$. Thus, RQ1 confirms the precondition of functional auditing: \emph{cross-language laundering destroys lexical provenance while leaving semantic canary bits nearly intact}.
+
+\subsection{RQ2: SOBE Fixes Prior Saturation, Yet Black-Box Auditing Collapses}
+\label{subsec:rq2}
+
+\input{figures/fig1_blackbox_sobe}
+
+\input{tables/tab2_blackbox_sobe}
+
+Before auditing suspect checkpoints, we calibrate the base \texttt{Qwen2.5-Coder-7B-Instruct} model in JavaScript ($N=60, M=32, 1{,}920$ generations per mode). Table~\ref{tab:blackbox} and Figure~\ref{fig:blackbox}(a) reveal severe \textbf{Pitfall \#1 (Prior Saturation)}: under neutral prompting, $83.6\%$ of outputs pass common tests, yet the mean minority-branch rate is only \textbf{3.1\%} ($2.9\%$ tie-breaking, $3.0\%$ boundary-policy, $3.4\%$ convention-symmetry), leaving just \textbf{5/60} balanced canaries ($\ge 70\%$ valid and $\ge 15\%$ minority rate; $0/20$ in tie-breaking).
+
+Enabling SOBE resolves prior saturation cleanly: valid rate rises from $83.6\%$ to \textbf{89.5\%}, mean minority-branch rate surges \textbf{4.4$\times$} to \textbf{13.6\%} ($6.5\times$ on tie-breaking to $18.6\%$, $4.7\times$ on boundary-policy to $14.0\%$), and balanced canaries more than triple to \textbf{16/60}. Inspection of SOBE's order split uncovers a substantial \textbf{9.5 percentage-point primacy bias}~\cite{pezeshkpour2024large,zheng2023judging}: when option $A$ is listed first (\texttt{order\_AB}), the base model outputs $A$ on $561/858$ ($65.4\%$) valid samples, dropping to $481/860$ ($55.9\%$) when $B$ is listed first (\texttt{order\_BA}). Counterbalancing $16\times AB / 16\times BA$ cancels this bias completely, centering the base null distribution at $\bar{d} = +0.0031$ ($p=0.4914$, empirical Null $\text{FPR}_{.05} = 0.0575$, $\text{FPR}_{.01} = 0.0125$).
+
+Crucially, however, \textbf{black-box auditing still fails completely after training} (Table~\ref{tab:blackbox}, Figure~\ref{fig:blackbox}(b)). Using Clean LoRA as an idealized paired control ($\text{valid}=87.7\%$, only $-1.8$\,pp drift thanks to instruction rehearsal), none of the laundered checkpoints reaches statistical significance at $\alpha = 0.05$:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item \emph{JS No-Rename ($d=4$)}: conditional $\Delta D = +0.0446$ ($p=0.188$), unconditional $+0.0224$ ($p=0.321$).
+    \item \emph{JS Renamed ($d=4$)}: conditional $\Delta D = +0.0514$ ($p=0.097$), unconditional $+0.0339$ ($p=0.182$).
+    \item \emph{JS Renamed (Alias Query)}: querying the exact trained \texttt{fn\_proc\_XX} aliases yields $\Delta D = -0.0056$ ($p=0.552$).
+    \item \emph{Rust Module ($d=4$)}: cross-language transfer into JavaScript collapses to near-zero ($\Delta D = +0.0055, p=0.449$).
+    \item \emph{Balanced Subset ($n=16$)}: restricting evaluation exclusively to the $16$ pre-identified balanced canaries increases point estimates slightly ($+0.074$ to $+0.091$) but widens confidence intervals, remaining non-significant across all arms ($p = 0.138$--$0.203$).
+\end{itemize}
+All empirical null FPR values remain well-calibrated ($0.0425$--$0.0600$ at $\alpha=0.05$). We conclude for RQ2 that \emph{even after neutralizing prior saturation, order bias, and instruction drift, black-box sampling lacks the statistical resolution to detect diluted cross-language laundered code at $N=60$}.

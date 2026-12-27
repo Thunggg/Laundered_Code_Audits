@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Summary of Four Empirical Measurement Pitfalls Uncovered in Cross-Language Code Auditing and Actionable Guidelines.}
+\label{tab:pitfalls}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{4.3cm}p{4.1cm}p{4.5cm}@{}}
+\toprule
+\textbf{Measurement Pitfall} & \textbf{Observed Mechanism} & \textbf{Empirical Evidence ($N=60$)} & \textbf{Actionable Audit Guideline} \\
+\midrule
+\textbf{P1: Prior Saturation \& Order Bias} & Neutral prompts lock black-box code models onto a single textbook convention; listing options introduces primacy bias. & Neutral min-branch rate is $3.1\%$ ($5/60$ balanced); SOBE raises it $4.4\times$ to $13.6\%$ and cancels $9.5$\,pp primacy bias ($p=0.49$). & Always use symmetric, order-balanced elicitation (SOBE) and audit null balance before deploying black-box probes. \\
+\addlinespace[3pt]
+\textbf{P2: Background-Drift Noise Floor} & Continual fine-tuning on unrelated code induces non-uniform log-prob shifts that dwarf cross-language functional transfer. & Public-base shrinkage cuts prior variance $2.7$--$4.9\times$, yet residual $\sigma$ remains $2.2$--$3.5\times$ Oracle $\sigma$, raising $N_{90\%}$ from $52$--$136$ to $208$--$863$. & Budget $N \ge 300$ independent canaries for realistic public-base audits, or require matched clean-control references. \\
+\addlinespace[3pt]
+\textbf{P3: Cross-Reference Drift (False Alarms)} & Calibrating against a mismatched public base leaves systematic prior differences aligned with the secret bit vector. & Clean controls trigger false alarms ($p = 0.038$--$0.042$) in $3/12$ mismatched alias pairs despite $r = 0.71$--$0.84$. & Never substitute an arbitrary open model as reference; verify exact lineage match and run clean negative controls. \\
+\addlinespace[3pt]
+\textbf{P4: Unnormalized LLR Length Bias} & Summing token log-probs amplifies accidental token-length imbalance between branches as fine-tuning lowers global NLL. & \texttt{sum}/\texttt{div\_sum} trigger false alarms on Clean controls across $3/4$ axes ($p = 0.005$--$0.048$); \texttt{mean}/\texttt{div\_mean} yield $0/8$ false alarms. & Always normalize completion log-probs by length (\texttt{mean} or \texttt{div\_mean}) and balance branch token lengths by design. \\
+\bottomrule
+\end{tabular}
+\end{table*}

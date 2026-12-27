@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Black-Box Auditing on Axis 1 (\texttt{Qwen2.5-Coder-7B-Instruct}, JavaScript, $N=60$, $M=32$ samples/canary). Paired $\Delta D$ is Suspect minus Clean LoRA.}
+\label{tab:blackbox}
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Checkpoint / Mode} & \textbf{Prompt} & \textbf{Alias} & \textbf{Valid} & \textbf{Min Br.} & \textbf{Bal.} & \textbf{Uncond. $\Delta D$ ($p$)} & \textbf{Cond. $\Delta D$ ($p$)} & \textbf{Null FPR$_{.05}$} \\
+\midrule
+Base (Neutral) & Neutral & No & 83.6\% & 3.1\% & 5/60 & --- & --- & 0.0600 \\
+Base (SOBE) & SOBE & No & 89.5\% & 13.6\% & 16/60 & --- & --- & 0.0575 \\
+Clean LoRA (SOBE) & SOBE & No & 87.7\% & 14.0\% & 17/60 & --- & --- & 0.0475 \\
+Clean LoRA (Alias) & SOBE & Yes & 87.1\% & 12.5\% & 17/60 & --- & --- & 0.0525 \\
+JS No-Rename ($d=4$) & SOBE & No & 88.3\% & 13.5\% & 16/60 & +0.0224 (0.321) & +0.0446 (0.188) & 0.0475 \\
+JS Renamed ($d=4$) & SOBE & No & 90.7\% & 13.2\% & 19/60 & +0.0339 (0.182) & +0.0514 (0.097) & 0.0500 \\
+JS Renamed (Alias) & SOBE & Yes & 90.1\% & 14.9\% & 19/60 & +0.0161 (0.348) & -0.0056 (0.552) & 0.0425 \\
+Rust Module ($d=4$) & SOBE & No & 91.2\% & 15.0\% & 19/60 & +0.0068 (0.428) & +0.0055 (0.449) & 0.0450 \\
+\bottomrule
+\end{tabular}
+\end{table*}

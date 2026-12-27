@@ -1,0 +1,34 @@
+\section{RQ4: Mechanistic Diagnostics and Measurement Pitfalls}
+\label{sec:rq4}
+
+To understand \emph{why} Axis 1 \emph{Rust Module} collapsed even under Oracle controls while \emph{Rust Bare} succeeded at $p=0.0001$, and to test whether alternative scoring formulas can bypass the noise floor, we analyze Diagnostics A and B alongside the Cross-Reference Stress Test.
+
+\subsection{Diagnostic A: Memorization--Transfer Gap and Test-Block Boilerplate Dilution}
+\label{subsec:diag_a}
+
+\input{figures/fig3_memorization_transfer_gap}
+
+\input{tables/tab5_memorization_vs_transfer}
+
+Table~\ref{tab:mem_vs_transfer} and Figure~\ref{fig:mem_transfer} reveal two decisive mechanistic findings across all $22$ checkpoints:
+
+\textbf{1. Massive Surface Memorization Decoupled from Functional Transfer.}
+Every trained model heavily memorizes its laundered training artifacts relative to its Clean control: \texttt{rust\_body} NLL drops by \textbf{41.0\%--65.8\%} on Rust-trained checkpoints and \texttt{js\_body} NLL drops by \textbf{38.4\%--45.9\%} on JS-trained checkpoints (every arm $z > 16, p = 0.0001$). Even after accounting for shared \texttt{fn\_proc\_XX} identifier familiarity (measured by the off-language \emph{JS Renamed} control on \texttt{rust\_body}, which drops NLL from $1.145$ to $0.860$ vs.\ $1.113$ for \emph{JS No-Rename}), true Rust-body memorization remains massive ($0.860 \to 0.656$ for \emph{Mod d=4}; $\to 0.392$ for \emph{Bare d=4}). Yet Figure~\ref{fig:mem_transfer}(b) exposes a stark \emph{Memorization--Transfer Gap}: \emph{Ax1 Rust Mod} reduces Rust body NLL by $42.7\%$ ($z=+17.8$) while transferring virtually zero convention preference to Python ($z=+0.26, p=0.398$), whereas \emph{Ax4 Full-FT JS} drops JS NLL by $38.7\%$ yet yields $z=+3.53$ ($p=0.0004$) in Python. Strong surface memorization in the laundered language therefore does \emph{not} imply cross-language auditability.
+
+\textbf{2. Test-Block Boilerplate Dilution.}
+Why did \emph{Ax1 Rust Bare} ($3.95\%$ of training tokens) outperform \emph{Ax1 Rust Module} ($14.26\%$ of training tokens) on the exact same $60$ Rust functions (paired Oracle \texttt{alias} difference $+0.00768, t=2.81$, two-sided $p=0.0068$)? Inspecting character shares shows that \texttt{\#[cfg(test)]} blocks and doc comments constitute \textbf{74.8\%} of each Rust module ($74.9\%$ for JS). Diagnostic A confirms that this boilerplate directly cannibalizes adaptation capacity (Figure~\ref{fig:mem_transfer}(a)): \emph{Rust Bare} reduces \texttt{rust\_body} NLL \textbf{1.54$\times$} more than \emph{Rust Module} ($-0.7533$ vs.\ $-0.4888$; paired $t=14.12$, $p = 1.40\times 10^{-20}$, with \emph{Bare} $>$ \emph{Mod} on \textbf{60/60} canaries), while \emph{Rust Module} absorbs \textbf{2.69$\times$} more NLL drop into repetitive \texttt{rust\_test} assertions ($-0.1771$ vs.\ $-0.0659$; $t=27.05, p=6.00\times 10^{-35}$). Ironically, the very unit tests that anchor canary survival during laundering dilute the gradient signal on the core algorithmic branch during LoRA adaptation.
+
+\subsection{Diagnostic B: Unnormalized LLR Length-Bias and Cross-Reference False Alarms}
+\label{subsec:diag_b}
+
+\input{figures/fig4_pitfalls_llr_crossref}
+
+\input{tables/tab6_aggregation_llr_pitfall}
+
+Because \texttt{impl\_a} and \texttt{impl\_b} share a median $63.1\%$ identical token prefix, a natural hypothesis is that averaging log-probs over the entire completion dilutes the signal, and that switching to an exact sum log-likelihood ratio (\texttt{sum}) or isolating the divergent suffix (\texttt{div\_mean}, \texttt{div\_sum}) might recover public-base detectability. Table~\ref{tab:agg_ablation} and Figure~\ref{fig:pitfalls}(a) refute this hypothesis and expose \textbf{Pitfall \#4 (Unnormalized LLR Length Bias)}:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Unnormalized LLR (\texttt{sum} / \texttt{div\_sum}) breaks Type-I error control on Clean controls:} On \texttt{alias} queries, \texttt{sum} and \texttt{div\_sum} trigger false positives ($p < 0.05$) on Clean models across \textbf{3 of 4 axes}: Axis 1 ($p=0.0436, 0.0476$), Axis 2 ($p=0.0319, 0.0411$), and Axis 3 DeepSeek ($p=0.0053, 0.0056$); on \texttt{orig} queries they still false-alarm on $2/4$ axes (Axis 1 $p=0.0231$, Axis 3 $p=0.0312$). The mechanism is subtle: under our random seed (\texttt{2027}), target branches happened to be $4.23$ tokens shorter on average than non-target branches ($t$-test $p=0.018$). Because continual fine-tuning on $2{,}000$ code documents lowers global per-token perplexity, summing unnormalized log-probabilities systematically shifts longer vs.\ shorter branches in opposite directions (correlation with token-length difference reaches $r = -0.493$ on Axis 3), manufacturing spurious ``detections'' on completely clean models.
+    \item \textbf{Length-normalized \texttt{div\_mean} eliminates false alarms but preserves the Noise Floor:} Both \texttt{mean} and \texttt{div\_mean} yield \textbf{0/8} false positives across all Clean controls (\texttt{div\_mean} Clean $p \in [0.340, 0.832]$). Crucially, \texttt{div\_mean} retains strong Oracle detection across Axis 1 Bare ($p=0.0028$), Axis 3 Rust ($p=0.0265$), and Axis 4 Full-FT ($p=0.0003$--$0.0106$), yet Public-Base Shrinkage remains non-significant across all module arms ($p \in [0.180, 0.689]$, noise ratio $\sigma_{\text{Sh}}/\sigma_{\text{Or}} = 1.72\times$--$2.60\times$). The Background-Drift Noise Floor is thus invariant to prefix dilution.
+\end{itemize}
+
+Finally, we stress-test the practical assumption that an auditor who does not know the adversary's exact base checkpoint can substitute any public Code LLM as reference $M_B$. Figure~\ref{fig:pitfalls}(b) evaluates all $12$ off-diagonal mismatched Clean--Base pairs across our four axes (\textbf{Pitfall \#3: Cross-Reference Drift}). Even when cross-family priors correlate strongly ($r = 0.71$--$0.84$), mismatched calibration triggers false alarms on \textbf{3/12} clean pairs on \texttt{alias} (\emph{Ax2 Clean} vs.\ \emph{Ax1 Base} $p=0.042$; \emph{Ax4 Clean} vs.\ \emph{Ax1 Base} $p=0.040$ and vs.\ \emph{Ax3 Base} $p=0.038$; plus $1/12$ on \texttt{orig}: \emph{Ax4 Clean} vs.\ \emph{Ax1 Base} $p=0.042$). Meanwhile, matched diagonal pairs exhibit $0/8$ false alarms. Public-base calibration therefore requires exact base-lineage identification; using an approximate proxy model invalidates Type-I error guarantees.
