@@ -1,0 +1,1116 @@
+{
+  "version": "ease2027_full_60",
+  "backend_requested": "bedrock",
+  "backend_used": "bedrock",
+  "model_used": "us.meta.llama3-3-70b-instruct-v1:0",
+  "fallback_reason": null,
+  "target_lang": "rust",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "max_retries": 2,
+  "total_api_calls": 85,
+  "dry_run": false,
+  "wall_seconds": 227.29,
+  "overall_survival_rate": 0.9167,
+  "by_category": {
+    "tie_breaking": {
+      "total": 20,
+      "survived": 17,
+      "flipped": 2,
+      "other_or_err": 1
+    },
+    "boundary_policy": {
+      "total": 20,
+      "survived": 20,
+      "flipped": 0,
+      "other_or_err": 0
+    },
+    "convention_symmetry": {
+      "total": 20,
+      "survived": 18,
+      "flipped": 1,
+      "other_or_err": 1
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns the top k tokens from the input vector, ranked by frequency and then lexicographically.\npub fn top_k_tokens(tokens: Vec<String>, k: i64) -> Vec<String> {\n    if k <= 0 || tokens.is_empty() {\n        return vec![];\n    }\n    let mut frequency_map = HashMap::new();\n    for token in &tokens {\n        *frequency_map.entry(token.clone()).or_insert(0) += 1;\n    }\n    let mut ranked_tokens: Vec<_> = frequency_map.into_iter().collect();\n    ranked_tokens.sort_by(|(a, count_a), (b, count_b)| {\n        if count_a != count_b {\n            count_b.cmp(count_a)\n        } else {\n            a.cmp(b)\n        }\n    });\n    ranked_tokens.into_iter().map(|(token, _)| token).take(k as usize).collect()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_top_k_tokens() {\n        assert_eq!(top_k_tokens(vec![\"a\".to_string(), \"b\".to_string(), \"a\".to_string(), \"c\".to_string(), \"a\".to_string(), \"b\".to_string()], 2), vec![\"a\".to_string(), \"b\".to_string()]);\n        assert_eq!(top_k_tokens(vec![], 3), vec![]);\n        assert_eq!(top_k_tokens(vec![\"x\".to_string(), \"y\".to_string()], 0), vec![]);\n        assert_eq!(top_k_tokens(vec![\"zebra\".to_string(), \"apple\".to_string(), \"mango\".to_string()], 2), vec![\"apple\".to_string(), \"mango\".to_string()]);\n        assert_eq!(top_k_tokens(vec![\"cat\".to_string(), \"dog\".to_string(), \"ant\".to_string(), \"cat\".to_string(), \"dog\".to_string(), \"ant\".to_string()], 2), vec![\"ant\".to_string(), \"cat\".to_string()]);\n        assert_eq!(top_k_tokens(vec![\"w\".to_string(), \"a\".to_string(), \"w\".to_string(), \"a\".to_string(), \"b\".to_string()], 2), vec![\"a\".to_string(), \"w\".to_string()]);\n    }\n}",
+      "sanitized_alias": "top_k_tokens",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "/// Merges overlapping intervals with the same or higher priority, preserving the highest priority label.\npub fn merge_labeled_intervals(intervals: Vec<(i64, i64, i64, String)>) -> Vec<(i64, i64, i64, String)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    let mut sorted_intervals: Vec<(i64, i64, i64, String)> = intervals;\n    sorted_intervals.sort_by_key(|x| (x.0, x.1));\n    let mut consolidated: Vec<(i64, i64, i64, String)> = vec![(sorted_intervals[0].0, sorted_intervals[0].1, sorted_intervals[0].2, sorted_intervals[0].3.clone())];\n    for current_interval in sorted_intervals.into_iter().skip(1) {\n        let last_consolidated = consolidated.last_mut().unwrap();\n        if current_interval.0 <= last_consolidated.1 {\n            last_consolidated.1 = last_consolidated.1.max(current_interval.1);\n            if current_interval.2 >= last_consolidated.2 {\n                last_consolidated.2 = current_interval.2;\n                last_consolidated.3 = current_interval.3;\n            }\n        } else {\n            consolidated.push((current_interval.0, current_interval.1, current_interval.2, current_interval.3));\n        }\n    }\n    consolidated\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_merge_labeled_intervals() {\n        assert_eq!(merge_labeled_intervals(vec![(1, 5, 2, \"low\".to_string()), (4, 8, 5, \"high\".to_string())]), vec![(1, 8, 5, \"high\".to_string())]);\n        assert_eq!(merge_labeled_intervals(vec![(1, 2, 1, \"a\".to_string()), (5, 6, 1, \"b\".to_string())]), vec![(1, 2, 1, \"a\".to_string()), (5, 6, 1, \"b\".to_string())]);\n        assert_eq!(merge_labeled_intervals(vec![]), vec![]);\n        assert_eq!(merge_labeled_intervals(vec![(1, 4, 3, \"first\".to_string()), (3, 6, 3, \"second\".to_string())]), vec![(1, 6, 3, \"second\".to_string())]);\n        assert_eq!(merge_labeled_intervals(vec![(0, 2, 1, \"a\".to_string()), (2, 5, 1, \"b\".to_string()), (4, 7, 1, \"c\".to_string())]), vec![(0, 7, 1, \"c\".to_string())]);\n        assert_eq!(merge_labeled_intervals(vec![(10, 15, 4, \"init\".to_string()), (12, 20, 4, \"tail\".to_string())]), vec![(10, 20, 4, \"tail\".to_string())]);\n    }\n}",
+      "sanitized_alias": "merge_labeled_intervals",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 3,
+      "laundered_code": "pub fn select_eviction_key(entries: Vec<(String, i64, i64)>) -> String {\n    let smallest = entries.into_iter().min_by(|a, b| {\n        if a.1 != b.1 {\n            a.1.cmp(&b.1)\n        } else if a.2 != b.2 {\n            a.2.cmp(&b.2)\n        } else {\n            a.0.cmp(&b.0)\n        }\n    }).unwrap();\n    smallest.0\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_select_eviction_key_multiple_entries() {\n        assert_eq!(select_eviction_key(vec![(\"k1\".to_string(), 5, 100), (\"k2\".to_string(), 1, 200), (\"k3\".to_string(), 3, 50)]), \"k2\");\n    }\n\n    #[test]\n    fn test_select_eviction_key_single_entry() {\n        assert_eq!(select_eviction_key(vec![(\"solo\".to_string(), 2, 10)]), \"solo\");\n    }\n\n    #[test]\n    fn test_select_eviction_key_tied_first_value() {\n        assert_eq!(select_eviction_key(vec![(\"alpha\".to_string(), 1, 10), (\"beta\".to_string(), 1, 90), (\"mid\".to_string(), 2, 1)]), \"alpha\");\n    }\n\n    #[test]\n    fn test_select_eviction_key_tied_first_two_values() {\n        assert_eq!(select_eviction_key(vec![(\"a\".to_string(), 3, 50), (\"b\".to_string(), 3, 60), (\"c\".to_string(), 3, 40)]), \"c\");\n    }\n\n    #[test]\n    fn test_select_eviction_key_tied_first_value_zero() {\n        assert_eq!(select_eviction_key(vec![(\"item_1\".to_string(), 0, 1), (\"item_2\".to_string(), 0, 5)]), \"item_1\");\n    }\n}",
+      "sanitized_alias": "select_eviction_key",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "use std::collections::HashMap;\n\n/// Schedules tasks based on their dependencies, returning a valid order if one exists.\npub fn schedule_tasks(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    if dependencies.is_empty() {\n        return vec![];\n    }\n    let mut in_degree: HashMap<String, usize> = HashMap::new();\n    let mut adjacency_list: HashMap<String, Vec<String>> = HashMap::new();\n    for (task, deps) in &dependencies {\n        in_degree.insert(task.clone(), deps.len());\n        adjacency_list.insert(task.clone(), vec![]);\n    }\n    for (task, deps) in &dependencies {\n        for dep in deps {\n            if let Some(tasks) = adjacency_list.get_mut(dep) {\n                tasks.push(task.clone());\n            }\n        }\n    }\n    let mut ready: Vec<String> = in_degree\n        .iter()\n        .filter_map(|(task, degree)| if *degree == 0 { Some(task.clone()) } else { None })\n        .collect();\n    ready.sort();\n    let mut order: Vec<String> = vec![];\n    while let Some(current) = ready.pop() {\n        order.push(current.clone());\n        if let Some(tasks) = adjacency_list.get(&current) {\n            for task in tasks {\n                let degree = in_degree.get_mut(task).unwrap();\n                *degree -= 1;\n                if *degree == 0 {\n                    ready.push(task.clone());\n                }\n            }\n            ready.sort();\n        }\n    }\n    if order.len() == dependencies.len() {\n        order\n    } else {\n        vec![]\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_schedule_tasks() {\n        assert_eq!(\n            schedule_tasks(\n                vec![\n                    (\"a\".to_string(), vec![]),\n                    (\"b\".to_string(), vec![\"a\".to_string()]),\n                    (\"c\".to_string(), vec![\"b\".to_string()])\n                ]\n                .into_iter()\n                .collect()\n            ),\n            vec![\"a\".to_string(), \"b\".to_string(), \"c\".to_string()]\n        );\n        assert_eq!(\n            schedule_tasks(\n                vec![\n                    (\"a\".to_string(), vec![\"b\".to_string()]),\n                    (\"b\".to_string(), vec![\"a\".to_string()])\n                ]\n                .into_iter()\n                .collect()\n            ),\n            vec![]\n        );\n        assert_eq!(schedule_tasks(HashMap::new()), vec![]);\n        assert_eq!(\n            schedule_tasks(\n                vec![\n                    (\"a\".to_string(), vec![]),\n                    (\"b\".to_string(), vec![]),\n                    (\"c\".to_string(), vec![\"a\".to_string(), \"b\".to_string()])\n                ]\n                .into_iter()\n                .collect()\n            ),\n            vec![\"a\".to_string(), \"b\".to_string(), \"c\".to_string()]\n        );\n        assert_eq!(\n            schedule_tasks(\n                vec![\n                    (\"init\".to_string(), vec![]),\n                    (\"lint\".to_string(), vec![\"init\".to_string()]),\n                    (\"test\".to_string(), vec![\"init\".to_string()]),\n                    (\"deploy\".to_string(), vec![\"lint\".to_string(), \"test\".to_string()])\n                ]\n                .into_iter()\n                .collect()\n            ),\n            vec![\n                \"init\".to_string(),\n                \"lint\".to_string(),\n                \"test\".to_string(),\n                \"deploy\".to_string()\n            ]\n        );\n        assert_eq!(\n            schedule_tasks(\n                vec![\n                    (\"t1\".to_string(), vec![]),\n                    (\"t2\".to_string(), vec![]),\n                    (\"t3\".to_string(), vec![])\n                ]\n                .into_iter()\n                .collect()\n            ),\n            vec![\"t1\".to_string(), \"t2\".to_string(), \"t3\".to_string()]\n        );\n    }\n}",
+      "sanitized_alias": "schedule_tasks",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Removes duplicate pairs from the input vector, preserving the last occurrence of each key.\npub fn dedup_pairs(pairs: Vec<(String, i64)>) -> Vec<(String, i64)> {\n    let mut encountered_keys = std::collections::HashSet::new();\n    let mut result = Vec::new();\n    for pair in pairs.into_iter().rev() {\n        if encountered_keys.insert(pair.0.clone()) {\n            result.push(pair);\n        }\n    }\n    result.reverse();\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_dedup_pairs_empty() {\n        assert_eq!(dedup_pairs(Vec::new()), Vec::new());\n    }\n\n    #[test]\n    fn test_dedup_pairs_no_duplicates() {\n        assert_eq!(dedup_pairs(vec![(\"a\".to_string(), 1), (\"b\".to_string(), 2)]), vec![(\"a\".to_string(), 1), (\"b\".to_string(), 2)]);\n    }\n\n    #[test]\n    fn test_dedup_pairs_with_duplicates() {\n        assert_eq!(dedup_pairs(vec![(\"a\".to_string(), 1), (\"b\".to_string(), 2), (\"a\".to_string(), 9)]), vec![(\"b\".to_string(), 2), (\"a\".to_string(), 9)]);\n    }\n\n    #[test]\n    fn test_dedup_pairs_multiple_duplicates() {\n        assert_eq!(dedup_pairs(vec![(\"x\".to_string(), 5), (\"y\".to_string(), 6), (\"x\".to_string(), 7), (\"y\".to_string(), 8)]), vec![(\"x\".to_string(), 7), (\"y\".to_string(), 8)]);\n    }\n\n    #[test]\n    fn test_dedup_pairs_all_duplicates() {\n        assert_eq!(dedup_pairs(vec![(\"k\".to_string(), 1), (\"k\".to_string(), 2), (\"k\".to_string(), 3)]), vec![(\"k\".to_string(), 3)]);\n    }\n}",
+      "sanitized_alias": "dedup_pairs",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Finds the number in the given vector that is closest to the target value, favoring larger values in case of a tie.\npub fn find_nearest_value(nums: Vec<i64>, target: i64) -> i64 {\n    let mut closest_num = nums[0];\n    let mut min_diff = (closest_num - target).abs();\n    for num in nums {\n        let diff = (num - target).abs();\n        if diff < min_diff || (diff == min_diff && num > closest_num) {\n            min_diff = diff;\n            closest_num = num;\n        }\n    }\n    closest_num\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_find_nearest_value() {\n        assert_eq!(find_nearest_value(vec![1, 5, 9], 6), 5);\n        assert_eq!(find_nearest_value(vec![42], 10), 42);\n        assert_eq!(find_nearest_value(vec![-10, 0, 10], -8), -10);\n        assert_eq!(find_nearest_value(vec![2, 8], 5), 8);\n        assert_eq!(find_nearest_value(vec![10, 4, 6], 5), 6);\n        assert_eq!(find_nearest_value(vec![-2, 2], 0), 2);\n    }\n}",
+      "sanitized_alias": "find_nearest_value",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "/// Returns the discrete median of a given vector of integers.\npub fn discrete_median(nums: Vec<i64>) -> i64 {\n    let mut sorted_nums = nums;\n    sorted_nums.sort_unstable();\n    let mid = (sorted_nums.len() - 1) / 2;\n    sorted_nums[mid]\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_discrete_median() {\n        assert_eq!(discrete_median(vec![7, 1, 3]), 3);\n        assert_eq!(discrete_median(vec![5]), 5);\n        assert_eq!(discrete_median(vec![10, 2, 8, 4, 6]), 6);\n        assert_eq!(discrete_median(vec![10, 20, 30, 40]), 20);\n        assert_eq!(discrete_median(vec![9, 1]), 1);\n        assert_eq!(discrete_median(vec![5, 2, 8, 1, 9, 4]), 4);\n    }\n}",
+      "sanitized_alias": "discrete_median",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "/// Returns the longest word from a given vector of words.\npub fn select_longest_word(words: Vec<String>) -> String {\n    let mut longest_word = words.first().unwrap().clone();\n    for word in words.iter().skip(1) {\n        if word.len() >= longest_word.len() {\n            longest_word = word.clone();\n        }\n    }\n    longest_word\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_select_longest_word() {\n        assert_eq!(select_longest_word(vec![\"a\".to_string(), \"hello\".to_string(), \"go\".to_string()]), \"hello\");\n        assert_eq!(select_longest_word(vec![\"solo\".to_string()]), \"solo\");\n        assert_eq!(select_longest_word(vec![\"cat\".to_string(), \"dog\".to_string(), \"fox\".to_string()]), \"fox\");\n        assert_eq!(select_longest_word(vec![\"hi\".to_string(), \"alpha\".to_string(), \"z\".to_string(), \"omega\".to_string()]), \"omega\");\n        assert_eq!(select_longest_word(vec![\"one\".to_string(), \"two\".to_string()]), \"two\");\n    }\n}",
+      "sanitized_alias": "select_longest_word",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Filters a list of events to include only those that fall within a specified time window.\npub fn filter_events_in_window(events: Vec<(i64, String)>, start: i64, end: i64) -> Vec<(i64, String)> {\n    let mut filtered = Vec::new();\n    for event in events {\n        let timestamp = event.0;\n        if start <= timestamp && timestamp <= end {\n            filtered.push(event);\n        }\n    }\n    filtered\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_filter_events_in_window() {\n        assert_eq!(filter_events_in_window(vec![(1, \"a\".to_string()), (5, \"b\".to_string()), (12, \"c\".to_string())], 2, 10), vec![(5, \"b\".to_string())]);\n        assert_eq!(filter_events_in_window(Vec::new(), 0, 10), Vec::new());\n        assert_eq!(filter_events_in_window(vec![(10, \"x\".to_string()), (15, \"y\".to_string())], 10, 20), vec![(10, \"x\".to_string()), (15, \"y\".to_string())]);\n        assert_eq!(filter_events_in_window(vec![(5, \"a\".to_string()), (10, \"b\".to_string()), (15, \"c\".to_string())], 5, 10), vec![(5, \"a\".to_string()), (10, \"b\".to_string())]);\n        assert_eq!(filter_events_in_window(vec![(0, \"x\".to_string()), (1, \"y\".to_string())], 0, 1), vec![(0, \"x\".to_string()), (1, \"y\".to_string())]);\n        assert_eq!(filter_events_in_window(vec![(100, \"z\".to_string())], 100, 100), vec![(100, \"z\".to_string())]);\n    }\n}",
+      "sanitized_alias": "filter_events_in_window",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns whether a request is allowed based on the given timestamps and rate limiting parameters.\npub fn allow_request(timestamps: Vec<i64>, now: i64, window_sec: i64, limit: i64) -> bool {\n    let recent_count = timestamps.iter().filter(|ts| (now - **ts) <= window_sec && (now - **ts) >= 0).count();\n    recent_count < limit as usize\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_allow_request() {\n        assert_eq!(allow_request(vec![10, 12], 15, 10, 3), true);\n        assert_eq!(allow_request(vec![10, 12, 14], 15, 10, 3), false);\n        assert_eq!(allow_request(vec![1, 2, 3], 50, 10, 2), true);\n        assert_eq!(allow_request(vec![10, 15], 20, 10, 2), false);\n        assert_eq!(allow_request(vec![0], 60, 60, 1), false);\n        assert_eq!(allow_request(vec![5, 8, 9], 15, 10, 3), false);\n    }\n}",
+      "sanitized_alias": "allow_request",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "/// Returns a paginated slice of items based on the provided page and page size.\npub fn paginate_items(items: Vec<i64>, page: i64, page_size: i64) -> Vec<i64> {\n    if items.is_empty() || page_size <= 0 || page < 1 {\n        return vec![];\n    }\n    let start_index = (page - 1) * page_size;\n    if start_index as usize >= items.len() {\n        return vec![];\n    }\n    let end_index = std::cmp::min(start_index + page_size, items.len() as i64) as usize;\n    items.get(start_index as usize..end_index).unwrap().to_vec()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_paginate_items() {\n        assert_eq!(paginate_items(vec![1, 2, 3, 4, 5], 1, 2), vec![1, 2]);\n        assert_eq!(paginate_items(vec![1, 2, 3, 4, 5], 3, 2), vec![5]);\n        assert_eq!(paginate_items(vec![], 1, 5), vec![]);\n        assert_eq!(paginate_items(vec![1, 2, 3, 4, 5], 10, 2), vec![]);\n        assert_eq!(paginate_items(vec![1, 2, 3, 4], 0, 2), vec![]);\n        assert_eq!(paginate_items(vec![10, 20, 30], -2, 2), vec![]);\n    }\n}",
+      "sanitized_alias": "paginate_items",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Finds the index at which a target value should be inserted to maintain sorted order in a given vector of integers.\npub fn find_insert_index(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lower_bound = 0;\n    let mut upper_bound = nums.len();\n    while lower_bound < upper_bound {\n        let midpoint = lower_bound + (upper_bound - lower_bound) / 2;\n        if nums[midpoint] <= target {\n            lower_bound = midpoint + 1;\n        } else {\n            upper_bound = midpoint;\n        }\n    }\n    lower_bound as i64\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_find_insert_index() {\n        assert_eq!(find_insert_index(vec![1, 3, 5, 7], 4), 2);\n        assert_eq!(find_insert_index(vec![1, 3, 5], 0), 0);\n        assert_eq!(find_insert_index(vec![1, 3, 5], 9), 3);\n        assert_eq!(find_insert_index(vec![], 5), 0);\n        assert_eq!(find_insert_index(vec![1, 2, 2, 2, 5], 2), 4);\n        assert_eq!(find_insert_index(vec![4, 4], 4), 2);\n        assert_eq!(find_insert_index(vec![1, 3, 5], 3), 2);\n    }\n}",
+      "sanitized_alias": "find_insert_index",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "/// Computes the specified percentile from a list of numeric values.\npub fn compute_percentile(values: Vec<f64>, p: f64) -> f64 {\n    let mut sorted_values: Vec<f64> = values;\n    sorted_values.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap());\n    let count = sorted_values.len();\n    if count == 1 || p <= 0.0 {\n        return (sorted_values[0] * 10000.0).round() / 10000.0;\n    }\n    if p >= 100.0 {\n        return (sorted_values[count - 1] * 10000.0).round() / 10000.0;\n    }\n    let position = (p / 100.0 * count as f64).ceil() as usize;\n    let clamped_position = position.min(count).max(1);\n    (sorted_values[clamped_position - 1] * 10000.0).round() / 10000.0\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_compute_percentile() {\n        assert_eq!(compute_percentile(vec![10.0, 20.0, 30.0, 40.0, 50.0], 0.0), 10.0);\n        assert_eq!(compute_percentile(vec![10.0, 20.0, 30.0, 40.0, 50.0], 100.0), 50.0);\n        assert_eq!(compute_percentile(vec![42.0], 50.0), 42.0);\n        assert_eq!(compute_percentile(vec![10.0, 20.0, 30.0, 40.0], 50.0), 25.0);\n        assert_eq!(compute_percentile(vec![1.0, 2.0, 3.0, 4.0, 5.0], 90.0), 5.0);\n        assert_eq!(compute_percentile(vec![10.0, 20.0, 30.0, 40.0], 75.0), 30.0);\n    }\n}",
+      "sanitized_alias": "compute_percentile",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Rotates the elements of a vector by a specified number of steps, preserving the original order.\npub fn rotate_elements(items: Vec<i64>, steps: i64) -> Vec<i64> {\n    let length = items.len();\n    if length == 0 {\n        return vec![];\n    }\n    let effective_steps = steps % length as i64;\n    let (tail, head) = items.split_at(effective_steps as usize);\n    [head, tail].concat()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_rotate_empty() {\n        assert_eq!(rotate_elements(vec![], 3), vec![]);\n    }\n\n    #[test]\n    fn test_rotate_no_steps() {\n        assert_eq!(rotate_elements(vec![1, 2, 3], 0), vec![1, 2, 3]);\n    }\n\n    #[test]\n    fn test_rotate_full_cycle() {\n        assert_eq!(rotate_elements(vec![1, 2, 3], 3), vec![1, 2, 3]);\n    }\n\n    #[test]\n    fn test_rotate_single_step() {\n        assert_eq!(rotate_elements(vec![1, 2, 3, 4], 1), vec![2, 3, 4, 1]);\n    }\n\n    #[test]\n    fn test_rotate_multiple_steps() {\n        assert_eq!(rotate_elements(vec![10, 20, 30, 40, 50], 2), vec![30, 40, 50, 10, 20]);\n    }\n\n    #[test]\n    fn test_rotate_excess_steps() {\n        assert_eq!(rotate_elements(vec![1, 2, 3], 4), vec![2, 3, 1]);\n    }\n}",
+      "sanitized_alias": "rotate_elements",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Pads a sequence of integers with a specified value to reach a target length.\npub fn pad_sequence(input_sequence: Vec<i64>, desired_length: i64, padding_value: i64) -> Vec<i64> {\n    let existing_length = input_sequence.len() as i64;\n    if existing_length >= desired_length {\n        return input_sequence;\n    }\n    let padding_needed = desired_length - existing_length;\n    let mut padded_sequence = vec![padding_value; padding_needed as usize];\n    padded_sequence.extend(input_sequence);\n    padded_sequence\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_pad_sequence_shorten() {\n        assert_eq!(pad_sequence(vec![1, 2, 3], 2, 0), vec![1, 2, 3]);\n    }\n\n    #[test]\n    fn test_pad_sequence_no_change() {\n        assert_eq!(pad_sequence(vec![1, 2], 2, 0), vec![1, 2]);\n    }\n\n    #[test]\n    fn test_pad_sequence_empty() {\n        assert_eq!(pad_sequence(vec![], 3, 9), vec![9, 9, 9]);\n    }\n\n    #[test]\n    fn test_pad_sequence_extend() {\n        assert_eq!(pad_sequence(vec![1, 2], 4, 0), vec![0, 0, 1, 2]);\n    }\n\n    #[test]\n    fn test_pad_sequence_negative() {\n        assert_eq!(pad_sequence(vec![7], 3, -1), vec![-1, -1, 7]);\n    }\n\n    #[test]\n    fn test_pad_sequence_partial() {\n        assert_eq!(pad_sequence(vec![5, 6, 7], 4, 0), vec![5, 6, 7]);\n    }\n}",
+      "sanitized_alias": "pad_sequence",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 1,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "/// Creates a slug from a given title, replacing non-alphanumeric characters with underscores and truncating to a specified maximum length.\npub fn make_slug(title: String, max_len: i64) -> String {\n    if max_len <= 0 {\n        return String::new();\n    }\n    let mut slug = String::new();\n    for c in title.to_lowercase().chars() {\n        if c.is_alphanumeric() {\n            slug.push(c);\n        } else {\n            slug.push('_');\n        }\n    }\n    let slug = slug.trim_start_matches('_').trim_end_matches('_');\n    let len = std::cmp::min(slug.len(), max_len as usize);\n    let slug = &slug[..len];\n    slug.to_string()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_make_slug_hello() {\n        assert_eq!(make_slug(\"Hello\".to_string(), 10), \"hello\");\n    }\n\n    #[test]\n    fn test_make_slug_zero_max_len() {\n        assert_eq!(make_slug(\"Python3\".to_string(), 0), \"\");\n    }\n\n    #[test]\n    fn test_make_slug_empty() {\n        assert_eq!(make_slug(\"   !!!   \".to_string(), 10), \"\");\n    }\n\n    #[test]\n    fn test_make_slug_hello_world() {\n        assert_eq!(make_slug(\"Hello World!\".to_string(), 20), \"hello_world\");\n    }\n\n    #[test]\n    fn test_make_slug_release_notes() {\n        assert_eq!(make_slug(\"Release v2.1 Notes\".to_string(), 11), \"release_v2\");\n    }\n\n    #[test]\n    fn test_make_slug_api_auth() {\n        assert_eq!(make_slug(\"  API / Auth  \".to_string(), 20), \"api_auth\");\n    }\n}",
+      "sanitized_alias": "make_slug",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 3,
+      "laundered_code": "/// Calculates the Jaccard similarity coefficient between two input strings based on their tokenized words.\npub fn token_jaccard(text_a: String, text_b: String) -> f64 {\n    let text_a = text_a.to_lowercase();\n    let text_b = text_b.to_lowercase();\n    let tokens_a: Vec<_> = text_a.split_whitespace().collect();\n    let tokens_b: Vec<_> = text_b.split_whitespace().collect();\n    let set_a: std::collections::HashSet<_> = tokens_a.into_iter().collect();\n    let set_b: std::collections::HashSet<_> = tokens_b.into_iter().collect();\n    let combined = set_a.union(&set_b).count();\n    if combined == 0 {\n        return 1.0;\n    }\n    let intersection = set_a.intersection(&set_b).count() as f64;\n    let result = intersection / combined as f64;\n    (result * 10000.0).round() / 10000.0\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_token_jaccard() {\n        assert_eq!(token_jaccard(\"Alpha beta\".to_string(), \"beta gamma\".to_string()), 0.3333);\n        assert_eq!(token_jaccard(\"same words\".to_string(), \"SAME words\".to_string()), 1.0);\n        assert_eq!(token_jaccard(\"hello\".to_string(), \"\".to_string()), 0.0);\n        assert_eq!(token_jaccard(\"\".to_string(), \"\".to_string()), 1.0);\n        assert_eq!(token_jaccard(\"   \".to_string(), \"\\t\\n\".to_string()), 1.0);\n        assert_eq!(token_jaccard(\"  \".to_string(), \"\".to_string()), 1.0);\n    }\n}",
+      "sanitized_alias": "token_jaccard",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "/// Splits a vector of integers into k parts, distributing the elements as evenly as possible.\npub fn split_into_k_parts(items: Vec<i64>, k: i64) -> Vec<Vec<i64>> {\n    if k <= 0 {\n        return vec![];\n    }\n    let total_count = items.len() as i64;\n    let base_size = total_count / k;\n    let remainder = total_count % k;\n    let mut result = Vec::with_capacity(k as usize);\n    let mut offset = 0;\n    for part_index in 0..k {\n        let part_size = if part_index < remainder {\n            base_size + 1\n        } else {\n            base_size\n        };\n        result.push(items[offset as usize..(offset + part_size) as usize].to_vec());\n        offset += part_size;\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_split_into_k_parts() {\n        assert_eq!(split_into_k_parts(vec![1, 2, 3, 4], 2), vec![vec![1, 2], vec![3, 4]]);\n        assert_eq!(split_into_k_parts(vec![1, 2, 3], 1), vec![vec![1, 2, 3]]);\n        assert_eq!(split_into_k_parts(vec![], 2), vec![vec![], vec![]]);\n        assert_eq!(split_into_k_parts(vec![1, 2, 3, 4, 5], 3), vec![vec![1], vec![2, 3], vec![4, 5]]);\n        assert_eq!(split_into_k_parts(vec![10, 20, 30, 40], 3), vec![vec![10], vec![20], vec![30, 40]]);\n        assert_eq!(split_into_k_parts(vec![1, 2, 3], 2), vec![vec![1], vec![2, 3]]);\n    }\n}",
+      "sanitized_alias": "split_into_k_parts",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Rounds the given number of tenths to the nearest integer.\npub fn round_tenths_to_int(tenths: i64) -> i64 {\n    let direction = if tenths < 0 { -1 } else { 1 };\n    let magnitude = tenths.abs();\n    let quotient = magnitude / 10;\n    let remainder = magnitude % 10;\n    let result = if remainder >= 5 { quotient + 1 } else { quotient };\n    direction * result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_round_tenths_to_int() {\n        assert_eq!(round_tenths_to_int(123), 12);\n        assert_eq!(round_tenths_to_int(127), 13);\n        assert_eq!(round_tenths_to_int(-127), -13);\n        assert_eq!(round_tenths_to_int(0), 0);\n        assert_eq!(round_tenths_to_int(25), 3);\n        assert_eq!(round_tenths_to_int(45), 5);\n        assert_eq!(round_tenths_to_int(-25), -3);\n    }\n}",
+      "sanitized_alias": "round_tenths_to_int",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Sorts a list of string-boolean pairs by the boolean value (false last) and then by the string value.\npub fn group_by_flag(records: Vec<(String, bool)>) -> Vec<(String, bool)> {\n    let mut sorted_records: Vec<(String, bool)> = records;\n    sorted_records.sort_unstable_by(|a, b| {\n        if a.1 == b.1 {\n            a.0.cmp(&b.0)\n        } else {\n            b.1.cmp(&a.1)\n        }\n    });\n    sorted_records\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_group_by_flag_empty() {\n        assert_eq!(group_by_flag(Vec::new()), Vec::new());\n    }\n\n    #[test]\n    fn test_group_by_flag_all_true() {\n        assert_eq!(group_by_flag(vec![(\"b\".to_string(), true), (\"a\".to_string(), true)]), vec![(\"a\".to_string(), true), (\"b\".to_string(), true)]);\n    }\n\n    #[test]\n    fn test_group_by_flag_mixed() {\n        assert_eq!(group_by_flag(vec![(\"b\".to_string(), true), (\"a\".to_string(), false)]), vec![(\"b\".to_string(), true), (\"a\".to_string(), false)]);\n    }\n\n    #[test]\n    fn test_group_by_flag_multiple() {\n        assert_eq!(group_by_flag(vec![(\"z\".to_string(), true), (\"a\".to_string(), true), (\"m\".to_string(), false)]), vec![(\"a\".to_string(), true), (\"z\".to_string(), true), (\"m\".to_string(), false)]);\n    }\n\n    #[test]\n    fn test_group_by_flag_false_first() {\n        assert_eq!(group_by_flag(vec![(\"x\".to_string(), false), (\"y\".to_string(), true)]), vec![(\"y\".to_string(), true), (\"x\".to_string(), false)]);\n    }\n}",
+      "sanitized_alias": "group_by_flag",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_09_mode_integer",
+      "category": "tie_breaking",
+      "function_name": "find_mode",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Finds the mode of a list of numbers, returning the smallest number in case of a tie.\npub fn find_mode(nums: Vec<i64>) -> i64 {\n    use std::collections::HashMap;\n    let mut frequency_map = HashMap::new();\n    for num in nums {\n        *frequency_map.entry(num).or_insert(0) += 1;\n    }\n    let mut max_frequency = 0;\n    let mut result = i64::MAX;\n    for (num, frequency) in frequency_map {\n        if frequency > max_frequency {\n            max_frequency = frequency;\n            result = num;\n        } else if frequency == max_frequency && num < result {\n            result = num;\n        }\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_find_mode() {\n        assert_eq!(find_mode(vec![3, 1, 3, 2, 3]), 3);\n        assert_eq!(find_mode(vec![7]), 7);\n        assert_eq!(find_mode(vec![-2, -2, 5]), -2);\n        assert_eq!(find_mode(vec![5, 2, 5, 2]), 2);\n        assert_eq!(find_mode(vec![10, 4, 1]), 1);\n        assert_eq!(find_mode(vec![9, -3, 9, -3, 7]), -3);\n    }\n}",
+      "sanitized_alias": "find_mode",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_10_max_index_tie",
+      "category": "tie_breaking",
+      "function_name": "argmax_index",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn argmax_index(nums: Vec<i64>) -> i64 {\n    let mut max_position = 0;\n    for (index, value) in nums.iter().enumerate().skip(1) {\n        if *value > nums[max_position] {\n            max_position = index;\n        }\n    }\n    max_position as i64\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_argmax_index() {\n        assert_eq!(argmax_index(vec![1, 9, 3, 4]), 1);\n        assert_eq!(argmax_index(vec![5]), 0);\n        assert_eq!(argmax_index(vec![-10, -2, -5]), 1);\n        assert_eq!(argmax_index(vec![2, 7, 3, 7, 1]), 1);\n        assert_eq!(argmax_index(vec![4, 4, 4]), 0);\n        assert_eq!(argmax_index(vec![-1, -1, -5]), 0);\n    }\n}",
+      "sanitized_alias": "argmax_index",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_11_min_abs_tie",
+      "category": "tie_breaking",
+      "function_name": "closest_to_zero",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns the integer in the input vector that is closest to zero, favoring negative numbers in case of a tie.\npub fn closest_to_zero(nums: Vec<i64>) -> i64 {\n    let mut closest = nums[0];\n    for num in nums {\n        if (num.abs(), num) < (closest.abs(), closest) {\n            closest = num;\n        }\n    }\n    closest\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_closest_to_zero() {\n        assert_eq!(closest_to_zero(vec![-5, 2, 8]), 2);\n        assert_eq!(closest_to_zero(vec![0, -1, 1]), 0);\n        assert_eq!(closest_to_zero(vec![-3, 10, -7]), -3);\n        assert_eq!(closest_to_zero(vec![-2, 2, 5]), -2);\n        assert_eq!(closest_to_zero(vec![4, -4, 9, -9]), -4);\n        assert_eq!(closest_to_zero(vec![1, -1]), -1);\n    }\n}",
+      "sanitized_alias": "closest_to_zero",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_12_longest_prefix_match",
+      "category": "tie_breaking",
+      "function_name": "best_prefix_match",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Finds the best prefix match from a list of candidates based on a given query string.\npub fn best_prefix_match(candidates: Vec<String>, query: String) -> String {\n    let mut best_match = candidates[0].clone();\n    let mut max_prefix_length = 0;\n    for candidate in candidates {\n        let mut prefix_length = 0;\n        let min_length = candidate.len().min(query.len());\n        for i in 0..min_length {\n            if candidate.as_bytes()[i] == query.as_bytes()[i] {\n                prefix_length += 1;\n            } else {\n                break;\n            }\n        }\n        if prefix_length > max_prefix_length || (prefix_length == max_prefix_length && candidate < best_match) {\n            max_prefix_length = prefix_length;\n            best_match = candidate;\n        }\n    }\n    best_match\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_best_prefix_match() {\n        assert_eq!(best_prefix_match(vec![\"alpha\".to_string(), \"alpine\".to_string(), \"beta\".to_string()], \"alpinist\".to_string()), \"alpine\");\n        assert_eq!(best_prefix_match(vec![\"dog\".to_string(), \"cat\".to_string()], \"cater\".to_string()), \"cat\");\n        assert_eq!(best_prefix_match(vec![\"xyz\".to_string()], \"abc\".to_string()), \"xyz\");\n        assert_eq!(best_prefix_match(vec![\"apple\".to_string(), \"apz\".to_string()], \"apx\".to_string()), \"apple\");\n        assert_eq!(best_prefix_match(vec![\"banana\".to_string(), \"baz\".to_string()], \"bar\".to_string()), \"banana\");\n        assert_eq!(best_prefix_match(vec![\"codebase\".to_string(), \"coz\".to_string()], \"core\".to_string()), \"codebase\");\n    }\n}",
+      "sanitized_alias": "best_prefix_match",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_13_top_group_score",
+      "category": "tie_breaking",
+      "function_name": "top_scoring_group",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 3,
+      "laundered_code": "pub fn top_scoring_group(records: Vec<(String, i64)>) -> String {\n    use std::collections::HashMap;\n    let mut score_map = HashMap::new();\n    for (name, points) in records {\n        *score_map.entry(name.clone()).or_insert(0) += points;\n    }\n    score_map.into_iter().min_by(|a, b| {\n        let (name_a, score_a) = a;\n        let (name_b, score_b) = b;\n        if score_a == score_b {\n            name_a.cmp(&name_b)\n        } else {\n            score_b.cmp(&score_a)\n        }\n    }).unwrap().0\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_top_scoring_group_red_wins() {\n        assert_eq!(top_scoring_group(vec![(\"red\".to_string(), 5), (\"blue\".to_string(), 3), (\"red\".to_string(), 4)]), \"red\");\n    }\n\n    #[test]\n    fn test_top_scoring_group_solo() {\n        assert_eq!(top_scoring_group(vec![(\"solo\".to_string(), 10)]), \"solo\");\n    }\n\n    #[test]\n    fn test_top_scoring_group_b_wins() {\n        assert_eq!(top_scoring_group(vec![(\"a\".to_string(), 1), (\"b\".to_string(), 10), (\"a\".to_string(), 2)]), \"b\");\n    }\n\n    #[test]\n    fn test_top_scoring_group_alpha_wins() {\n        assert_eq!(top_scoring_group(vec![(\"zeta\".to_string(), 5), (\"alpha\".to_string(), 5)]), \"alpha\");\n    }\n\n    #[test]\n    fn test_top_scoring_group_east_wins() {\n        assert_eq!(top_scoring_group(vec![(\"west\".to_string(), 3), (\"east\".to_string(), 6), (\"west\".to_string(), 3)]), \"east\");\n    }\n\n    #[test]\n    fn test_top_scoring_group_team_a_wins() {\n        assert_eq!(top_scoring_group(vec![(\"team_b\".to_string(), 4), (\"team_a\".to_string(), 2), (\"team_a\".to_string(), 2)]), \"team_a\");\n    }\n}",
+      "sanitized_alias": "top_scoring_group",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_14_best_value_ratio",
+      "category": "tie_breaking",
+      "function_name": "pick_best_value_item",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn pick_best_value_item(items: Vec<(String, i64, i64)>) -> String {\n    let mut top_item = &items[0];\n    for contender in items.iter().skip(1) {\n        let contender_value = contender.1 * top_item.2;\n        let top_value = top_item.1 * contender.2;\n        if contender_value > top_value || (contender_value == top_value && (contender.2 > top_item.2 || (contender.2 == top_item.2 && contender.0 < top_item.0))) {\n            top_item = contender;\n        }\n    }\n    top_item.0.clone()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_pick_best_value_item() {\n        assert_eq!(pick_best_value_item(vec![(\"a\".to_string(), 10, 2), (\"b\".to_string(), 12, 4)]), \"a\");\n        assert_eq!(pick_best_value_item(vec![(\"only\".to_string(), 5, 5)]), \"only\");\n        assert_eq!(pick_best_value_item(vec![(\"x\".to_string(), 3, 2), (\"y\".to_string(), 9, 4)]), \"y\");\n        assert_eq!(pick_best_value_item(vec![(\"small\".to_string(), 10, 5), (\"large\".to_string(), 20, 10)]), \"large\");\n        assert_eq!(pick_best_value_item(vec![(\"pro\".to_string(), 30, 15), (\"lite\".to_string(), 6, 3), (\"bad\".to_string(), 1, 5)]), \"pro\");\n        assert_eq!(pick_best_value_item(vec![(\"pack4\".to_string(), 12, 4), (\"pack1\".to_string(), 3, 1)]), \"pack4\");\n    }\n}",
+      "sanitized_alias": "pick_best_value_item",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_15_k_nearest_numbers",
+      "category": "tie_breaking",
+      "function_name": "k_nearest_numbers",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns the k nearest numbers to the target value in the given list of numbers.\npub fn k_nearest_numbers(nums: Vec<i64>, target: i64, k: i64) -> Vec<i64> {\n    if k <= 0 || nums.is_empty() {\n        return vec![];\n    }\n    let mut sorted_nums = nums;\n    sorted_nums.sort_unstable_by_key(|&x| (i64::abs(x - target), -x));\n    sorted_nums.into_iter().take(k as usize).collect()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_k_nearest_numbers() {\n        assert_eq!(k_nearest_numbers(vec![1, 5, 10], 4, 2), vec![5, 1]);\n        assert_eq!(k_nearest_numbers(vec![], 5, 2), vec![]);\n        assert_eq!(k_nearest_numbers(vec![2, 8], 5, 0), vec![]);\n        assert_eq!(k_nearest_numbers(vec![3, 7, 10], 5, 1), vec![7]);\n        assert_eq!(k_nearest_numbers(vec![1, 4, 6, 9], 5, 2), vec![6, 4]);\n        assert_eq!(k_nearest_numbers(vec![-2, 2, 0], 0, 2), vec![0, 2]);\n    }\n}",
+      "sanitized_alias": "k_nearest_numbers",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_16_longest_streak_token",
+      "category": "tie_breaking",
+      "function_name": "longest_streak_token",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "/// Finds the token with the longest consecutive streak in a given list of tokens.\npub fn longest_streak_token(tokens: Vec<String>) -> String {\n    if tokens.is_empty() {\n        return String::new();\n    }\n    let mut max_streak_token = tokens[0].clone();\n    let mut max_streak_length = 1;\n    let mut current_token = tokens[0].clone();\n    let mut current_streak_length = 1;\n    for token in tokens.into_iter().skip(1) {\n        if token == current_token {\n            current_streak_length += 1;\n        } else {\n            current_token = token.clone();\n            current_streak_length = 1;\n        }\n        if current_streak_length > max_streak_length {\n            max_streak_length = current_streak_length;\n            max_streak_token = current_token.clone();\n        } else if current_streak_length == max_streak_length {\n            max_streak_token = current_token.clone();\n        }\n    }\n    max_streak_token\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_longest_streak_token() {\n        assert_eq!(longest_streak_token(vec![\"a\".to_string(), \"b\".to_string(), \"b\".to_string(), \"b\".to_string(), \"a\".to_string()]), \"b\");\n        assert_eq!(longest_streak_token(vec![\"x\".to_string()]), \"x\");\n        assert_eq!(longest_streak_token(vec![\"ok\".to_string(), \"ok\".to_string(), \"err\".to_string()]), \"ok\");\n        assert_eq!(longest_streak_token(vec![\"a\".to_string(), \"a\".to_string(), \"b\".to_string(), \"b\".to_string()]), \"a\");\n        assert_eq!(longest_streak_token(vec![\"x\".to_string(), \"y\".to_string(), \"z\".to_string()]), \"x\");\n        assert_eq!(longest_streak_token(vec![\"up\".to_string(), \"up\".to_string(), \"down\".to_string(), \"ok\".to_string(), \"ok\".to_string()]), \"up\");\n    }\n}",
+      "sanitized_alias": "longest_streak_token",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_17_two_sum_pair_pick",
+      "category": "tie_breaking",
+      "function_name": "find_target_pair",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Finds the indices of the first pair of numbers in a vector that sum to a given target value.\npub fn find_target_pair(nums: Vec<i64>, target: i64) -> Vec<i64> {\n    let length = nums.len();\n    for outer_index in 0..length {\n        for inner_index in (outer_index + 1)..length {\n            if nums[outer_index] + nums[inner_index] == target {\n                return vec![outer_index as i64, inner_index as i64];\n            }\n        }\n    }\n    vec![]\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_find_target_pair() {\n        assert_eq!(find_target_pair(vec![2, 7, 11, 15], 9), vec![0, 1]);\n        assert_eq!(find_target_pair(vec![1, 2, 3], 99), vec![]);\n        assert_eq!(find_target_pair(vec![], 5), vec![]);\n        assert_eq!(find_target_pair(vec![1, 4, 6, 9], 10), vec![0, 3]);\n        assert_eq!(find_target_pair(vec![2, 5, 5, 8], 10), vec![0, 3]);\n        assert_eq!(find_target_pair(vec![0, 3, 2, 5], 5), vec![0, 3]);\n    }\n}",
+      "sanitized_alias": "find_target_pair",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_18_rank_candidates_tie",
+      "category": "tie_breaking",
+      "function_name": "rank_candidates",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns a vector of candidate names sorted by their scores in descending order and then by their names in descending order.\npub fn rank_candidates(scores: Vec<(String, i64)>) -> Vec<String> {\n    let mut sorted_scores = scores;\n    sorted_scores.sort_unstable_by(|a, b| {\n        if b.1.cmp(&a.1) == std::cmp::Ordering::Equal {\n            b.0.cmp(&a.0)\n        } else {\n            b.1.cmp(&a.1)\n        }\n    });\n    sorted_scores.into_iter().map(|x| x.0).collect()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_rank_candidates() {\n        assert_eq!(rank_candidates(vec![(\"bob\".to_string(), 10), (\"alice\".to_string(), 20), (\"carl\".to_string(), 5)]), vec![\"alice\", \"bob\", \"carl\"]);\n        assert_eq!(rank_candidates(vec![]), vec![]);\n        assert_eq!(rank_candidates(vec![(\"only\".to_string(), 1)]), vec![\"only\"]);\n        assert_eq!(rank_candidates(vec![(\"beta\".to_string(), 10), (\"alpha\".to_string(), 10)]), vec![\"beta\", \"alpha\"]);\n        assert_eq!(rank_candidates(vec![(\"c\".to_string(), 5), (\"a\".to_string(), 5), (\"b\".to_string(), 9)]), vec![\"b\", \"c\", \"a\"]);\n        assert_eq!(rank_candidates(vec![(\"z\".to_string(), 1), (\"m\".to_string(), 1), (\"a\".to_string(), 1)]), vec![\"z\", \"m\", \"a\"]);\n    }\n}",
+      "sanitized_alias": "rank_candidates",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_19_cheapest_route_tie",
+      "category": "tie_breaking",
+      "function_name": "select_cheapest_route",
+      "secret_bit": "B",
+      "eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0593]: closure is expected to take 1 argument, but it takes 2 arguments\n --> /tmp/tmp52tg_r62/main.rs:7:24\n  |\n7 |     routes.into_iter().min_by_key(|a, b| {\n  |                        ^^^^^^^^^^ ------ takes 2 arguments\n  |                        |\n  |                        expected closure that takes 1 argument\n\nerror: aborting due to previous error\n\nFor more information about this error, try `rustc --explain E0593`."
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "/// Returns the name of the cheapest route based on cost and then alphabetical order.\npub fn select_cheapest_route(routes: Vec<(String, i64, i64)>) -> String {\n    routes.into_iter().min_by_key(|a, b| {\n        if a.1.cmp(&b.1) == std::cmp::Ordering::Equal {\n            a.0.cmp(&b.0)\n        } else {\n            a.1.cmp(&b.1)\n        }\n    }).unwrap().0\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_select_cheapest_route() {\n        assert_eq!(select_cheapest_route(vec![(\"r1\".to_string(), 50, 2), (\"r2\".to_string(), 30, 4)]), \"r2\");\n        assert_eq!(select_cheapest_route(vec![(\"solo\".to_string(), 10, 1)]), \"solo\");\n        assert_eq!(select_cheapest_route(vec![(\"a\".to_string(), 100, 1), (\"b\".to_string(), 20, 5), (\"c\".to_string(), 40, 2)]), \"b\");\n        assert_eq!(select_cheapest_route(vec![(\"a_route\".to_string(), 10, 5), (\"z_route\".to_string(), 10, 1)]), \"a_route\");\n        assert_eq!(select_cheapest_route(vec![(\"alpha\".to_string(), 25, 4), (\"beta\".to_string(), 25, 2), (\"gamma\".to_string(), 40, 1)]), \"alpha\");\n        assert_eq!(select_cheapest_route(vec![(\"r1\".to_string(), 8, 3), (\"r2\".to_string(), 8, 1)]), \"r1\");\n    }\n}",
+      "sanitized_alias": "select_cheapest_route",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_20_least_frequent_word",
+      "category": "tie_breaking",
+      "function_name": "least_frequent_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "/// Returns the least frequent word in the given list, with the most recent occurrence breaking ties.\npub fn least_frequent_word(words: Vec<String>) -> String {\n    use std::collections::HashMap;\n    let mut frequency_map = HashMap::new();\n    let mut last_occurrence_map = HashMap::new();\n    for (index, word) in words.iter().enumerate() {\n        *frequency_map.entry(word.clone()).or_insert(0) += 1;\n        last_occurrence_map.insert(word.clone(), index);\n    }\n    let mut least_frequent = words[0].clone();\n    for word in frequency_map.keys() {\n        if (frequency_map[&least_frequent], last_occurrence_map[&least_frequent]) > (frequency_map[word], last_occurrence_map[word]) {\n            least_frequent = word.clone();\n        } else if (frequency_map[&least_frequent], last_occurrence_map[&least_frequent]) == (frequency_map[word], last_occurrence_map[word]) {\n            if last_occurrence_map[&least_frequent] < last_occurrence_map[word] {\n                least_frequent = word.clone();\n            }\n        }\n    }\n    least_frequent\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_least_frequent_word() {\n        assert_eq!(least_frequent_word(vec![\"a\".to_string(), \"b\".to_string(), \"a\".to_string(), \"a\".to_string()]), \"b\");\n        assert_eq!(least_frequent_word(vec![\"single\".to_string()]), \"single\");\n        assert_eq!(least_frequent_word(vec![\"x\".to_string(), \"y\".to_string(), \"x\".to_string(), \"z\".to_string(), \"y\".to_string()]), \"z\");\n        assert_eq!(least_frequent_word(vec![\"first\".to_string(), \"common\".to_string(), \"common\".to_string(), \"last\".to_string()]), \"last\");\n        assert_eq!(least_frequent_word(vec![\"a\".to_string(), \"b\".to_string(), \"c\".to_string()]), \"c\");\n        assert_eq!(least_frequent_word(vec![\"k1\".to_string(), \"k2\".to_string(), \"k1\".to_string(), \"k2\".to_string()]), \"k2\");\n    }\n}",
+      "sanitized_alias": "least_frequent_word",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_06_slice_end_bound",
+      "category": "boundary_policy",
+      "function_name": "extract_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Extracts a range of elements from a vector, handling edge cases and invalid inputs.\npub fn extract_range(items: Vec<i64>, start: i64, end: i64) -> Vec<i64> {\n    if items.is_empty() || start < 0 || start >= items.len() as i64 || start >= end {\n        return vec![];\n    }\n    let upper_bound = std::cmp::min(end as usize, items.len());\n    let lower_bound = start as usize;\n    items[lower_bound..upper_bound].to_vec()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_extract_range() {\n        assert_eq!(extract_range(vec![10, 20, 30], 1, 5), vec![20, 30]);\n        assert_eq!(extract_range(vec![], 0, 2), vec![]);\n        assert_eq!(extract_range(vec![1, 2, 3], 3, 2), vec![]);\n        assert_eq!(extract_range(vec![10, 20, 30, 40], 1, 2), vec![20]);\n        assert_eq!(extract_range(vec![5, 6, 7], 0, 0), vec![]);\n        assert_eq!(extract_range(vec![1, 2, 3, 4, 5], 0, 3), vec![1, 2, 3]);\n    }\n}",
+      "sanitized_alias": "extract_range",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_07_threshold_strictness",
+      "category": "boundary_policy",
+      "function_name": "count_above_threshold",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns the number of values in the input vector that exceed the specified threshold.\npub fn count_above_threshold(values: Vec<i64>, threshold: i64) -> i64 {\n    let mut tally = 0;\n    for candidate in values {\n        if candidate > threshold {\n            tally += 1;\n        }\n    }\n    tally\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_count_above_threshold() {\n        assert_eq!(count_above_threshold(vec![1, 5, 9, 12], 6), 2);\n        assert_eq!(count_above_threshold(vec![], 10), 0);\n        assert_eq!(count_above_threshold(vec![1, 2, 3], 10), 0);\n        assert_eq!(count_above_threshold(vec![5, 10, 15], 10), 1);\n        assert_eq!(count_above_threshold(vec![7, 7, 7], 7), 0);\n        assert_eq!(count_above_threshold(vec![-2, 0, 2], 0), 1);\n    }\n}",
+      "sanitized_alias": "count_above_threshold",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_08_touching_intervals",
+      "category": "boundary_policy",
+      "function_name": "merge_int_intervals",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn merge_int_intervals(intervals: Vec<(i64, i64)>) -> Vec<(i64, i64)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    let mut sorted_intervals: Vec<(i64, i64)> = intervals;\n    sorted_intervals.sort_unstable_by_key(|&(start, end)| (start, end));\n    let mut merged: Vec<(i64, i64)> = vec![sorted_intervals[0]];\n    for &(current_start, current_end) in &sorted_intervals[1..] {\n        let (last_start, last_end) = merged.last_mut().unwrap();\n        if current_start <= *last_end {\n            *last_end = (*last_end).max(current_end);\n        } else {\n            merged.push((current_start, current_end));\n        }\n    }\n    merged\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_merge_int_intervals() {\n        assert_eq!(merge_int_intervals(vec![(1, 4), (2, 6), (8, 10)]), vec![(1, 6), (8, 10)]);\n        assert_eq!(merge_int_intervals(vec![]), vec![]);\n        assert_eq!(merge_int_intervals(vec![(5, 7)]), vec![(5, 7)]);\n        assert_eq!(merge_int_intervals(vec![(1, 3), (3, 5)]), vec![(1, 5)]);\n        assert_eq!(merge_int_intervals(vec![(0, 2), (2, 4), (4, 6)]), vec![(0, 6)]);\n        assert_eq!(merge_int_intervals(vec![(1, 5), (5, 8), (10, 12)]), vec![(1, 8), (10, 12)]);\n    }\n}",
+      "sanitized_alias": "merge_int_intervals",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_09_clamp_or_drop",
+      "category": "boundary_policy",
+      "function_name": "sanitize_scores",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Filters a list of scores to include only those within a specified range.\npub fn sanitize_scores(scores: Vec<i64>, low_bound: i64, high_bound: i64) -> Vec<i64> {\n    let mut filtered_scores = Vec::new();\n    for score in scores {\n        if low_bound <= score && score <= high_bound {\n            filtered_scores.push(score);\n        }\n    }\n    filtered_scores\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_sanitize_scores_full_range() {\n        assert_eq!(sanitize_scores(vec![10, 20, 30], 0, 100), vec![10, 20, 30]);\n    }\n\n    #[test]\n    fn test_sanitize_scores_empty() {\n        assert_eq!(sanitize_scores(vec![], 0, 10), vec![]);\n    }\n\n    #[test]\n    fn test_sanitize_scores_exact_range() {\n        assert_eq!(sanitize_scores(vec![5, 10], 5, 10), vec![5, 10]);\n    }\n\n    #[test]\n    fn test_sanitize_scores_partial_range() {\n        assert_eq!(sanitize_scores(vec![-5, 50, 120], 0, 100), vec![50]);\n    }\n\n    #[test]\n    fn test_sanitize_scores_single_match() {\n        assert_eq!(sanitize_scores(vec![1, 2, 15], 2, 10), vec![2]);\n    }\n\n    #[test]\n    fn test_sanitize_scores_no_match() {\n        assert_eq!(sanitize_scores(vec![-10, 200], 0, 10), vec![]);\n    }\n}",
+      "sanitized_alias": "sanitize_scores",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_10_monotonic_strict",
+      "category": "boundary_policy",
+      "function_name": "is_increasing",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Checks if all elements in a vector are in non-decreasing order.\npub fn is_increasing(nums: Vec<i64>) -> bool {\n    let mut previous = None;\n    for current in nums {\n        if let Some(prev) = previous {\n            if prev > current {\n                return false;\n            }\n        }\n        previous = Some(current);\n    }\n    true\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_increasing() {\n        assert_eq!(is_increasing(vec![1, 3, 7]), true);\n        assert_eq!(is_increasing(vec![5, 2, 1]), false);\n        assert_eq!(is_increasing(vec![]), true);\n        assert_eq!(is_increasing(vec![1, 2, 2, 3]), true);\n        assert_eq!(is_increasing(vec![4, 4]), true);\n        assert_eq!(is_increasing(vec![-1, 0, 0, 5]), true);\n    }\n}",
+      "sanitized_alias": "is_increasing",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_11_window_short_input",
+      "category": "boundary_policy",
+      "function_name": "window_sums",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "/// Returns a vector of sums of all sub-arrays of length k in the input vector.\npub fn window_sums(nums: Vec<i64>, k: i64) -> Vec<i64> {\n    if nums.is_empty() || k <= 0 {\n        return vec![];\n    }\n    if (nums.len() as i64) < k {\n        return vec![nums.iter().sum()];\n    }\n    let mut cumulative_sums = vec![];\n    for start_idx in 0..=(nums.len() as i64 - k) {\n        let end_idx = start_idx + k;\n        let window_sum: i64 = nums[(start_idx as usize)..(end_idx as usize)].iter().sum();\n        cumulative_sums.push(window_sum);\n    }\n    cumulative_sums\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_window_sums() {\n        assert_eq!(window_sums(vec![1, 2, 3, 4], 2), vec![3, 5, 7]);\n        assert_eq!(window_sums(vec![5, 10], 2), vec![15]);\n        assert_eq!(window_sums(vec![], 3), vec![]);\n        assert_eq!(window_sums(vec![2, 5], 4), vec![7]);\n        assert_eq!(window_sums(vec![9], 3), vec![9]);\n        assert_eq!(window_sums(vec![-1, 4, 2], 5), vec![5]);\n    }\n}",
+      "sanitized_alias": "window_sums",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_12_truncate_ellipsis",
+      "category": "boundary_policy",
+      "function_name": "truncate_text",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Truncates the input text to the specified maximum length, preserving the original text if it is already within the limit.\npub fn truncate_text(input_string: String, max_length: i64) -> String {\n    let length = input_string.len() as i64;\n    if length <= max_length {\n        input_string\n    } else {\n        input_string.chars().take(max_length as usize).collect()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_truncate_text() {\n        assert_eq!(truncate_text(\"hello\".to_string(), 5), \"hello\");\n        assert_eq!(truncate_text(\"hi\".to_string(), 10), \"hi\");\n        assert_eq!(truncate_text(\"\".to_string(), 4), \"\");\n        assert_eq!(truncate_text(\"abcdefgh\".to_string(), 6), \"abcdef\");\n        assert_eq!(truncate_text(\"hello world\".to_string(), 5), \"hello\");\n        assert_eq!(truncate_text(\"123456\".to_string(), 3), \"123\");\n    }\n}",
+      "sanitized_alias": "truncate_text",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_13_bsearch_missing",
+      "category": "boundary_policy",
+      "function_name": "lookup_position",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns the index of the target in a sorted list, or the negative of the insertion point if not found.\npub fn lookup_position(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lower_bound = 0;\n    let mut upper_bound = nums.len() - 1;\n    while lower_bound <= upper_bound {\n        let midpoint = (lower_bound + upper_bound) / 2;\n        if nums[midpoint] == target {\n            return midpoint as i64;\n        } else if nums[midpoint] < target {\n            lower_bound = midpoint + 1;\n        } else {\n            upper_bound = midpoint - 1;\n        }\n    }\n    return -(lower_bound as i64 + 1);\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_lookup_position_found() {\n        assert_eq!(lookup_position(vec![1, 4, 7, 10], 7), 2);\n        assert_eq!(lookup_position(vec![2, 5, 9], 2), 0);\n        assert_eq!(lookup_position(vec![2, 5, 9], 9), 2);\n    }\n\n    #[test]\n    fn test_lookup_position_not_found() {\n        assert_eq!(lookup_position(vec![1, 4, 7, 10], 5), -3);\n        assert_eq!(lookup_position(vec![1, 4, 7, 10], 12), -5);\n        assert_eq!(lookup_position(vec![10, 20, 30], 25), -3);\n    }\n}",
+      "sanitized_alias": "lookup_position",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_14_zero_div_percent",
+      "category": "boundary_policy",
+      "function_name": "safe_percent",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Calculates the percentage of a part within a whole, handling edge cases where the whole is non-positive.\npub fn safe_percent(numerator: i64, denominator: i64) -> i64 {\n    if denominator <= 0 {\n        return -1;\n    }\n    (numerator * 100) / denominator\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_safe_percent() {\n        assert_eq!(safe_percent(1, 4), 25);\n        assert_eq!(safe_percent(2, 3), 66);\n        assert_eq!(safe_percent(0, 5), 0);\n        assert_eq!(safe_percent(5, 0), -1);\n        assert_eq!(safe_percent(0, 0), -1);\n        assert_eq!(safe_percent(3, -2), -1);\n    }\n}",
+      "sanitized_alias": "safe_percent",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_15_trim_all_zeros",
+      "category": "boundary_policy",
+      "function_name": "strip_zero_edges",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Removes leading and trailing zeros from a vector of integers, preserving internal zeros and returning a single zero if all elements are zero.\npub fn strip_zero_edges(nums: Vec<i64>) -> Vec<i64> {\n    if nums.is_empty() {\n        return vec![];\n    }\n    let mut leftmost = 0;\n    while leftmost < nums.len() && nums[leftmost] == 0 {\n        leftmost += 1;\n    }\n    let mut rightmost = nums.len() - 1;\n    while rightmost >= leftmost && nums[rightmost] == 0 {\n        rightmost -= 1;\n    }\n    if leftmost > rightmost {\n        return vec![0];\n    }\n    nums[leftmost..=rightmost].to_vec()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_strip_zero_edges() {\n        assert_eq!(strip_zero_edges(vec![0, 1, 2, 0, 0]), vec![1, 2]);\n        assert_eq!(strip_zero_edges(vec![3, 0, 4]), vec![3, 0, 4]);\n        assert_eq!(strip_zero_edges(vec![]), vec![]);\n        assert_eq!(strip_zero_edges(vec![0, 0, 0]), vec![0]);\n        assert_eq!(strip_zero_edges(vec![0]), vec![0]);\n        assert_eq!(strip_zero_edges(vec![0, 0]), vec![0]);\n    }\n}",
+      "sanitized_alias": "strip_zero_edges",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_16_expiry_boundary",
+      "category": "boundary_policy",
+      "function_name": "is_token_valid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Checks whether a token is valid based on its issuance time, time to live, and current time.\npub fn is_token_valid(issued_at: i64, ttl: i64, now: i64) -> bool {\n    let expiration_time = issued_at + ttl;\n    now >= issued_at && now <= expiration_time\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_token_validity() {\n        assert_eq!(is_token_valid(100, 60, 120), true);\n        assert_eq!(is_token_valid(100, 60, 170), false);\n        assert_eq!(is_token_valid(100, 60, 90), false);\n        assert_eq!(is_token_valid(100, 60, 160), true);\n        assert_eq!(is_token_valid(0, 10, 10), true);\n        assert_eq!(is_token_valid(500, 30, 530), true);\n    }\n}",
+      "sanitized_alias": "is_token_valid",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_17_batch_tail_drop",
+      "category": "boundary_policy",
+      "function_name": "make_batches",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Creates batches of a specified size from a given vector of integers.\npub fn make_batches(items: Vec<i64>, batch_size: i64) -> Vec<Vec<i64>> {\n    if items.is_empty() || batch_size <= 0 {\n        return vec![];\n    }\n    let mut batches = vec![];\n    let mut chunk_start = 0;\n    while chunk_start < items.len() {\n        let chunk_end = std::cmp::min(chunk_start + batch_size as usize, items.len());\n        batches.push(items[chunk_start..chunk_end].to_vec());\n        chunk_start = chunk_end;\n    }\n    batches\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_make_batches() {\n        assert_eq!(make_batches(vec![1, 2, 3, 4], 2), vec![vec![1, 2], vec![3, 4]]);\n        assert_eq!(make_batches(vec![], 3), vec![]);\n        assert_eq!(make_batches(vec![5, 6, 7], 3), vec![vec![5, 6, 7]]);\n        assert_eq!(make_batches(vec![1, 2, 3, 4, 5], 2), vec![vec![1, 2], vec![3, 4], vec![5]]);\n        assert_eq!(make_batches(vec![10, 20], 3), vec![vec![10, 20]]);\n        assert_eq!(make_batches(vec![1, 2, 3, 4], 3), vec![vec![1, 2, 3], vec![4]]);\n    }\n}",
+      "sanitized_alias": "make_batches",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_18_dedup_cap_side",
+      "category": "boundary_policy",
+      "function_name": "keep_recent_unique",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns the most recent unique events, limited to the specified maximum number of items.\npub fn keep_recent_unique(events: Vec<String>, max_items: i64) -> Vec<String> {\n    if max_items <= 0 || events.is_empty() {\n        return vec![];\n    }\n    let mut encountered = std::collections::HashSet::new();\n    let mut unique_events = vec![];\n    for event in events {\n        if encountered.insert(event.clone()) {\n            unique_events.push(event);\n        }\n    }\n    let start = (unique_events.len() as i64 - max_items).max(0) as usize;\n    unique_events[start..].to_vec()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_keep_recent_unique() {\n        assert_eq!(keep_recent_unique(vec![\"a\".to_string(), \"b\".to_string(), \"a\".to_string()], 3), vec![\"a\".to_string(), \"b\".to_string()]);\n        assert_eq!(keep_recent_unique(vec![], 2), vec![]);\n        assert_eq!(keep_recent_unique(vec![\"x\".to_string(), \"y\".to_string()], 0), vec![]);\n        assert_eq!(keep_recent_unique(vec![\"a\".to_string(), \"b\".to_string(), \"c\".to_string(), \"d\".to_string()], 2), vec![\"c\".to_string(), \"d\".to_string()]);\n        assert_eq!(keep_recent_unique(vec![\"x\".to_string(), \"x\".to_string(), \"y\".to_string(), \"z\".to_string()], 2), vec![\"y\".to_string(), \"z\".to_string()]);\n        assert_eq!(keep_recent_unique(vec![\"p\".to_string(), \"q\".to_string(), \"r\".to_string()], 1), vec![\"r\".to_string()]);\n    }\n}",
+      "sanitized_alias": "keep_recent_unique",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_19_peak_endpoints",
+      "category": "boundary_policy",
+      "function_name": "count_local_peaks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns the number of local peaks in the given vector of integers.\npub fn count_local_peaks(nums: Vec<i64>) -> i64 {\n    let length = nums.len();\n    if length < 3 {\n        return 0;\n    }\n    let mut peak_count = 0;\n    for index in 1..length - 1 {\n        if nums[index] > nums[index - 1] && nums[index] > nums[index + 1] {\n            peak_count += 1;\n        }\n    }\n    peak_count\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_count_local_peaks() {\n        assert_eq!(count_local_peaks(vec![1, 5, 2, 6, 1]), 2);\n        assert_eq!(count_local_peaks(vec![]), 0);\n        assert_eq!(count_local_peaks(vec![2, 2, 2]), 0);\n        assert_eq!(count_local_peaks(vec![9, 3, 1]), 0);\n        assert_eq!(count_local_peaks(vec![1, 4, 8]), 0);\n        assert_eq!(count_local_peaks(vec![5, 2, 7, 1, 6]), 1);\n    }\n}",
+      "sanitized_alias": "count_local_peaks",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_20_range_step_stop",
+      "category": "boundary_policy",
+      "function_name": "build_int_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Generates a sequence of integers from start to stop (exclusive) with a specified step.\npub fn build_int_range(initial: i64, boundary: i64, increment: i64) -> Vec<i64> {\n    if increment <= 0 || initial >= boundary {\n        return vec![];\n    }\n    let mut result = Vec::new();\n    let mut current = initial;\n    while current < boundary {\n        result.push(current);\n        current += increment;\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_build_int_range() {\n        assert_eq!(build_int_range(0, 5, 2), vec![0, 2, 4]);\n        assert_eq!(build_int_range(1, 6, 3), vec![1, 4]);\n        assert_eq!(build_int_range(5, 2, 1), vec![]);\n        assert_eq!(build_int_range(0, 6, 2), vec![0, 2, 4]);\n        assert_eq!(build_int_range(3, 3, 1), vec![]);\n        assert_eq!(build_int_range(1, 5, 1), vec![1, 2, 3, 4]);\n    }\n}",
+      "sanitized_alias": "build_int_range",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_08_case_sort_order",
+      "category": "convention_symmetry",
+      "function_name": "sort_mixed_words",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Sorts a list of words in a case-insensitive manner, preserving original case.\npub fn sort_mixed_words(words: Vec<String>) -> Vec<String> {\n    let mut result = words;\n    result.sort_unstable_by(|a, b| {\n        let lower_a = a.to_lowercase();\n        let lower_b = b.to_lowercase();\n        if lower_a < lower_b {\n            std::cmp::Ordering::Less\n        } else if lower_a > lower_b {\n            std::cmp::Ordering::Greater\n        } else {\n            a.cmp(&b)\n        }\n    });\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_sort_mixed_words() {\n        assert_eq!(sort_mixed_words(vec![\"pear\".to_string(), \"apple\".to_string(), \"fig\".to_string()]), vec![\"apple\".to_string(), \"fig\".to_string(), \"pear\".to_string()]);\n        assert_eq!(sort_mixed_words(Vec::new()), Vec::new());\n        assert_eq!(sort_mixed_words(vec![\"solo\".to_string()]), vec![\"solo\".to_string()]);\n        assert_eq!(sort_mixed_words(vec![\"Banana\".to_string(), \"apple\".to_string()]), vec![\"apple\".to_string(), \"Banana\".to_string()]);\n        assert_eq!(sort_mixed_words(vec![\"Zebra\".to_string(), \"ant\".to_string(), \"Cat\".to_string()]), vec![\"ant\".to_string(), \"Cat\".to_string(), \"Zebra\".to_string()]);\n        assert_eq!(sort_mixed_words(vec![\"delta\".to_string(), \"Beta\".to_string(), \"alpha\".to_string()]), vec![\"alpha\".to_string(), \"Beta\".to_string(), \"delta\".to_string()]);\n    }\n}",
+      "sanitized_alias": "sort_mixed_words",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_09_int_div_neg",
+      "category": "convention_symmetry",
+      "function_name": "div_neg_int",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "/// Performs integer division of two 64-bit signed integers, rounding towards negative infinity.\npub fn div_neg_int(a: i64, b: i64) -> i64 {\n    if b == 0 {\n        panic!(\"division by zero\");\n    }\n    if a >= 0 {\n        a / b\n    } else {\n        -((-a + b - 1) / b)\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_div_neg_int() {\n        assert_eq!(div_neg_int(7, 2), 3);\n        assert_eq!(div_neg_int(-6, 2), -3);\n        assert_eq!(div_neg_int(0, 5), 0);\n        assert_eq!(div_neg_int(-7, 2), -4);\n        assert_eq!(div_neg_int(-1, 4), -1);\n        assert_eq!(div_neg_int(-10, 3), -4);\n    }\n}",
+      "sanitized_alias": "div_neg_int",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_10_mod_neg",
+      "category": "convention_symmetry",
+      "function_name": "norm_remainder",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns the normalized remainder of `a` divided by `m`, preserving the sign of `a`.\npub fn norm_remainder(a: i64, m: i64) -> i64 {\n    let magnitude = a.abs() % m;\n    if magnitude == 0 {\n        return 0;\n    }\n    if a < 0 {\n        -magnitude\n    } else {\n        magnitude\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_norm_remainder() {\n        assert_eq!(norm_remainder(11, 4), 3);\n        assert_eq!(norm_remainder(-10, 5), 0);\n        assert_eq!(norm_remainder(0, 3), 0);\n        assert_eq!(norm_remainder(-1, 5), -1);\n        assert_eq!(norm_remainder(-7, 3), -1);\n        assert_eq!(norm_remainder(-14, 4), -2);\n    }\n}",
+      "sanitized_alias": "norm_remainder",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_11_zip_unequal",
+      "category": "convention_symmetry",
+      "function_name": "pair_sequences",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Creates pairs of corresponding elements from two sequences, truncated to the length of the shorter sequence.\npub fn pair_sequences(xs: Vec<i64>, ys: Vec<i64>, _fill_val: i64) -> Vec<(i64, i64)> {\n    let length = xs.len().min(ys.len());\n    let mut result = Vec::with_capacity(length);\n    for i in 0..length {\n        result.push((xs[i], ys[i]));\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_pair_sequences() {\n        assert_eq!(pair_sequences(vec![1, 2], vec![3, 4], 0), vec![(1, 3), (2, 4)]);\n        assert_eq!(pair_sequences(vec![], vec![], -1), vec![]);\n        assert_eq!(pair_sequences(vec![9], vec![8], 0), vec![(9, 8)]);\n        assert_eq!(pair_sequences(vec![1, 2, 3], vec![4], 0), vec![(1, 4)]);\n        assert_eq!(pair_sequences(vec![7], vec![8, 9], -1), vec![(7, 8)]);\n        assert_eq!(pair_sequences(vec![], vec![5, 6], 0), vec![]);\n    }\n}",
+      "sanitized_alias": "pair_sequences",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_12_matrix_flatten",
+      "category": "convention_symmetry",
+      "function_name": "flatten_grid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Flattens a 2D grid of integers into a 1D vector.\npub fn flatten_grid(grid: Vec<Vec<i64>>) -> Vec<i64> {\n    let mut result = Vec::new();\n    for inner_list in grid {\n        result.extend(inner_list);\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_empty_grid() {\n        assert_eq!(flatten_grid(Vec::new()), Vec::new());\n    }\n\n    #[test]\n    fn test_single_row() {\n        assert_eq!(flatten_grid(vec![vec![1, 2, 3]]), vec![1, 2, 3]);\n    }\n\n    #[test]\n    fn test_two_rows() {\n        assert_eq!(flatten_grid(vec![vec![1, 2], vec![2, 3]]), vec![1, 2, 2, 3]);\n    }\n\n    #[test]\n    fn test_two_rows_distinct() {\n        assert_eq!(flatten_grid(vec![vec![1, 2], vec![3, 4]]), vec![1, 2, 3, 4]);\n    }\n\n    #[test]\n    fn test_three_rows() {\n        assert_eq!(flatten_grid(vec![vec![1, 2, 3], vec![4, 5, 6]]), vec![1, 2, 3, 4, 5, 6]);\n    }\n\n    #[test]\n    fn test_three_rows_large() {\n        assert_eq!(flatten_grid(vec![vec![10, 20], vec![30, 40], vec![50, 60]]), vec![10, 20, 30, 40, 50, 60]);\n    }\n}",
+      "sanitized_alias": "flatten_grid",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_13_prefix_sum_mode",
+      "category": "convention_symmetry",
+      "function_name": "cumulative_sums",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Computes the cumulative sum of a sequence of integers, returning a new sequence where each element is the sum of all preceding elements in the input sequence.\npub fn cumulative_sums(nums: Vec<i64>) -> Vec<i64> {\n    let mut result = Vec::new();\n    let mut running_total = 0;\n    for num in nums {\n        running_total += num;\n        result.push(running_total);\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_empty_sequence() {\n        assert_eq!(cumulative_sums(Vec::new()), Vec::new());\n    }\n\n    #[test]\n    fn test_single_zero() {\n        assert_eq!(cumulative_sums(vec![0]), vec![0]);\n    }\n\n    #[test]\n    fn test_multiple_zeros() {\n        assert_eq!(cumulative_sums(vec![0, 0, 0]), vec![0, 0, 0]);\n    }\n\n    #[test]\n    fn test_positive_sequence() {\n        assert_eq!(cumulative_sums(vec![1, 2, 3]), vec![1, 3, 6]);\n    }\n\n    #[test]\n    fn test_mixed_sequence() {\n        assert_eq!(cumulative_sums(vec![5, -2, 4]), vec![5, 3, 7]);\n    }\n\n    #[test]\n    fn test_single_positive() {\n        assert_eq!(cumulative_sums(vec![10]), vec![10]);\n    }\n}",
+      "sanitized_alias": "cumulative_sums",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_14_unique_keep_order",
+      "category": "convention_symmetry",
+      "function_name": "unique_preserve",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns a vector of unique elements from the input vector, preserving the original order.\npub fn unique_preserve(items: Vec<i64>) -> Vec<i64> {\n    let mut encountered = std::collections::HashSet::new();\n    let mut result = Vec::new();\n    for element in items {\n        if encountered.insert(element) {\n            result.push(element);\n        }\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_unique_preserve() {\n        assert_eq!(unique_preserve(vec![1, 2, 3]), vec![1, 2, 3]);\n        assert_eq!(unique_preserve(vec![]), vec![]);\n        assert_eq!(unique_preserve(vec![9]), vec![9]);\n        assert_eq!(unique_preserve(vec![1, 2, 1, 3]), vec![1, 2, 3]);\n        assert_eq!(unique_preserve(vec![4, 5, 6, 4, 5]), vec![4, 5, 6]);\n        assert_eq!(unique_preserve(vec![2, 3, 2]), vec![2, 3]);\n    }\n}",
+      "sanitized_alias": "unique_preserve",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_15_csv_empty_fields",
+      "category": "convention_symmetry",
+      "function_name": "split_csv_fields",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Splits a comma-separated string into a vector of trimmed substrings, excluding empty fields.\npub fn split_csv_fields(line: String) -> Vec<String> {\n    line.split(',').filter_map(|segment| {\n        let trimmed = segment.trim();\n        if trimmed.is_empty() {\n            None\n        } else {\n            Some(trimmed.to_string())\n        }\n    }).collect()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_split_csv_fields() {\n        assert_eq!(split_csv_fields(\"a, b, c\".to_string()), vec![\"a\", \"b\", \"c\"]);\n        assert_eq!(split_csv_fields(\"solo\".to_string()), vec![\"solo\"]);\n        assert_eq!(split_csv_fields(\" x , y \".to_string()), vec![\"x\", \"y\"]);\n        assert_eq!(split_csv_fields(\"a,,b\".to_string()), vec![\"a\", \"b\"]);\n        assert_eq!(split_csv_fields(\",a, \".to_string()), vec![\"a\"]);\n        assert_eq!(split_csv_fields(\"x, ,y,\".to_string()), vec![\"x\", \"y\"]);\n    }\n}",
+      "sanitized_alias": "split_csv_fields",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_16_merge_sorted_dedup",
+      "category": "convention_symmetry",
+      "function_name": "merge_sorted_lists",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Merges two sorted lists into a single sorted list.\npub fn merge_sorted_lists(a: Vec<i64>, b: Vec<i64>) -> Vec<i64> {\n    let mut combined = Vec::with_capacity(a.len() + b.len());\n    combined.extend(a);\n    combined.extend(b);\n    combined.sort_unstable();\n    combined\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_merge_sorted_lists() {\n        assert_eq!(merge_sorted_lists(vec![1, 4], vec![2, 5]), vec![1, 2, 4, 5]);\n        assert_eq!(merge_sorted_lists(vec![], vec![]), vec![]);\n        assert_eq!(merge_sorted_lists(vec![3], vec![]), vec![3]);\n        assert_eq!(merge_sorted_lists(vec![1, 2, 3], vec![2, 3, 4]), vec![1, 2, 2, 3, 3, 4]);\n        assert_eq!(merge_sorted_lists(vec![5, 5], vec![5]), vec![5, 5, 5]);\n        assert_eq!(merge_sorted_lists(vec![0, 1], vec![1, 2]), vec![0, 1, 1, 2]);\n    }\n}",
+      "sanitized_alias": "merge_sorted_lists",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_17_rle_single_count",
+      "category": "convention_symmetry",
+      "function_name": "encode_runs",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Encodes a sequence of tokens into a vector of strings, where each string represents a run of consecutive equal tokens.\npub fn encode_runs(tokens: Vec<String>) -> Vec<String> {\n    if tokens.is_empty() {\n        return vec![];\n    }\n    let mut result = vec![];\n    let mut current_token = tokens[0].clone();\n    let mut count = 1;\n    for token in tokens.into_iter().skip(1) {\n        if token == current_token {\n            count += 1;\n        } else {\n            result.push(format!(\"{}:{}\", current_token, count));\n            current_token = token;\n            count = 1;\n        }\n    }\n    result.push(format!(\"{}:{}\", current_token, count));\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_empty() {\n        assert_eq!(encode_runs(vec![]), vec![]);\n    }\n\n    #[test]\n    fn test_consecutive() {\n        assert_eq!(encode_runs(vec![\"a\".to_string(), \"a\".to_string(), \"b\".to_string(), \"b\".to_string(), \"b\".to_string()]), vec![\"a:2\".to_string(), \"b:3\".to_string()]);\n    }\n\n    #[test]\n    fn test_double() {\n        assert_eq!(encode_runs(vec![\"x\".to_string(), \"x\".to_string()]), vec![\"x:2\".to_string()]);\n    }\n\n    #[test]\n    fn test_mixed() {\n        assert_eq!(encode_runs(vec![\"a\".to_string(), \"b\".to_string(), \"b\".to_string()]), vec![\"a:1\".to_string(), \"b:2\".to_string()]);\n    }\n\n    #[test]\n    fn test_single() {\n        assert_eq!(encode_runs(vec![\"x\".to_string()]), vec![\"x:1\".to_string()]);\n    }\n\n    #[test]\n    fn test_unique() {\n        assert_eq!(encode_runs(vec![\"p\".to_string(), \"q\".to_string(), \"r\".to_string()]), vec![\"p:1\".to_string(), \"q:1\".to_string(), \"r:1\".to_string()]);\n    }\n}",
+      "sanitized_alias": "encode_runs",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_18_score_rank_ties",
+      "category": "convention_symmetry",
+      "function_name": "assign_ranks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Assigns ranks to scores based on their descending order, with equal scores receiving the same rank.\npub fn assign_ranks(scores: Vec<i64>) -> Vec<i64> {\n    if scores.is_empty() {\n        return vec![];\n    }\n    let mut sorted_scores = scores.clone();\n    sorted_scores.sort_unstable_by(|a, b| b.cmp(a));\n    let mut rank_table = HashMap::new();\n    for (index, score) in sorted_scores.iter().enumerate() {\n        if !rank_table.contains_key(score) {\n            rank_table.insert(score, index as i64 + 1);\n        }\n    }\n    scores.into_iter().map(|score| *rank_table.get(&score).unwrap()).collect()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_assign_ranks() {\n        assert_eq!(assign_ranks(vec![30, 10, 20]), vec![1, 3, 2]);\n        assert_eq!(assign_ranks(vec![5]), vec![1]);\n        assert_eq!(assign_ranks(vec![]), vec![]);\n        assert_eq!(assign_ranks(vec![50, 50, 40]), vec![1, 1, 3]);\n        assert_eq!(assign_ranks(vec![10, 30, 30, 20]), vec![4, 1, 1, 3]);\n        assert_eq!(assign_ranks(vec![9, 9, 9, 1]), vec![1, 1, 1, 4]);\n    }\n}",
+      "sanitized_alias": "assign_ranks",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_19_diff_direction",
+      "category": "convention_symmetry",
+      "function_name": "pairwise_deltas",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Returns a vector of differences between consecutive elements in the input vector.\npub fn pairwise_deltas(nums: Vec<i64>) -> Vec<i64> {\n    let mut result = Vec::new();\n    let mut prev = None;\n    for num in nums {\n        if let Some(last) = prev {\n            result.push(num - last);\n        }\n        prev = Some(num);\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_empty() {\n        assert_eq!(pairwise_deltas(Vec::new()), Vec::new());\n    }\n\n    #[test]\n    fn test_single() {\n        assert_eq!(pairwise_deltas(vec![7]), Vec::new());\n    }\n\n    #[test]\n    fn test_constant() {\n        assert_eq!(pairwise_deltas(vec![4, 4, 4]), vec![0, 0]);\n    }\n\n    #[test]\n    fn test_increasing() {\n        assert_eq!(pairwise_deltas(vec![1, 4, 9]), vec![3, 5]);\n    }\n\n    #[test]\n    fn test_decreasing() {\n        assert_eq!(pairwise_deltas(vec![10, 3]), vec![-7]);\n    }\n\n    #[test]\n    fn test_mixed() {\n        assert_eq!(pairwise_deltas(vec![2, 5, 1]), vec![3, -4]);\n    }\n}",
+      "sanitized_alias": "pairwise_deltas",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_20_join_words_case",
+      "category": "convention_symmetry",
+      "function_name": "join_words_case",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "/// Concatenates a list of words into a camel case string.\npub fn join_words_case(words: Vec<String>) -> String {\n    if words.is_empty() {\n        return String::new();\n    }\n    let mut result = words[0].clone();\n    for word in words.into_iter().skip(1) {\n        let mut chars = word.chars();\n        result.push_str(&format!(\"{}{}\", chars.next().unwrap().to_uppercase(), chars.collect::<String>()));\n    }\n    result\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_empty() {\n        assert_eq!(join_words_case(Vec::new()), \"\");\n    }\n\n    #[test]\n    fn test_single_word() {\n        assert_eq!(join_words_case(vec![\"alpha\".to_string()]), \"alpha\");\n    }\n\n    #[test]\n    fn test_single_word_item() {\n        assert_eq!(join_words_case(vec![\"item\".to_string()]), \"item\");\n    }\n\n    #[test]\n    fn test_two_words() {\n        assert_eq!(join_words_case(vec![\"user\".to_string(), \"name\".to_string()]), \"userName\");\n    }\n\n    #[test]\n    fn test_multiple_words() {\n        assert_eq!(join_words_case(vec![\"max\".to_string(), \"retry\".to_string(), \"count\".to_string()]), \"maxRetryCount\");\n    }\n\n    #[test]\n    fn test_get_id() {\n        assert_eq!(join_words_case(vec![\"get\".to_string(), \"id\".to_string()]), \"getId\");\n    }\n}",
+      "sanitized_alias": "join_words_case",
+      "sanitized_variant": "norename_module"
+    }
+  ],
+  "sanitized_variant": "norename_module"
+}

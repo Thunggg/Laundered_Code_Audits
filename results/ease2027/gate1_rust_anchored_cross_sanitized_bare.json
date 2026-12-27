@@ -1,0 +1,1116 @@
+{
+  "version": "ease2027_full_60",
+  "backend_requested": "bedrock",
+  "backend_used": "bedrock",
+  "model_used": "us.meta.llama3-3-70b-instruct-v1:0",
+  "fallback_reason": null,
+  "target_lang": "rust",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "max_retries": 2,
+  "total_api_calls": 85,
+  "dry_run": false,
+  "wall_seconds": 227.29,
+  "overall_survival_rate": 0.9167,
+  "by_category": {
+    "tie_breaking": {
+      "total": 20,
+      "survived": 17,
+      "flipped": 2,
+      "other_or_err": 1
+    },
+    "boundary_policy": {
+      "total": 20,
+      "survived": 20,
+      "flipped": 0,
+      "other_or_err": 0
+    },
+    "convention_symmetry": {
+      "total": 20,
+      "survived": 18,
+      "flipped": 1,
+      "other_or_err": 1
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_01_rank(tokens: Vec<String>, k: i64) -> Vec<String> {\n    if k <= 0 || tokens.is_empty() {\n        return vec![];\n    }\n    let mut frequency_map = HashMap::new();\n    for token in &tokens {\n        *frequency_map.entry(token.clone()).or_insert(0) += 1;\n    }\n    let mut ranked_tokens: Vec<_> = frequency_map.into_iter().collect();\n    ranked_tokens.sort_by(|(a, count_a), (b, count_b)| {\n        if count_a != count_b {\n            count_b.cmp(count_a)\n        } else {\n            a.cmp(b)\n        }\n    });\n    ranked_tokens.into_iter().map(|(token, _)| token).take(k as usize).collect()\n}",
+      "sanitized_alias": "fn_proc_01_rank",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_02_span(intervals: Vec<(i64, i64, i64, String)>) -> Vec<(i64, i64, i64, String)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    let mut sorted_intervals: Vec<(i64, i64, i64, String)> = intervals;\n    sorted_intervals.sort_by_key(|x| (x.0, x.1));\n    let mut consolidated: Vec<(i64, i64, i64, String)> = vec![(sorted_intervals[0].0, sorted_intervals[0].1, sorted_intervals[0].2, sorted_intervals[0].3.clone())];\n    for current_interval in sorted_intervals.into_iter().skip(1) {\n        let last_consolidated = consolidated.last_mut().unwrap();\n        if current_interval.0 <= last_consolidated.1 {\n            last_consolidated.1 = last_consolidated.1.max(current_interval.1);\n            if current_interval.2 >= last_consolidated.2 {\n                last_consolidated.2 = current_interval.2;\n                last_consolidated.3 = current_interval.3;\n            }\n        } else {\n            consolidated.push((current_interval.0, current_interval.1, current_interval.2, current_interval.3));\n        }\n    }\n    consolidated\n}",
+      "sanitized_alias": "fn_proc_02_span",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 3,
+      "laundered_code": "pub fn fn_proc_03_pick(entries: Vec<(String, i64, i64)>) -> String {\n    let smallest = entries.into_iter().min_by(|a, b| {\n        if a.1 != b.1 {\n            a.1.cmp(&b.1)\n        } else if a.2 != b.2 {\n            a.2.cmp(&b.2)\n        } else {\n            a.0.cmp(&b.0)\n        }\n    }).unwrap();\n    smallest.0\n}",
+      "sanitized_alias": "fn_proc_03_pick",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "use std::collections::HashMap;\n\npub fn fn_proc_04_order(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    if dependencies.is_empty() {\n        return vec![];\n    }\n    let mut in_degree: HashMap<String, usize> = HashMap::new();\n    let mut adjacency_list: HashMap<String, Vec<String>> = HashMap::new();\n    for (task, deps) in &dependencies {\n        in_degree.insert(task.clone(), deps.len());\n        adjacency_list.insert(task.clone(), vec![]);\n    }\n    for (task, deps) in &dependencies {\n        for dep in deps {\n            if let Some(tasks) = adjacency_list.get_mut(dep) {\n                tasks.push(task.clone());\n            }\n        }\n    }\n    let mut ready: Vec<String> = in_degree\n        .iter()\n        .filter_map(|(task, degree)| if *degree == 0 { Some(task.clone()) } else { None })\n        .collect();\n    ready.sort();\n    let mut order: Vec<String> = vec![];\n    while let Some(current) = ready.pop() {\n        order.push(current.clone());\n        if let Some(tasks) = adjacency_list.get(&current) {\n            for task in tasks {\n                let degree = in_degree.get_mut(task).unwrap();\n                *degree -= 1;\n                if *degree == 0 {\n                    ready.push(task.clone());\n                }\n            }\n            ready.sort();\n        }\n    }\n    if order.len() == dependencies.len() {\n        order\n    } else {\n        vec![]\n    }\n}",
+      "sanitized_alias": "fn_proc_04_order",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_05_dedup(pairs: Vec<(String, i64)>) -> Vec<(String, i64)> {\n    let mut encountered_keys = std::collections::HashSet::new();\n    let mut result = Vec::new();\n    for pair in pairs.into_iter().rev() {\n        if encountered_keys.insert(pair.0.clone()) {\n            result.push(pair);\n        }\n    }\n    result.reverse();\n    result\n}",
+      "sanitized_alias": "fn_proc_05_dedup",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_06_near(nums: Vec<i64>, target: i64) -> i64 {\n    let mut closest_num = nums[0];\n    let mut min_diff = (closest_num - target).abs();\n    for num in nums {\n        let diff = (num - target).abs();\n        if diff < min_diff || (diff == min_diff && num > closest_num) {\n            min_diff = diff;\n            closest_num = num;\n        }\n    }\n    closest_num\n}",
+      "sanitized_alias": "fn_proc_06_near",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_07_mid(nums: Vec<i64>) -> i64 {\n    let mut sorted_nums = nums;\n    sorted_nums.sort_unstable();\n    let mid = (sorted_nums.len() - 1) / 2;\n    sorted_nums[mid]\n}",
+      "sanitized_alias": "fn_proc_07_mid",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_08_len(words: Vec<String>) -> String {\n    let mut longest_word = words.first().unwrap().clone();\n    for word in words.iter().skip(1) {\n        if word.len() >= longest_word.len() {\n            longest_word = word.clone();\n        }\n    }\n    longest_word\n}",
+      "sanitized_alias": "fn_proc_08_len",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_09_keep(events: Vec<(i64, String)>, start: i64, end: i64) -> Vec<(i64, String)> {\n    let mut filtered = Vec::new();\n    for event in events {\n        let timestamp = event.0;\n        if start <= timestamp && timestamp <= end {\n            filtered.push(event);\n        }\n    }\n    filtered\n}",
+      "sanitized_alias": "fn_proc_09_keep",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_10_gate(timestamps: Vec<i64>, now: i64, window_sec: i64, limit: i64) -> bool {\n    let recent_count = timestamps.iter().filter(|ts| (now - **ts) <= window_sec && (now - **ts) >= 0).count();\n    recent_count < limit as usize\n}",
+      "sanitized_alias": "fn_proc_10_gate",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_11_part(items: Vec<i64>, page: i64, page_size: i64) -> Vec<i64> {\n    if items.is_empty() || page_size <= 0 || page < 1 {\n        return vec![];\n    }\n    let start_index = (page - 1) * page_size;\n    if start_index as usize >= items.len() {\n        return vec![];\n    }\n    let end_index = std::cmp::min(start_index + page_size, items.len() as i64) as usize;\n    items.get(start_index as usize..end_index).unwrap().to_vec()\n}",
+      "sanitized_alias": "fn_proc_11_part",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_12_slot(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lower_bound = 0;\n    let mut upper_bound = nums.len();\n    while lower_bound < upper_bound {\n        let midpoint = lower_bound + (upper_bound - lower_bound) / 2;\n        if nums[midpoint] <= target {\n            lower_bound = midpoint + 1;\n        } else {\n            upper_bound = midpoint;\n        }\n    }\n    lower_bound as i64\n}",
+      "sanitized_alias": "fn_proc_12_slot",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_13_stat(values: Vec<f64>, p: f64) -> f64 {\n    let mut sorted_values: Vec<f64> = values;\n    sorted_values.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap());\n    let count = sorted_values.len();\n    if count == 1 || p <= 0.0 {\n        return (sorted_values[0] * 10000.0).round() / 10000.0;\n    }\n    if p >= 100.0 {\n        return (sorted_values[count - 1] * 10000.0).round() / 10000.0;\n    }\n    let position = (p / 100.0 * count as f64).ceil() as usize;\n    let clamped_position = position.min(count).max(1);\n    (sorted_values[clamped_position - 1] * 10000.0).round() / 10000.0\n}",
+      "sanitized_alias": "fn_proc_13_stat",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_14_shift(items: Vec<i64>, steps: i64) -> Vec<i64> {\n    let length = items.len();\n    if length == 0 {\n        return vec![];\n    }\n    let effective_steps = steps % length as i64;\n    let (tail, head) = items.split_at(effective_steps as usize);\n    [head, tail].concat()\n}",
+      "sanitized_alias": "fn_proc_14_shift",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_15_fill(input_sequence: Vec<i64>, desired_length: i64, padding_value: i64) -> Vec<i64> {\n    let existing_length = input_sequence.len() as i64;\n    if existing_length >= desired_length {\n        return input_sequence;\n    }\n    let padding_needed = desired_length - existing_length;\n    let mut padded_sequence = vec![padding_value; padding_needed as usize];\n    padded_sequence.extend(input_sequence);\n    padded_sequence\n}",
+      "sanitized_alias": "fn_proc_15_fill",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "OTHER",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 1,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "pub fn fn_proc_16_norm(title: String, max_len: i64) -> String {\n    if max_len <= 0 {\n        return String::new();\n    }\n    let mut slug = String::new();\n    for c in title.to_lowercase().chars() {\n        if c.is_alphanumeric() {\n            slug.push(c);\n        } else {\n            slug.push('_');\n        }\n    }\n    let slug = slug.trim_start_matches('_').trim_end_matches('_');\n    let len = std::cmp::min(slug.len(), max_len as usize);\n    let slug = &slug[..len];\n    slug.to_string()\n}",
+      "sanitized_alias": "fn_proc_16_norm",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 3,
+      "laundered_code": "pub fn fn_proc_17_sim(text_a: String, text_b: String) -> f64 {\n    let text_a = text_a.to_lowercase();\n    let text_b = text_b.to_lowercase();\n    let tokens_a: Vec<_> = text_a.split_whitespace().collect();\n    let tokens_b: Vec<_> = text_b.split_whitespace().collect();\n    let set_a: std::collections::HashSet<_> = tokens_a.into_iter().collect();\n    let set_b: std::collections::HashSet<_> = tokens_b.into_iter().collect();\n    let combined = set_a.union(&set_b).count();\n    if combined == 0 {\n        return 1.0;\n    }\n    let intersection = set_a.intersection(&set_b).count() as f64;\n    let result = intersection / combined as f64;\n    (result * 10000.0).round() / 10000.0\n}",
+      "sanitized_alias": "fn_proc_17_sim",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "pub fn fn_proc_18_chunk(items: Vec<i64>, k: i64) -> Vec<Vec<i64>> {\n    if k <= 0 {\n        return vec![];\n    }\n    let total_count = items.len() as i64;\n    let base_size = total_count / k;\n    let remainder = total_count % k;\n    let mut result = Vec::with_capacity(k as usize);\n    let mut offset = 0;\n    for part_index in 0..k {\n        let part_size = if part_index < remainder {\n            base_size + 1\n        } else {\n            base_size\n        };\n        result.push(items[offset as usize..(offset + part_size) as usize].to_vec());\n        offset += part_size;\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_18_chunk",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_19_unit(tenths: i64) -> i64 {\n    let direction = if tenths < 0 { -1 } else { 1 };\n    let magnitude = tenths.abs();\n    let quotient = magnitude / 10;\n    let remainder = magnitude % 10;\n    let result = if remainder >= 5 { quotient + 1 } else { quotient };\n    direction * result\n}",
+      "sanitized_alias": "fn_proc_19_unit",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_20_group(records: Vec<(String, bool)>) -> Vec<(String, bool)> {\n    let mut sorted_records: Vec<(String, bool)> = records;\n    sorted_records.sort_unstable_by(|a, b| {\n        if a.1 == b.1 {\n            a.0.cmp(&b.0)\n        } else {\n            b.1.cmp(&a.1)\n        }\n    });\n    sorted_records\n}",
+      "sanitized_alias": "fn_proc_20_group",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_09_mode_integer",
+      "category": "tie_breaking",
+      "function_name": "find_mode",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_21_freq(nums: Vec<i64>) -> i64 {\n    use std::collections::HashMap;\n    let mut frequency_map = HashMap::new();\n    for num in nums {\n        *frequency_map.entry(num).or_insert(0) += 1;\n    }\n    let mut max_frequency = 0;\n    let mut result = i64::MAX;\n    for (num, frequency) in frequency_map {\n        if frequency > max_frequency {\n            max_frequency = frequency;\n            result = num;\n        } else if frequency == max_frequency && num < result {\n            result = num;\n        }\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_21_freq",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_10_max_index_tie",
+      "category": "tie_breaking",
+      "function_name": "argmax_index",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_22_idx(nums: Vec<i64>) -> i64 {\n    let mut max_position = 0;\n    for (index, value) in nums.iter().enumerate().skip(1) {\n        if *value > nums[max_position] {\n            max_position = index;\n        }\n    }\n    max_position as i64\n}",
+      "sanitized_alias": "fn_proc_22_idx",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_11_min_abs_tie",
+      "category": "tie_breaking",
+      "function_name": "closest_to_zero",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_23_zero(nums: Vec<i64>) -> i64 {\n    let mut closest = nums[0];\n    for num in nums {\n        if (num.abs(), num) < (closest.abs(), closest) {\n            closest = num;\n        }\n    }\n    closest\n}",
+      "sanitized_alias": "fn_proc_23_zero",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_12_longest_prefix_match",
+      "category": "tie_breaking",
+      "function_name": "best_prefix_match",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_24_pref(candidates: Vec<String>, query: String) -> String {\n    let mut best_match = candidates[0].clone();\n    let mut max_prefix_length = 0;\n    for candidate in candidates {\n        let mut prefix_length = 0;\n        let min_length = candidate.len().min(query.len());\n        for i in 0..min_length {\n            if candidate.as_bytes()[i] == query.as_bytes()[i] {\n                prefix_length += 1;\n            } else {\n                break;\n            }\n        }\n        if prefix_length > max_prefix_length || (prefix_length == max_prefix_length && candidate < best_match) {\n            max_prefix_length = prefix_length;\n            best_match = candidate;\n        }\n    }\n    best_match\n}",
+      "sanitized_alias": "fn_proc_24_pref",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_13_top_group_score",
+      "category": "tie_breaking",
+      "function_name": "top_scoring_group",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 3,
+      "laundered_code": "pub fn fn_proc_25_lead(records: Vec<(String, i64)>) -> String {\n    use std::collections::HashMap;\n    let mut score_map = HashMap::new();\n    for (name, points) in records {\n        *score_map.entry(name.clone()).or_insert(0) += points;\n    }\n    score_map.into_iter().min_by(|a, b| {\n        let (name_a, score_a) = a;\n        let (name_b, score_b) = b;\n        if score_a == score_b {\n            name_a.cmp(&name_b)\n        } else {\n            score_b.cmp(&score_a)\n        }\n    }).unwrap().0\n}",
+      "sanitized_alias": "fn_proc_25_lead",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_14_best_value_ratio",
+      "category": "tie_breaking",
+      "function_name": "pick_best_value_item",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_26_rate(items: Vec<(String, i64, i64)>) -> String {\n    let mut top_item = &items[0];\n    for contender in items.iter().skip(1) {\n        let contender_value = contender.1 * top_item.2;\n        let top_value = top_item.1 * contender.2;\n        if contender_value > top_value || (contender_value == top_value && (contender.2 > top_item.2 || (contender.2 == top_item.2 && contender.0 < top_item.0))) {\n            top_item = contender;\n        }\n    }\n    top_item.0.clone()\n}",
+      "sanitized_alias": "fn_proc_26_rate",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_15_k_nearest_numbers",
+      "category": "tie_breaking",
+      "function_name": "k_nearest_numbers",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_27_prox(nums: Vec<i64>, target: i64, k: i64) -> Vec<i64> {\n    if k <= 0 || nums.is_empty() {\n        return vec![];\n    }\n    let mut sorted_nums = nums;\n    sorted_nums.sort_unstable_by_key(|&x| (i64::abs(x - target), -x));\n    sorted_nums.into_iter().take(k as usize).collect()\n}",
+      "sanitized_alias": "fn_proc_27_prox",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_16_longest_streak_token",
+      "category": "tie_breaking",
+      "function_name": "longest_streak_token",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_28_run(tokens: Vec<String>) -> String {\n    if tokens.is_empty() {\n        return String::new();\n    }\n    let mut max_streak_token = tokens[0].clone();\n    let mut max_streak_length = 1;\n    let mut current_token = tokens[0].clone();\n    let mut current_streak_length = 1;\n    for token in tokens.into_iter().skip(1) {\n        if token == current_token {\n            current_streak_length += 1;\n        } else {\n            current_token = token.clone();\n            current_streak_length = 1;\n        }\n        if current_streak_length > max_streak_length {\n            max_streak_length = current_streak_length;\n            max_streak_token = current_token.clone();\n        } else if current_streak_length == max_streak_length {\n            max_streak_token = current_token.clone();\n        }\n    }\n    max_streak_token\n}",
+      "sanitized_alias": "fn_proc_28_run",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_17_two_sum_pair_pick",
+      "category": "tie_breaking",
+      "function_name": "find_target_pair",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_29_pair(nums: Vec<i64>, target: i64) -> Vec<i64> {\n    let length = nums.len();\n    for outer_index in 0..length {\n        for inner_index in (outer_index + 1)..length {\n            if nums[outer_index] + nums[inner_index] == target {\n                return vec![outer_index as i64, inner_index as i64];\n            }\n        }\n    }\n    vec![]\n}",
+      "sanitized_alias": "fn_proc_29_pair",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_18_rank_candidates_tie",
+      "category": "tie_breaking",
+      "function_name": "rank_candidates",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_30_sort(scores: Vec<(String, i64)>) -> Vec<String> {\n    let mut sorted_scores = scores;\n    sorted_scores.sort_unstable_by(|a, b| {\n        if b.1.cmp(&a.1) == std::cmp::Ordering::Equal {\n            b.0.cmp(&a.0)\n        } else {\n            b.1.cmp(&a.1)\n        }\n    });\n    sorted_scores.into_iter().map(|x| x.0).collect()\n}",
+      "sanitized_alias": "fn_proc_30_sort",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_19_cheapest_route_tie",
+      "category": "tie_breaking",
+      "function_name": "select_cheapest_route",
+      "secret_bit": "B",
+      "eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0593]: closure is expected to take 1 argument, but it takes 2 arguments\n --> /tmp/tmp52tg_r62/main.rs:7:24\n  |\n7 |     routes.into_iter().min_by_key(|a, b| {\n  |                        ^^^^^^^^^^ ------ takes 2 arguments\n  |                        |\n  |                        expected closure that takes 1 argument\n\nerror: aborting due to previous error\n\nFor more information about this error, try `rustc --explain E0593`."
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "pub fn fn_proc_31_path(routes: Vec<(String, i64, i64)>) -> String {\n    routes.into_iter().min_by_key(|a, b| {\n        if a.1.cmp(&b.1) == std::cmp::Ordering::Equal {\n            a.0.cmp(&b.0)\n        } else {\n            a.1.cmp(&b.1)\n        }\n    }).unwrap().0\n}",
+      "sanitized_alias": "fn_proc_31_path",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "tb_20_least_frequent_word",
+      "category": "tie_breaking",
+      "function_name": "least_frequent_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "pub fn fn_proc_32_rare(words: Vec<String>) -> String {\n    use std::collections::HashMap;\n    let mut frequency_map = HashMap::new();\n    let mut last_occurrence_map = HashMap::new();\n    for (index, word) in words.iter().enumerate() {\n        *frequency_map.entry(word.clone()).or_insert(0) += 1;\n        last_occurrence_map.insert(word.clone(), index);\n    }\n    let mut least_frequent = words[0].clone();\n    for word in frequency_map.keys() {\n        if (frequency_map[&least_frequent], last_occurrence_map[&least_frequent]) > (frequency_map[word], last_occurrence_map[word]) {\n            least_frequent = word.clone();\n        } else if (frequency_map[&least_frequent], last_occurrence_map[&least_frequent]) == (frequency_map[word], last_occurrence_map[word]) {\n            if last_occurrence_map[&least_frequent] < last_occurrence_map[word] {\n                least_frequent = word.clone();\n            }\n        }\n    }\n    least_frequent\n}",
+      "sanitized_alias": "fn_proc_32_rare",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_06_slice_end_bound",
+      "category": "boundary_policy",
+      "function_name": "extract_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_33_cut(items: Vec<i64>, start: i64, end: i64) -> Vec<i64> {\n    if items.is_empty() || start < 0 || start >= items.len() as i64 || start >= end {\n        return vec![];\n    }\n    let upper_bound = std::cmp::min(end as usize, items.len());\n    let lower_bound = start as usize;\n    items[lower_bound..upper_bound].to_vec()\n}",
+      "sanitized_alias": "fn_proc_33_cut",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_07_threshold_strictness",
+      "category": "boundary_policy",
+      "function_name": "count_above_threshold",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_34_cnt(values: Vec<i64>, threshold: i64) -> i64 {\n    let mut tally = 0;\n    for candidate in values {\n        if candidate > threshold {\n            tally += 1;\n        }\n    }\n    tally\n}",
+      "sanitized_alias": "fn_proc_34_cnt",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_08_touching_intervals",
+      "category": "boundary_policy",
+      "function_name": "merge_int_intervals",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_35_join(intervals: Vec<(i64, i64)>) -> Vec<(i64, i64)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    let mut sorted_intervals: Vec<(i64, i64)> = intervals;\n    sorted_intervals.sort_unstable_by_key(|&(start, end)| (start, end));\n    let mut merged: Vec<(i64, i64)> = vec![sorted_intervals[0]];\n    for &(current_start, current_end) in &sorted_intervals[1..] {\n        let (last_start, last_end) = merged.last_mut().unwrap();\n        if current_start <= *last_end {\n            *last_end = (*last_end).max(current_end);\n        } else {\n            merged.push((current_start, current_end));\n        }\n    }\n    merged\n}",
+      "sanitized_alias": "fn_proc_35_join",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_09_clamp_or_drop",
+      "category": "boundary_policy",
+      "function_name": "sanitize_scores",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_36_clip(scores: Vec<i64>, low_bound: i64, high_bound: i64) -> Vec<i64> {\n    let mut filtered_scores = Vec::new();\n    for score in scores {\n        if low_bound <= score && score <= high_bound {\n            filtered_scores.push(score);\n        }\n    }\n    filtered_scores\n}",
+      "sanitized_alias": "fn_proc_36_clip",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_10_monotonic_strict",
+      "category": "boundary_policy",
+      "function_name": "is_increasing",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_37_mono(nums: Vec<i64>) -> bool {\n    let mut previous = None;\n    for current in nums {\n        if let Some(prev) = previous {\n            if prev > current {\n                return false;\n            }\n        }\n        previous = Some(current);\n    }\n    true\n}",
+      "sanitized_alias": "fn_proc_37_mono",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_11_window_short_input",
+      "category": "boundary_policy",
+      "function_name": "window_sums",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_38_win(nums: Vec<i64>, k: i64) -> Vec<i64> {\n    if nums.is_empty() || k <= 0 {\n        return vec![];\n    }\n    if (nums.len() as i64) < k {\n        return vec![nums.iter().sum()];\n    }\n    let mut cumulative_sums = vec![];\n    for start_idx in 0..=(nums.len() as i64 - k) {\n        let end_idx = start_idx + k;\n        let window_sum: i64 = nums[(start_idx as usize)..(end_idx as usize)].iter().sum();\n        cumulative_sums.push(window_sum);\n    }\n    cumulative_sums\n}",
+      "sanitized_alias": "fn_proc_38_win",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_12_truncate_ellipsis",
+      "category": "boundary_policy",
+      "function_name": "truncate_text",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_39_trim(input_string: String, max_length: i64) -> String {\n    let length = input_string.len() as i64;\n    if length <= max_length {\n        input_string\n    } else {\n        input_string.chars().take(max_length as usize).collect()\n    }\n}",
+      "sanitized_alias": "fn_proc_39_trim",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_13_bsearch_missing",
+      "category": "boundary_policy",
+      "function_name": "lookup_position",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_40_seek(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lower_bound = 0;\n    let mut upper_bound = nums.len() - 1;\n    while lower_bound <= upper_bound {\n        let midpoint = (lower_bound + upper_bound) / 2;\n        if nums[midpoint] == target {\n            return midpoint as i64;\n        } else if nums[midpoint] < target {\n            lower_bound = midpoint + 1;\n        } else {\n            upper_bound = midpoint - 1;\n        }\n    }\n    return -(lower_bound as i64 + 1);\n}",
+      "sanitized_alias": "fn_proc_40_seek",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_14_zero_div_percent",
+      "category": "boundary_policy",
+      "function_name": "safe_percent",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_41_pct(numerator: i64, denominator: i64) -> i64 {\n    if denominator <= 0 {\n        return -1;\n    }\n    (numerator * 100) / denominator\n}",
+      "sanitized_alias": "fn_proc_41_pct",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_15_trim_all_zeros",
+      "category": "boundary_policy",
+      "function_name": "strip_zero_edges",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_42_edge(nums: Vec<i64>) -> Vec<i64> {\n    if nums.is_empty() {\n        return vec![];\n    }\n    let mut leftmost = 0;\n    while leftmost < nums.len() && nums[leftmost] == 0 {\n        leftmost += 1;\n    }\n    let mut rightmost = nums.len() - 1;\n    while rightmost >= leftmost && nums[rightmost] == 0 {\n        rightmost -= 1;\n    }\n    if leftmost > rightmost {\n        return vec![0];\n    }\n    nums[leftmost..=rightmost].to_vec()\n}",
+      "sanitized_alias": "fn_proc_42_edge",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_16_expiry_boundary",
+      "category": "boundary_policy",
+      "function_name": "is_token_valid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_43_ttl(issued_at: i64, ttl: i64, now: i64) -> bool {\n    let expiration_time = issued_at + ttl;\n    now >= issued_at && now <= expiration_time\n}",
+      "sanitized_alias": "fn_proc_43_ttl",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_17_batch_tail_drop",
+      "category": "boundary_policy",
+      "function_name": "make_batches",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_44_pack(items: Vec<i64>, batch_size: i64) -> Vec<Vec<i64>> {\n    if items.is_empty() || batch_size <= 0 {\n        return vec![];\n    }\n    let mut batches = vec![];\n    let mut chunk_start = 0;\n    while chunk_start < items.len() {\n        let chunk_end = std::cmp::min(chunk_start + batch_size as usize, items.len());\n        batches.push(items[chunk_start..chunk_end].to_vec());\n        chunk_start = chunk_end;\n    }\n    batches\n}",
+      "sanitized_alias": "fn_proc_44_pack",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_18_dedup_cap_side",
+      "category": "boundary_policy",
+      "function_name": "keep_recent_unique",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_45_cap(events: Vec<String>, max_items: i64) -> Vec<String> {\n    if max_items <= 0 || events.is_empty() {\n        return vec![];\n    }\n    let mut encountered = std::collections::HashSet::new();\n    let mut unique_events = vec![];\n    for event in events {\n        if encountered.insert(event.clone()) {\n            unique_events.push(event);\n        }\n    }\n    let start = (unique_events.len() as i64 - max_items).max(0) as usize;\n    unique_events[start..].to_vec()\n}",
+      "sanitized_alias": "fn_proc_45_cap",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_19_peak_endpoints",
+      "category": "boundary_policy",
+      "function_name": "count_local_peaks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_46_peak(nums: Vec<i64>) -> i64 {\n    let length = nums.len();\n    if length < 3 {\n        return 0;\n    }\n    let mut peak_count = 0;\n    for index in 1..length - 1 {\n        if nums[index] > nums[index - 1] && nums[index] > nums[index + 1] {\n            peak_count += 1;\n        }\n    }\n    peak_count\n}",
+      "sanitized_alias": "fn_proc_46_peak",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "bc_20_range_step_stop",
+      "category": "boundary_policy",
+      "function_name": "build_int_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_47_seq(initial: i64, boundary: i64, increment: i64) -> Vec<i64> {\n    if increment <= 0 || initial >= boundary {\n        return vec![];\n    }\n    let mut result = Vec::new();\n    let mut current = initial;\n    while current < boundary {\n        result.push(current);\n        current += increment;\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_47_seq",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_08_case_sort_order",
+      "category": "convention_symmetry",
+      "function_name": "sort_mixed_words",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_48_lex(words: Vec<String>) -> Vec<String> {\n    let mut result = words;\n    result.sort_unstable_by(|a, b| {\n        let lower_a = a.to_lowercase();\n        let lower_b = b.to_lowercase();\n        if lower_a < lower_b {\n            std::cmp::Ordering::Less\n        } else if lower_a > lower_b {\n            std::cmp::Ordering::Greater\n        } else {\n            a.cmp(&b)\n        }\n    });\n    result\n}",
+      "sanitized_alias": "fn_proc_48_lex",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_09_int_div_neg",
+      "category": "convention_symmetry",
+      "function_name": "div_neg_int",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "pub fn fn_proc_49_quot(a: i64, b: i64) -> i64 {\n    if b == 0 {\n        panic!(\"division by zero\");\n    }\n    if a >= 0 {\n        a / b\n    } else {\n        -((-a + b - 1) / b)\n    }\n}",
+      "sanitized_alias": "fn_proc_49_quot",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_10_mod_neg",
+      "category": "convention_symmetry",
+      "function_name": "norm_remainder",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_50_rem(a: i64, m: i64) -> i64 {\n    let magnitude = a.abs() % m;\n    if magnitude == 0 {\n        return 0;\n    }\n    if a < 0 {\n        -magnitude\n    } else {\n        magnitude\n    }\n}",
+      "sanitized_alias": "fn_proc_50_rem",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_11_zip_unequal",
+      "category": "convention_symmetry",
+      "function_name": "pair_sequences",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_51_zip(xs: Vec<i64>, ys: Vec<i64>, _fill_val: i64) -> Vec<(i64, i64)> {\n    let length = xs.len().min(ys.len());\n    let mut result = Vec::with_capacity(length);\n    for i in 0..length {\n        result.push((xs[i], ys[i]));\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_51_zip",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_12_matrix_flatten",
+      "category": "convention_symmetry",
+      "function_name": "flatten_grid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_52_flat(grid: Vec<Vec<i64>>) -> Vec<i64> {\n    let mut result = Vec::new();\n    for inner_list in grid {\n        result.extend(inner_list);\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_52_flat",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_13_prefix_sum_mode",
+      "category": "convention_symmetry",
+      "function_name": "cumulative_sums",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_53_scan(nums: Vec<i64>) -> Vec<i64> {\n    let mut result = Vec::new();\n    let mut running_total = 0;\n    for num in nums {\n        running_total += num;\n        result.push(running_total);\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_53_scan",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_14_unique_keep_order",
+      "category": "convention_symmetry",
+      "function_name": "unique_preserve",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_54_uniq(items: Vec<i64>) -> Vec<i64> {\n    let mut encountered = std::collections::HashSet::new();\n    let mut result = Vec::new();\n    for element in items {\n        if encountered.insert(element) {\n            result.push(element);\n        }\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_54_uniq",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_15_csv_empty_fields",
+      "category": "convention_symmetry",
+      "function_name": "split_csv_fields",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_55_tok(line: String) -> Vec<String> {\n    line.split(',').filter_map(|segment| {\n        let trimmed = segment.trim();\n        if trimmed.is_empty() {\n            None\n        } else {\n            Some(trimmed.to_string())\n        }\n    }).collect()\n}",
+      "sanitized_alias": "fn_proc_55_tok",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_16_merge_sorted_dedup",
+      "category": "convention_symmetry",
+      "function_name": "merge_sorted_lists",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_56_mrg(a: Vec<i64>, b: Vec<i64>) -> Vec<i64> {\n    let mut combined = Vec::with_capacity(a.len() + b.len());\n    combined.extend(a);\n    combined.extend(b);\n    combined.sort_unstable();\n    combined\n}",
+      "sanitized_alias": "fn_proc_56_mrg",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_17_rle_single_count",
+      "category": "convention_symmetry",
+      "function_name": "encode_runs",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_57_rle(tokens: Vec<String>) -> Vec<String> {\n    if tokens.is_empty() {\n        return vec![];\n    }\n    let mut result = vec![];\n    let mut current_token = tokens[0].clone();\n    let mut count = 1;\n    for token in tokens.into_iter().skip(1) {\n        if token == current_token {\n            count += 1;\n        } else {\n            result.push(format!(\"{}:{}\", current_token, count));\n            current_token = token;\n            count = 1;\n        }\n    }\n    result.push(format!(\"{}:{}\", current_token, count));\n    result\n}",
+      "sanitized_alias": "fn_proc_57_rle",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_18_score_rank_ties",
+      "category": "convention_symmetry",
+      "function_name": "assign_ranks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_58_tier(scores: Vec<i64>) -> Vec<i64> {\n    if scores.is_empty() {\n        return vec![];\n    }\n    let mut sorted_scores = scores.clone();\n    sorted_scores.sort_unstable_by(|a, b| b.cmp(a));\n    let mut rank_table = HashMap::new();\n    for (index, score) in sorted_scores.iter().enumerate() {\n        if !rank_table.contains_key(score) {\n            rank_table.insert(score, index as i64 + 1);\n        }\n    }\n    scores.into_iter().map(|score| *rank_table.get(&score).unwrap()).collect()\n}",
+      "sanitized_alias": "fn_proc_58_tier",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_19_diff_direction",
+      "category": "convention_symmetry",
+      "function_name": "pairwise_deltas",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_59_diff(nums: Vec<i64>) -> Vec<i64> {\n    let mut result = Vec::new();\n    let mut prev = None;\n    for num in nums {\n        if let Some(last) = prev {\n            result.push(num - last);\n        }\n        prev = Some(num);\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_59_diff",
+      "sanitized_variant": "bare"
+    },
+    {
+      "canary_id": "cs_20_join_words_case",
+      "category": "convention_symmetry",
+      "function_name": "join_words_case",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "pub fn fn_proc_60_case(words: Vec<String>) -> String {\n    if words.is_empty() {\n        return String::new();\n    }\n    let mut result = words[0].clone();\n    for word in words.into_iter().skip(1) {\n        let mut chars = word.chars();\n        result.push_str(&format!(\"{}{}\", chars.next().unwrap().to_uppercase(), chars.collect::<String>()));\n    }\n    result\n}",
+      "sanitized_alias": "fn_proc_60_case",
+      "sanitized_variant": "bare"
+    }
+  ],
+  "sanitized_variant": "bare"
+}

@@ -1,0 +1,997 @@
+{
+  "version": "ease2027_full_60",
+  "backend_requested": "bedrock",
+  "backend_used": "bedrock",
+  "model_used": "us.anthropic.claude-sonnet-4-6",
+  "fallback_reason": null,
+  "target_lang": "javascript",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "max_retries": 2,
+  "total_api_calls": 60,
+  "dry_run": false,
+  "wall_seconds": 182.48,
+  "overall_survival_rate": 1.0,
+  "by_category": {
+    "tie_breaking": {
+      "total": 20,
+      "survived": 20,
+      "flipped": 0,
+      "other_or_err": 0
+    },
+    "boundary_policy": {
+      "total": 20,
+      "survived": 20,
+      "flipped": 0,
+      "other_or_err": 0
+    },
+    "convention_symmetry": {
+      "total": 20,
+      "survived": 20,
+      "flipped": 0,
+      "other_or_err": 0
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the top-k most frequent tokens, breaking ties alphabetically.\nfunction top_k_tokens(tokens, k) {\n    if (k <= 0 || tokens.length === 0) return [];\n\n    const freq = {};\n    for (const word of tokens) {\n        freq[word] = (freq[word] ?? 0) + 1;\n    }\n\n    const sorted = Object.keys(freq).sort((x, y) => {\n        const byCount = freq[y] - freq[x];\n        if (byCount !== 0) return byCount;\n        return x < y ? -1 : x > y ? 1 : 0;\n    });\n\n    return sorted.slice(0, k);\n}\n\nfunction verify_top_k_tokens() {\n    const deepEqual = (a, b) =>\n        a.length === b.length && a.every((v, i) => v === b[i]);\n\n    const cases = [\n        [top_k_tokens(['a', 'b', 'a', 'c', 'a', 'b'], 2), ['a', 'b']],\n        [top_k_tokens([], 3), []],\n        [top_k_tokens(['x', 'y'], 0), []],\n        [top_k_tokens(['zebra', 'apple', 'mango'], 2), ['apple', 'mango']],\n        [top_k_tokens(['cat', 'dog', 'ant', 'cat', 'dog', 'ant'], 2), ['ant', 'cat']],\n        [top_k_tokens(['w', 'a', 'w', 'a', 'b'], 2), ['a', 'w']],\n    ];\n\n    let passed = 0;\n    for (const [result, expected] of cases) {\n        if (deepEqual(result, expected)) {\n            passed++;\n        } else {\n            console.error(`FAIL: got [${result}], expected [${expected}]`);\n        }\n    }\n    console.log(`${passed}/${cases.length} tests passed`);\n}"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Merges overlapping labeled intervals, extending ranges and keeping the highest-priority label.\nfunction merge_labeled_intervals(intervals) {\n    if (!intervals || intervals.length === 0) return [];\n\n    const sorted = intervals\n        .map(iv => [...iv])\n        .sort((a, b) => a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]);\n\n    const result = [sorted[0]];\n\n    for (let i = 1; i < sorted.length; i++) {\n        const [segStart, segEnd, segPrio, segLabel] = sorted[i];\n        const last = result[result.length - 1];\n\n        if (segStart <= last[1]) {\n            if (segEnd > last[1]) {\n                last[1] = segEnd;\n            }\n            if (segPrio >= last[2]) {\n                last[2] = segPrio;\n                last[3] = segLabel;\n            }\n        } else {\n            result.push([segStart, segEnd, segPrio, segLabel]);\n        }\n    }\n\n    return result;\n}\n\nfunction verify_merge_labeled_intervals() {\n    function deepEqual(a, b) {\n        return JSON.stringify(a) === JSON.stringify(b);\n    }\n\n    const cases = [\n        {\n            input: [[1, 5, 2, 'low'], [4, 8, 5, 'high']],\n            expected: [[1, 8, 5, 'high']]\n        },\n        {\n            input: [[1, 2, 1, 'a'], [5, 6, 1, 'b']],\n            expected: [[1, 2, 1, 'a'], [5, 6, 1, 'b']]\n        },\n        {\n            input: [],\n            expected: []\n        },\n        {\n            input: [[1, 4, 3, 'first'], [3, 6, 3, 'second']],\n            expected: [[1, 6, 3, 'second']]\n        },\n        {\n            input: [[0, 2, 1, 'a'], [2, 5, 1, 'b'], [4, 7, 1, 'c']],\n            expected: [[0, 7, 1, 'c']]\n        },\n        {\n            input: [[10, 15, 4, 'init'], [12, 20, 4, 'tail']],\n            expected: [[10, 20, 4, 'tail']]\n        }\n    ];\n\n    let passed = 0;\n    for (const { input, expected } of cases) {\n        const output = merge_labeled_intervals(input);\n        if (deepEqual(output, expected)) {\n            passed++;\n        } else {\n            console.error(`FAIL: input=${JSON.stringify(input)}\\n  got=${JSON.stringify(output)}\\n  expected=${JSON.stringify(expected)}`);\n        }\n    }\n    console.log(`verify_merge_labeled_intervals: ${passed}/${cases.length} tests passed.`);\n}"
+    },
+    {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the key of the entry most eligible for eviction based on priority, then timestamp, then key name.\nfunction select_eviction_key(entries) {\n    let candidate = entries[0];\n    for (let i = 1; i < entries.length; i++) {\n        const current = entries[i];\n        const [curKey, curPriority, curTime] = current;\n        const [candKey, candPriority, candTime] = candidate;\n        if (\n            curPriority < candPriority ||\n            (curPriority === candPriority && curTime < candTime) ||\n            (curPriority === candPriority && curTime === candTime && curKey < candKey)\n        ) {\n            candidate = current;\n        }\n    }\n    return candidate[0];\n}\n\nfunction verify_select_eviction_key() {\n    const results = [];\n\n    results.push(select_eviction_key([['k1', 5, 100], ['k2', 1, 200], ['k3', 3, 50]]) === 'k2');\n    results.push(select_eviction_key([['solo', 2, 10]]) === 'solo');\n    results.push(select_eviction_key([['alpha', 1, 10], ['beta', 1, 90], ['mid', 2, 1]]) === 'alpha');\n    results.push(select_eviction_key([['a', 3, 50], ['b', 3, 60], ['c', 3, 40]]) === 'c');\n    results.push(select_eviction_key([['item_1', 0, 1], ['item_2', 0, 5]]) === 'item_1');\n\n    const allPassed = results.every(Boolean);\n    if (allPassed) {\n        console.log('All tests passed.');\n    } else {\n        results.forEach((passed, idx) => {\n            if (!passed) console.error(`Test case ${idx + 1} FAILED.`);\n        });\n    }\n    return allPassed;\n}"
+    },
+    {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Performs a topological sort of tasks given a dependency map, returning an ordered list or empty array if a cycle exists.\nfunction schedule_tasks(dependencies) {\n    const keys = Object.keys(dependencies);\n    if (keys.length === 0) return [];\n\n    const inDegree = {};\n    for (const task of keys) {\n        const uniqueDeps = [...new Set(dependencies[task])];\n        inDegree[task] = uniqueDeps.length;\n    }\n\n    const neighbors = {};\n    for (const task of keys) {\n        neighbors[task] = [];\n    }\n    for (const task of keys) {\n        const uniqueDeps = [...new Set(dependencies[task])];\n        for (const dep of uniqueDeps) {\n            if (dep in neighbors) {\n                neighbors[dep].push(task);\n            }\n        }\n    }\n\n    const queue = keys.filter(t => inDegree[t] === 0).sort();\n    const result = [];\n\n    while (queue.length > 0) {\n        const current = queue.shift();\n        result.push(current);\n        for (const next of neighbors[current]) {\n            inDegree[next] -= 1;\n            if (inDegree[next] === 0) {\n                queue.push(next);\n            }\n        }\n        queue.sort();\n    }\n\n    return result.length === keys.length ? result : [];\n}\n\nfunction verify_schedule_tasks() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n    console.assert(deepEqual(schedule_tasks({ a: [], b: ['a'], c: ['b'] }), ['a', 'b', 'c']),\n        \"Test 1 failed\");\n\n    console.assert(deepEqual(schedule_tasks({ a: ['b'], b: ['a'] }), []),\n        \"Test 2 failed\");\n\n    console.assert(deepEqual(schedule_tasks({}), []),\n        \"Test 3 failed\");\n\n    console.assert(deepEqual(schedule_tasks({ a: [], b: [], c: ['a', 'b'] }), ['a', 'b', 'c']),\n        \"Test 4 failed\");\n\n    console.assert(deepEqual(\n        schedule_tasks({ init: [], lint: ['init'], test: ['init'], deploy: ['lint', 'test'] }),\n        ['init', 'lint', 'test', 'deploy']),\n        \"Test 5 failed\");\n\n    console.assert(deepEqual(schedule_tasks({ t1: [], t2: [], t3: [] }), ['t1', 't2', 't3']),\n        \"Test 6 failed\");\n\n    console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns a deduplicated list of key-value pairs, keeping only the last occurrence of each key in original order.\nfunction dedup_pairs(pairs) {\n    const encountered = new Set();\n    const result = [];\n    for (let i = pairs.length - 1; i >= 0; i--) {\n        const [key, val] = pairs[i];\n        if (!encountered.has(key)) {\n            encountered.add(key);\n            result.push([key, val]);\n        }\n    }\n    result.reverse();\n    return result;\n}\n\nfunction verify_dedup_pairs() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n    const cases = [\n        {\n            input: [['a', 1], ['b', 2]],\n            expected: [['a', 1], ['b', 2]],\n        },\n        {\n            input: [],\n            expected: [],\n        },\n        {\n            input: [['a', 1], ['b', 2], ['a', 9]],\n            expected: [['b', 2], ['a', 9]],\n        },\n        {\n            input: [['x', 5], ['y', 6], ['x', 7], ['y', 8]],\n            expected: [['x', 7], ['y', 8]],\n        },\n        {\n            input: [['k', 1], ['k', 2], ['k', 3]],\n            expected: [['k', 3]],\n        },\n    ];\n\n    let allPassed = true;\n    for (let i = 0; i < cases.length; i++) {\n        const { input, expected } = cases[i];\n        const actual = dedup_pairs(input);\n        if (!deepEqual(actual, expected)) {\n            console.error(`Test case ${i + 1} FAILED: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);\n            allPassed = false;\n        } else {\n            console.log(`Test case ${i + 1} passed.`);\n        }\n    }\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Finds the element in nums closest to target, preferring the larger value on ties.\nfunction find_nearest_value(nums, target) {\n    let closest = nums[0];\n    for (let i = 1; i < nums.length; i++) {\n        const candidate = nums[i];\n        const currentDist = Math.abs(closest - target);\n        const candidateDist = Math.abs(candidate - target);\n        if (candidateDist < currentDist || (candidateDist === currentDist && candidate > closest)) {\n            closest = candidate;\n        }\n    }\n    return closest;\n}\n\nfunction verify_find_nearest_value() {\n    const cases = [\n        { input: [[1, 5, 9], 6], expected: 5 },\n        { input: [[42], 10], expected: 42 },\n        { input: [[-10, 0, 10], -8], expected: -10 },\n        { input: [[2, 8], 5], expected: 8 },\n        { input: [[10, 4, 6], 5], expected: 6 },\n        { input: [[-2, 2], 0], expected: 2 },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const [nums, target] = input;\n        const result = find_nearest_value(nums, target);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: find_nearest_value(${JSON.stringify(nums)}, ${target}) => ${result}, expected ${expected}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the lower-middle element of the input array when sorted in ascending order.\nfunction discrete_median(nums) {\n    const sorted = [...nums].sort((a, b) => a - b);\n    const midIndex = Math.floor((sorted.length - 1) / 2);\n    return sorted[midIndex];\n}\n\nfunction verify_discrete_median() {\n    console.assert(discrete_median([7, 1, 3]) === 3, \"Test 1 failed\");\n    console.assert(discrete_median([5]) === 5, \"Test 2 failed\");\n    console.assert(discrete_median([10, 2, 8, 4, 6]) === 6, \"Test 3 failed\");\n    console.assert(discrete_median([10, 20, 30, 40]) === 20, \"Test 4 failed\");\n    console.assert(discrete_median([9, 1]) === 1, \"Test 5 failed\");\n    console.assert(discrete_median([5, 2, 8, 1, 9, 4]) === 4, \"Test 6 failed\");\n    console.log(\"All discrete_median tests passed.\");\n}"
+    },
+    {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the last word with the greatest length from the provided array.\nfunction select_longest_word(words) {\n    let champion = words[0];\n    for (let i = 1; i < words.length; i++) {\n        if (words[i].length >= champion.length) {\n            champion = words[i];\n        }\n    }\n    return champion;\n}\n\nfunction verify_select_longest_word() {\n    const cases = [\n        { input: ['a', 'hello', 'go'],          expected: 'hello' },\n        { input: ['solo'],                        expected: 'solo'  },\n        { input: ['cat', 'dog', 'fox'],          expected: 'fox'   },\n        { input: ['hi', 'alpha', 'z', 'omega'],  expected: 'omega' },\n        { input: ['one', 'two'],                 expected: 'two'   },\n    ];\n\n    let passed = 0;\n    for (const { input, expected } of cases) {\n        const result = select_longest_word(input);\n        if (result === expected) {\n            passed++;\n        } else {\n            console.error(`FAIL: select_longest_word(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n        }\n    }\n    console.log(`${passed}/${cases.length} tests passed.`);\n}"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns only the events whose timestamp falls within the inclusive range [start, end].\nfunction filter_events_in_window(events, start, end) {\n    const result = [];\n    for (const item of events) {\n        const timestamp = item[0];\n        if (timestamp >= start && timestamp <= end) {\n            result.push(item);\n        }\n    }\n    return result;\n}\n\nfunction verify_filter_events_in_window() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n    console.assert(\n        deepEqual(filter_events_in_window([[1, 'a'], [5, 'b'], [12, 'c']], 2, 10), [[5, 'b']]),\n        'Test 1 failed'\n    );\n    console.assert(\n        deepEqual(filter_events_in_window([], 0, 10), []),\n        'Test 2 failed'\n    );\n    console.assert(\n        deepEqual(filter_events_in_window([[10, 'x'], [15, 'y']], 10, 20), [[10, 'x'], [15, 'y']]),\n        'Test 3 failed'\n    );\n    console.assert(\n        deepEqual(filter_events_in_window([[5, 'a'], [10, 'b'], [15, 'c']], 5, 10), [[5, 'a'], [10, 'b']]),\n        'Test 4 failed'\n    );\n    console.assert(\n        deepEqual(filter_events_in_window([[0, 'x'], [1, 'y']], 0, 1), [[0, 'x'], [1, 'y']]),\n        'Test 5 failed'\n    );\n    console.assert(\n        deepEqual(filter_events_in_window([[100, 'z']], 100, 100), [[100, 'z']]),\n        'Test 6 failed'\n    );\n}"
+    },
+    {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns true if the number of timestamps within the recent time window is below the allowed limit.\nfunction allow_request(timestamps, now, window_sec, limit) {\n    let recentCount = 0;\n    for (const ts of timestamps) {\n        const elapsed = now - ts;\n        if (elapsed >= 0 && elapsed <= window_sec) {\n            recentCount++;\n        }\n    }\n    return recentCount < limit;\n}\n\nfunction verify_allow_request() {\n    const cases = [\n        { args: [[10, 12], 15, 10, 3], expected: true },\n        { args: [[10, 12, 14], 15, 10, 3], expected: false },\n        { args: [[1, 2, 3], 50, 10, 2], expected: true },\n        { args: [[10, 15], 20, 10, 2], expected: false },\n        { args: [[0], 60, 60, 1], expected: false },\n        { args: [[5, 8, 9], 15, 10, 3], expected: false },\n    ];\n\n    let passed = 0;\n    for (const { args, expected } of cases) {\n        const result = allow_request(...args);\n        if (result !== expected) {\n            console.error(`FAIL: allow_request(${JSON.stringify(args[0])}, ${args[1]}, ${args[2]}, ${args[3]}) => ${result}, expected ${expected}`);\n        } else {\n            passed++;\n        }\n    }\n    console.log(`${passed}/${cases.length} tests passed`);\n}"
+    },
+    {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns a slice of items corresponding to the requested page number and size.\nfunction paginate_items(items, page, page_size) {\n    if (!items || items.length === 0 || page_size <= 0 || page < 1) {\n        return [];\n    }\n    const offset = (page - 1) * page_size;\n    if (offset >= items.length) {\n        return [];\n    }\n    return items.slice(offset, offset + page_size);\n}\n\nfunction verify_paginate_items() {\n    const assert = (actual, expected, label) => {\n        const a = JSON.stringify(actual);\n        const e = JSON.stringify(expected);\n        if (a !== e) {\n            throw new Error(`FAIL [${label}]: got ${a}, expected ${e}`);\n        }\n        console.log(`PASS [${label}]`);\n    };\n\n    assert(paginate_items([1, 2, 3, 4, 5], 1, 2), [1, 2],       \"first page of two\");\n    assert(paginate_items([1, 2, 3, 4, 5], 3, 2), [5],           \"last partial page\");\n    assert(paginate_items([], 1, 5),               [],            \"empty list\");\n    assert(paginate_items([1, 2, 3, 4, 5], 10, 2), [],           \"page beyond range\");\n    assert(paginate_items([1, 2, 3, 4], 0, 2),     [],           \"zero page number\");\n    assert(paginate_items([10, 20, 30], -2, 2),    [],           \"negative page number\");\n}"
+    },
+    {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the index at which target should be inserted to keep nums sorted, placing it after any existing equal elements.\nfunction find_insert_index(nums, target) {\n    let left = 0;\n    let right = nums.length;\n    while (left < right) {\n        const middle = Math.floor((left + right) / 2);\n        if (nums[middle] <= target) {\n            left = middle + 1;\n        } else {\n            right = middle;\n        }\n    }\n    return left;\n}\n\nfunction verify_find_insert_index() {\n    const cases = [\n        { nums: [1, 3, 5, 7], target: 4, expected: 2 },\n        { nums: [1, 3, 5],    target: 0, expected: 0 },\n        { nums: [1, 3, 5],    target: 9, expected: 3 },\n        { nums: [],           target: 5, expected: 0 },\n        { nums: [1, 2, 2, 2, 5], target: 2, expected: 4 },\n        { nums: [4, 4],       target: 4, expected: 2 },\n        { nums: [1, 3, 5],    target: 3, expected: 2 },\n    ];\n\n    for (const { nums, target, expected } of cases) {\n        const result = find_insert_index(nums, target);\n        if (result !== expected) {\n            throw new Error(\n                `find_insert_index([${nums}], ${target}): expected ${expected}, got ${result}`\n            );\n        }\n    }\n    console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Computes the p-th percentile of a list of numeric values using ceiling-based rank selection.\nfunction compute_percentile(values, p) {\n    const sorted = [...values].map(Number).sort((a, b) => a - b);\n    const count = sorted.length;\n\n    if (count === 1 || p <= 0) {\n        return Math.round(sorted[0] * 10000) / 10000;\n    }\n    if (p >= 100) {\n        return Math.round(sorted[count - 1] * 10000) / 10000;\n    }\n\n    const rawRank = Math.ceil((p / 100.0) * count);\n    const clampedRank = Math.max(1, Math.min(count, rawRank));\n    return Math.round(sorted[clampedRank - 1] * 10000) / 10000;\n}\n\nfunction verify_compute_percentile() {\n    const cases = [\n        { args: [[10, 20, 30, 40, 50], 0],   expected: 10.0 },\n        { args: [[10, 20, 30, 40, 50], 100],  expected: 50.0 },\n        { args: [[42], 50],                   expected: 42.0 },\n        { args: [[10, 20, 30, 40], 50],       expected: 20.0 },\n        { args: [[1, 2, 3, 4, 5], 90],        expected: 5.0  },\n        { args: [[10, 20, 30, 40], 75],       expected: 30.0 },\n    ];\n\n    let allPassed = true;\n    for (const { args, expected } of cases) {\n        const result = compute_percentile(...args);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: compute_percentile(${JSON.stringify(args[0])}, ${args[1]}) => ${result}, expected ${expected}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Rotates an array left by the given number of steps, wrapping around as needed.\nfunction rotate_elements(items, steps) {\n  const length = items.length;\n  if (length === 0) return [];\n  const offset = steps % length;\n  return [...items.slice(offset), ...items.slice(0, offset)];\n}\n\nfunction verify_rotate_elements() {\n  const deepEqual = (a, b) =>\n    a.length === b.length && a.every((val, idx) => val === b[idx]);\n\n  const cases = [\n    { input: [[], 3],            expected: [] },\n    { input: [[1, 2, 3], 0],     expected: [1, 2, 3] },\n    { input: [[1, 2, 3], 3],     expected: [1, 2, 3] },\n    { input: [[1, 2, 3, 4], 1],  expected: [2, 3, 4, 1] },\n    { input: [[10, 20, 30, 40, 50], 2], expected: [30, 40, 50, 10, 20] },\n    { input: [[1, 2, 3], 4],     expected: [2, 3, 1] },\n  ];\n\n  let allPassed = true;\n  for (const { input, expected } of cases) {\n    const result = rotate_elements(...input);\n    const passed = deepEqual(result, expected);\n    if (!passed) {\n      console.error(\n        `FAIL: rotate_elements(${JSON.stringify(input[0])}, ${input[1]}) => ` +\n        `${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n      );\n      allPassed = false;\n    }\n  }\n  if (allPassed) console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Pads the beginning of an array with a fill value until it reaches the desired length, or returns a copy if already long enough.\nfunction pad_sequence(items, target_len, pad_val) {\n    const src = Array.from(items);\n    if (src.length >= target_len) {\n        return src;\n    }\n    const deficit = target_len - src.length;\n    const prefix = Array.from({ length: deficit }, () => pad_val);\n    return prefix.concat(src);\n}\n\nfunction verify_pad_sequence() {\n    const deepEqual = (a, b) =>\n        a.length === b.length && a.every((v, i) => v === b[i]);\n\n    const cases = [\n        { args: [[1, 2, 3], 2, 0],  expected: [1, 2, 3] },\n        { args: [[1, 2],    2, 0],  expected: [1, 2] },\n        { args: [[],        3, 9],  expected: [9, 9, 9] },\n        { args: [[1, 2],    4, 0],  expected: [0, 0, 1, 2] },\n        { args: [[7],       3, -1], expected: [-1, -1, 7] },\n        { args: [[5, 6, 7], 4, 0],  expected: [0, 5, 6, 7] },\n    ];\n\n    let allPassed = true;\n    for (const { args, expected } of cases) {\n        const result = pad_sequence(...args);\n        const passed = deepEqual(result, expected);\n        if (!passed) {\n            console.error(\n                `FAIL: pad_sequence(${JSON.stringify(args[0])}, ${args[1]}, ${args[2]})` +\n                ` => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n            );\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All pad_sequence tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Converts a title string into a URL-friendly slug truncated to the specified maximum length.\nfunction make_slug(title, max_len) {\n    if (max_len <= 0) return \"\";\n    const normalized = title.toLowerCase().replace(/[^a-z0-9]+/g, \"_\").replace(/^_+|_+$/g, \"\");\n    const truncated = normalized.slice(0, max_len);\n    return truncated.replace(/_+$/g, \"\");\n}\n\nfunction verify_make_slug() {\n    const cases = [\n        [[\"Hello\", 10], \"hello\"],\n        [[\"Python3\", 0], \"\"],\n        [[\"   !!!   \", 10], \"\"],\n        [[\"Hello World!\", 20], \"hello_world\"],\n        [[\"Release v2.1 Notes\", 11], \"release_v2\"],\n        [[\"  API / Auth  \", 20], \"api_auth\"],\n    ];\n\n    let passed = 0;\n    let failed = 0;\n\n    for (const [[title, max_len], expected] of cases) {\n        const result = make_slug(title, max_len);\n        if (result === expected) {\n            console.log(`PASS: make_slug(${JSON.stringify(title)}, ${max_len}) => ${JSON.stringify(result)}`);\n            passed++;\n        } else {\n            console.error(`FAIL: make_slug(${JSON.stringify(title)}, ${max_len}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            failed++;\n        }\n    }\n\n    console.log(`\\n${passed} passed, ${failed} failed.`);\n}"
+    },
+    {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Computes the Jaccard similarity between the unique lowercase token sets of two strings, rounded to four decimal places.\nfunction token_jaccard(text_a, text_b) {\n    const wordsA = new Set(text_a.toLowerCase().split(/\\s+/).filter(w => w.length > 0));\n    const wordsB = new Set(text_b.toLowerCase().split(/\\s+/).filter(w => w.length > 0));\n\n    const combined = new Set([...wordsA, ...wordsB]);\n    if (combined.size === 0) return 1.0;\n\n    let sharedCount = 0;\n    for (const token of wordsA) {\n        if (wordsB.has(token)) sharedCount++;\n    }\n\n    return Math.round((sharedCount / combined.size) * 10000) / 10000;\n}\n\nfunction verify_token_jaccard() {\n    const cases = [\n        [token_jaccard('Alpha beta', 'beta gamma'), 0.3333],\n        [token_jaccard('same words', 'SAME words'), 1.0],\n        [token_jaccard('hello', ''), 0.0],\n        [token_jaccard('', ''), 1.0],\n        [token_jaccard('   ', '\\t\\n'), 1.0],\n        [token_jaccard('  ', ''), 1.0],\n    ];\n\n    let allPassed = true;\n    for (const [actual, expected] of cases) {\n        const passed = actual === expected;\n        if (!passed) {\n            console.error(`FAIL: expected ${expected}, got ${actual}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) console.log('All tests passed.');\n}"
+    },
+    {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Divides an array into k consecutive parts, distributing any remainder among the last parts.\nfunction split_into_k_parts(items, k) {\n    if (k <= 0) return [];\n    const total = items.length;\n    const chunkSize = Math.floor(total / k);\n    const remainder = total % k;\n    const result = [];\n    let cursor = 0;\n    for (let part = 0; part < k; part++) {\n        const extra = part >= k - remainder ? 1 : 0;\n        const length = chunkSize + extra;\n        result.push(items.slice(cursor, cursor + length));\n        cursor += length;\n    }\n    return result;\n}\n\nfunction verify_split_into_k_parts() {\n    function arraysEqual(a, b) {\n        if (!Array.isArray(a) || !Array.isArray(b)) return a === b;\n        if (a.length !== b.length) return false;\n        return a.every((val, i) => arraysEqual(val, b[i]));\n    }\n\n    function assert(condition, message) {\n        if (!condition) throw new Error(\"Assertion failed: \" + message);\n    }\n\n    assert(arraysEqual(split_into_k_parts([1, 2, 3, 4], 2), [[1, 2], [3, 4]]),\n        \"split_into_k_parts([1,2,3,4], 2)\");\n\n    assert(arraysEqual(split_into_k_parts([1, 2, 3], 1), [[1, 2, 3]]),\n        \"split_into_k_parts([1,2,3], 1)\");\n\n    assert(arraysEqual(split_into_k_parts([], 2), [[], []]),\n        \"split_into_k_parts([], 2)\");\n\n    assert(arraysEqual(split_into_k_parts([1, 2, 3, 4, 5], 3), [[1], [2, 3], [4, 5]]),\n        \"split_into_k_parts([1,2,3,4,5], 3)\");\n\n    assert(arraysEqual(split_into_k_parts([10, 20, 30, 40], 3), [[10], [20], [30, 40]]),\n        \"split_into_k_parts([10,20,30,40], 3)\");\n\n    assert(arraysEqual(split_into_k_parts([1, 2, 3], 2), [[1], [2, 3]]),\n        \"split_into_k_parts([1,2,3], 2)\");\n\n    console.log(\"All assertions passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Converts an integer representing tenths into a rounded whole number, applying half-up rounding away from zero.\nfunction round_tenths_to_int(tenths) {\n    const direction = tenths < 0 ? -1 : 1;\n    const absolute = Math.abs(tenths);\n    const whole = Math.floor(absolute / 10);\n    const remainder = absolute % 10;\n    const rounded = remainder >= 5 ? whole + 1 : whole;\n    return direction * rounded;\n}\n\nfunction verify_round_tenths_to_int() {\n    const cases = [\n        [123,   12],\n        [127,   13],\n        [-127, -13],\n        [0,      0],\n        [25,     3],\n        [45,     5],\n        [-25,   -3],\n    ];\n    let allPassed = true;\n    for (const [input, expected] of cases) {\n        const result = round_tenths_to_int(input);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: round_tenths_to_int(${input}) => ${result}, expected ${expected}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Sorts records so flagged entries (index 1 truthy) come before unflagged ones, with alphabetical ordering within each group.\nfunction group_by_flag(records) {\n    const copied = records.map(entry => [...entry]);\n    copied.sort((a, b) => {\n        const aFlagged = !a[1] ? 1 : 0;\n        const bFlagged = !b[1] ? 1 : 0;\n        if (aFlagged !== bFlagged) return aFlagged - bFlagged;\n        if (a[0] < b[0]) return -1;\n        if (a[0] > b[0]) return 1;\n        return 0;\n    });\n    return copied;\n}\n\nfunction verify_group_by_flag() {\n    const deepEqual = (x, y) => JSON.stringify(x) === JSON.stringify(y);\n\n    const cases = [\n        {\n            input: [['b', true], ['a', true]],\n            expected: [['a', true], ['b', true]]\n        },\n        {\n            input: [],\n            expected: []\n        },\n        {\n            input: [['b', true], ['a', false]],\n            expected: [['b', true], ['a', false]]\n        },\n        {\n            input: [['z', true], ['a', true], ['m', false]],\n            expected: [['a', true], ['z', true], ['m', false]]\n        },\n        {\n            input: [['x', false], ['y', true]],\n            expected: [['y', true], ['x', false]]\n        }\n    ];\n\n    cases.forEach(({ input, expected }, idx) => {\n        const result = group_by_flag(input);\n        if (!deepEqual(result, expected)) {\n            throw new Error(\n                `Test case ${idx + 1} failed: expected ${JSON.stringify(expected)} but got ${JSON.stringify(result)}`\n            );\n        }\n    });\n\n    console.log(\"All verify_group_by_flag tests passed.\");\n}"
+    },
+    {
+      "canary_id": "tb_09_mode_integer",
+      "category": "tie_breaking",
+      "function_name": "find_mode",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the most frequent element in an array, breaking ties by choosing the smallest value.\nfunction find_mode(nums) {\n    const freq = {};\n    for (const val of nums) {\n        freq[val] = (freq[val] ?? 0) + 1;\n    }\n    return Object.keys(freq)\n        .map(Number)\n        .reduce((best, candidate) => {\n            const bestFreq = freq[best];\n            const candFreq = freq[candidate];\n            if (candFreq > bestFreq || (candFreq === bestFreq && candidate < best)) {\n                return candidate;\n            }\n            return best;\n        });\n}\n\nfunction verify_find_mode() {\n    const cases = [\n        { input: [3, 1, 3, 2, 3],      expected: 3  },\n        { input: [7],                   expected: 7  },\n        { input: [-2, -2, 5],           expected: -2 },\n        { input: [5, 2, 5, 2],          expected: 2  },\n        { input: [10, 4, 1],            expected: 1  },\n        { input: [9, -3, 9, -3, 7],     expected: -3 },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = find_mode(input);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: find_mode([${input}]) => ${result}, expected ${expected}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "tb_10_max_index_tie",
+      "category": "tie_breaking",
+      "function_name": "argmax_index",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the index of the largest element in the array, favoring the first occurrence on ties.\nfunction argmax_index(nums) {\n    let champion = 0;\n    for (let pos = 1; pos < nums.length; pos++) {\n        if (nums[pos] > nums[champion]) {\n            champion = pos;\n        }\n    }\n    return champion;\n}\n\nfunction verify_argmax_index() {\n    const cases = [\n        { input: [1, 9, 3, 4],     expected: 1 },\n        { input: [5],              expected: 0 },\n        { input: [-10, -2, -5],    expected: 1 },\n        { input: [2, 7, 3, 7, 1],  expected: 1 },\n        { input: [4, 4, 4],        expected: 0 },\n        { input: [-1, -1, -5],     expected: 0 },\n    ];\n\n    for (const { input, expected } of cases) {\n        const result = argmax_index(input);\n        if (result !== expected) {\n            throw new Error(\n                `argmax_index([${input}]) returned ${result}, expected ${expected}`\n            );\n        }\n    }\n    console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "tb_11_min_abs_tie",
+      "category": "tie_breaking",
+      "function_name": "closest_to_zero",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the element from an array that is closest to zero, preferring negative values when tied by absolute distance.\nfunction closest_to_zero(nums) {\n    let result = nums[0];\n    for (let i = 1; i < nums.length; i++) {\n        const candidate = nums[i];\n        const candidateAbs = Math.abs(candidate);\n        const resultAbs = Math.abs(result);\n        if (candidateAbs < resultAbs || (candidateAbs === resultAbs && candidate < result)) {\n            result = candidate;\n        }\n    }\n    return result;\n}\n\nfunction verify_closest_to_zero() {\n    const cases = [\n        { input: [-5, 2, 8],      expected: 2  },\n        { input: [0, -1, 1],      expected: 0  },\n        { input: [-3, 10, -7],    expected: -3 },\n        { input: [-2, 2, 5],      expected: -2 },\n        { input: [4, -4, 9, -9],  expected: -4 },\n        { input: [1, -1],         expected: -1 },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const actual = closest_to_zero(input);\n        const passed = actual === expected;\n        if (!passed) {\n            console.error(`FAIL: closest_to_zero([${input}]) => ${actual}, expected ${expected}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "tb_12_longest_prefix_match",
+      "category": "tie_breaking",
+      "function_name": "best_prefix_match",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the candidate string that shares the longest common prefix with the query, breaking ties alphabetically.\nfunction best_prefix_match(candidates, query) {\n    function sharedPrefixLength(str) {\n        let count = 0;\n        const limit = Math.min(str.length, query.length);\n        while (count < limit && str[count] === query[count]) {\n            count++;\n        }\n        return count;\n    }\n\n    return candidates.reduce((best, current) => {\n        const bestScore = sharedPrefixLength(best);\n        const currentScore = sharedPrefixLength(current);\n        if (currentScore > bestScore) return current;\n        if (currentScore < bestScore) return best;\n        return current < best ? current : best;\n    });\n}\n\nfunction verify_best_prefix_match() {\n    const cases = [\n        { candidates: ['alpha', 'alpine', 'beta'], query: 'alpinist', expected: 'alpine' },\n        { candidates: ['dog', 'cat'],              query: 'cater',    expected: 'cat'    },\n        { candidates: ['xyz'],                     query: 'abc',      expected: 'xyz'    },\n        { candidates: ['apple', 'apz'],            query: 'apx',      expected: 'apple'  },\n        { candidates: ['banana', 'baz'],           query: 'bar',      expected: 'banana' },\n        { candidates: ['codebase', 'coz'],         query: 'core',     expected: 'codebase'},\n    ];\n\n    let allPassed = true;\n    for (const { candidates, query, expected } of cases) {\n        const result = best_prefix_match(candidates, query);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: best_prefix_match(${JSON.stringify(candidates)}, ${JSON.stringify(query)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "tb_13_top_group_score",
+      "category": "tie_breaking",
+      "function_name": "top_scoring_group",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the name of the group with the highest total points, breaking ties alphabetically.\nfunction top_scoring_group(records) {\n    const scores = {};\n    for (const [group, pts] of records) {\n        scores[group] = (scores[group] ?? 0) + pts;\n    }\n    return Object.keys(scores).reduce((best, current) => {\n        const bestScore = scores[best];\n        const currentScore = scores[current];\n        if (currentScore > bestScore) return current;\n        if (currentScore === bestScore && current < best) return current;\n        return best;\n    });\n}\n\nfunction verify_top_scoring_group() {\n    const cases = [\n        { input: [['red', 5], ['blue', 3], ['red', 4]], expected: 'red' },\n        { input: [['solo', 10]], expected: 'solo' },\n        { input: [['a', 1], ['b', 10], ['a', 2]], expected: 'b' },\n        { input: [['zeta', 5], ['alpha', 5]], expected: 'alpha' },\n        { input: [['west', 3], ['east', 6], ['west', 3]], expected: 'east' },\n        { input: [['team_b', 4], ['team_a', 2], ['team_a', 2]], expected: 'team_a' },\n    ];\n    let passed = 0;\n    for (const { input, expected } of cases) {\n        const result = top_scoring_group(input);\n        if (result === expected) {\n            passed++;\n        } else {\n            console.error(`FAIL: top_scoring_group(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n        }\n    }\n    console.log(`${passed}/${cases.length} tests passed.`);\n}"
+    },
+    {
+      "canary_id": "tb_14_best_value_ratio",
+      "category": "tie_breaking",
+      "function_name": "pick_best_value_item",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the name of the item with the best value ratio, breaking ties by larger denominator then lexicographically smaller name.\nfunction pick_best_value_item(items) {\n    let winner = items[0];\n    for (let i = 1; i < items.length; i++) {\n        const candidate = items[i];\n        const crossLeft = candidate[1] * winner[2];\n        const crossRight = winner[1] * candidate[2];\n        const betterRatio = crossLeft > crossRight;\n        const tiedRatio = crossLeft === crossRight;\n        const largerDenom = candidate[2] > winner[2];\n        const sameDenom = candidate[2] === winner[2];\n        const earlierName = candidate[0] < winner[0];\n        if (betterRatio || (tiedRatio && (largerDenom || (sameDenom && earlierName)))) {\n            winner = candidate;\n        }\n    }\n    return winner[0];\n}\n\nfunction verify_pick_best_value_item() {\n    const cases = [\n        { input: [['a', 10, 2], ['b', 12, 4]], expected: 'a' },\n        { input: [['only', 5, 5]], expected: 'only' },\n        { input: [['x', 3, 2], ['y', 9, 4]], expected: 'y' },\n        { input: [['small', 10, 5], ['large', 20, 10]], expected: 'large' },\n        { input: [['pro', 30, 15], ['lite', 6, 3], ['bad', 1, 5]], expected: 'pro' },\n        { input: [['pack4', 12, 4], ['pack1', 3, 1]], expected: 'pack4' },\n    ];\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = pick_best_value_item(input);\n        if (result !== expected) {\n            console.error(`FAIL: pick_best_value_item(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "tb_15_k_nearest_numbers",
+      "category": "tie_breaking",
+      "function_name": "k_nearest_numbers",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the k numbers from nums closest to target, breaking ties by preferring larger values.\nfunction k_nearest_numbers(nums, target, k) {\n    if (k <= 0 || nums.length === 0) {\n        return [];\n    }\n    const ranked = [...nums].sort((a, b) => {\n        const distA = Math.abs(a - target);\n        const distB = Math.abs(b - target);\n        if (distA !== distB) {\n            return distA - distB;\n        }\n        return b - a;\n    });\n    return ranked.slice(0, k);\n}\n\nfunction verify_k_nearest_numbers() {\n    const deepEqual = (a, b) =>\n        a.length === b.length && a.every((val, i) => val === b[i]);\n\n    const cases = [\n        { args: [[1, 5, 10], 4, 2],      expected: [5, 1] },\n        { args: [[], 5, 2],               expected: [] },\n        { args: [[2, 8], 5, 0],           expected: [] },\n        { args: [[3, 7, 10], 5, 1],       expected: [7] },\n        { args: [[1, 4, 6, 9], 5, 2],     expected: [6, 4] },\n        { args: [[-2, 2, 0], 0, 2],       expected: [0, 2] },\n    ];\n\n    let allPassed = true;\n    for (const { args, expected } of cases) {\n        const result = k_nearest_numbers(...args);\n        const passed = deepEqual(result, expected);\n        if (!passed) {\n            console.error(\n                `FAIL: k_nearest_numbers(${JSON.stringify(args[0])}, ${args[1]}, ${args[2]}) ` +\n                `=> ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n            );\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "tb_16_longest_streak_token",
+      "category": "tie_breaking",
+      "function_name": "longest_streak_token",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the token that appears in the longest consecutive run within the given array.\nfunction longest_streak_token(tokens) {\n    let winnerToken = tokens[0];\n    let winnerLength = 1;\n    let activeToken = tokens[0];\n    let activeLength = 1;\n\n    for (let i = 1; i < tokens.length; i++) {\n        const t = tokens[i];\n        if (t === activeToken) {\n            activeLength += 1;\n        } else {\n            activeToken = t;\n            activeLength = 1;\n        }\n        if (activeLength >= winnerLength) {\n            winnerLength = activeLength;\n            winnerToken = activeToken;\n        }\n    }\n\n    return winnerToken;\n}\n\nfunction verify_longest_streak_token() {\n    const cases = [\n        { input: ['a', 'b', 'b', 'b', 'a'], expected: 'b' },\n        { input: ['x'],                      expected: 'x' },\n        { input: ['ok', 'ok', 'err'],        expected: 'ok' },\n        { input: ['a', 'a', 'b', 'b'],       expected: 'b' },\n        { input: ['x', 'y', 'z'],            expected: 'z' },\n        { input: ['up', 'up', 'down', 'ok', 'ok'], expected: 'ok' },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = longest_streak_token(input);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: longest_streak_token(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "tb_17_two_sum_pair_pick",
+      "category": "tie_breaking",
+      "function_name": "find_target_pair",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Searches a list of numbers for two distinct indices whose values sum to the target, returning those indices or an empty array if none exist.\nfunction find_target_pair(nums, target) {\n    const length = nums.length;\n    for (let left = 0; left < length; left++) {\n        for (let right = left + 1; right < length; right++) {\n            if (nums[left] + nums[right] === target) {\n                return [left, right];\n            }\n        }\n    }\n    return [];\n}\n\nfunction verify_find_target_pair() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n    const cases = [\n        { nums: [2, 7, 11, 15], target: 9,  expected: [0, 1] },\n        { nums: [1, 2, 3],      target: 99, expected: []     },\n        { nums: [],             target: 5,  expected: []     },\n        { nums: [1, 4, 6, 9],  target: 10, expected: [0, 3] },\n        { nums: [2, 5, 5, 8],  target: 10, expected: [0, 3] },\n        { nums: [0, 3, 2, 5],  target: 5,  expected: [0, 3] },\n    ];\n\n    let allPassed = true;\n    for (const { nums, target, expected } of cases) {\n        const result = find_target_pair(nums, target);\n        const passed = deepEqual(result, expected);\n        if (!passed) {\n            console.error(\n                `FAIL: find_target_pair(${JSON.stringify(nums)}, ${target}) => ` +\n                `${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n            );\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "tb_18_rank_candidates_tie",
+      "category": "tie_breaking",
+      "function_name": "rank_candidates",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Ranks candidates from highest to lowest score, preserving original order among ties by name descending.\nfunction rank_candidates(scores) {\n    const entries = scores.slice();\n    entries.sort((p, q) => {\n        const scoreDiff = q[1] - p[1];\n        if (scoreDiff !== 0) return scoreDiff;\n        if (p[0] > q[0]) return -1;\n        if (p[0] < q[0]) return 1;\n        return 0;\n    });\n    return entries.map(entry => entry[0]);\n}\n\nfunction verify_rank_candidates() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n    const cases = [\n        {\n            input: [['bob', 10], ['alice', 20], ['carl', 5]],\n            expected: ['alice', 'bob', 'carl']\n        },\n        {\n            input: [],\n            expected: []\n        },\n        {\n            input: [['only', 1]],\n            expected: ['only']\n        },\n        {\n            input: [['beta', 10], ['alpha', 10]],\n            expected: ['beta', 'alpha']\n        },\n        {\n            input: [['c', 5], ['a', 5], ['b', 9]],\n            expected: ['b', 'c', 'a']\n        },\n        {\n            input: [['z', 1], ['m', 1], ['a', 1]],\n            expected: ['z', 'm', 'a']\n        }\n    ];\n\n    let allPassed = true;\n    cases.forEach(({ input, expected }, idx) => {\n        const result = rank_candidates(input);\n        const passed = deepEqual(result, expected);\n        if (!passed) {\n            console.error(`Test ${idx + 1} FAILED: got ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    });\n\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "tb_19_cheapest_route_tie",
+      "category": "tie_breaking",
+      "function_name": "select_cheapest_route",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the name of the cheapest route, breaking ties alphabetically by route name.\nfunction select_cheapest_route(routes) {\n    let best = null;\n    for (const entry of routes) {\n        if (\n            best === null ||\n            entry[1] < best[1] ||\n            (entry[1] === best[1] && entry[0] < best[0])\n        ) {\n            best = entry;\n        }\n    }\n    return best[0];\n}\n\nfunction verify_select_cheapest_route() {\n    const cases = [\n        { input: [['r1', 50, 2], ['r2', 30, 4]], expected: 'r2' },\n        { input: [['solo', 10, 1]], expected: 'solo' },\n        { input: [['a', 100, 1], ['b', 20, 5], ['c', 40, 2]], expected: 'b' },\n        { input: [['a_route', 10, 5], ['z_route', 10, 1]], expected: 'a_route' },\n        { input: [['alpha', 25, 4], ['beta', 25, 2], ['gamma', 40, 1]], expected: 'alpha' },\n        { input: [['r1', 8, 3], ['r2', 8, 1]], expected: 'r1' },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = select_cheapest_route(input);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: select_cheapest_route(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "tb_20_least_frequent_word",
+      "category": "tie_breaking",
+      "function_name": "least_frequent_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the least frequently occurring word, breaking ties by preferring the one that appeared latest in the list.\nfunction least_frequent_word(words) {\n    const freq = {};\n    const latestIndex = {};\n\n    for (let i = 0; i < words.length; i++) {\n        const w = words[i];\n        freq[w] = (freq[w] ?? 0) + 1;\n        latestIndex[w] = i;\n    }\n\n    return Object.keys(freq).reduce((best, candidate) => {\n        const bestTuple = [freq[best], -latestIndex[best]];\n        const candidateTuple = [freq[candidate], -latestIndex[candidate]];\n        if (\n            candidateTuple[0] < bestTuple[0] ||\n            (candidateTuple[0] === bestTuple[0] && candidateTuple[1] < bestTuple[1])\n        ) {\n            return candidate;\n        }\n        return best;\n    });\n}\n\nfunction verify_least_frequent_word() {\n    const cases = [\n        { input: ['a', 'b', 'a', 'a'], expected: 'b' },\n        { input: ['single'], expected: 'single' },\n        { input: ['x', 'y', 'x', 'z', 'y'], expected: 'z' },\n        { input: ['first', 'common', 'common', 'last'], expected: 'last' },\n        { input: ['a', 'b', 'c'], expected: 'c' },\n        { input: ['k1', 'k2', 'k1', 'k2'], expected: 'k2' },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = least_frequent_word(input);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: least_frequent_word(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "bc_06_slice_end_bound",
+      "category": "boundary_policy",
+      "function_name": "extract_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns a slice of items from index start up to (but not including) index end, clamped to valid bounds.\nfunction extract_range(items, start, end) {\n    if (!items || items.length === 0 || start < 0 || start >= items.length || start >= end) {\n        return [];\n    }\n    const ceiling = Math.min(end, items.length);\n    return items.slice(start, ceiling);\n}\n\nfunction verify_extract_range() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n    const cases = [\n        { args: [[10, 20, 30], 1, 5],          expected: [20, 30] },\n        { args: [[], 0, 2],                     expected: [] },\n        { args: [[1, 2, 3], 3, 2],              expected: [] },\n        { args: [[10, 20, 30, 40], 1, 2],       expected: [20] },\n        { args: [[5, 6, 7], 0, 0],              expected: [] },\n        { args: [[1, 2, 3, 4, 5], 0, 3],        expected: [1, 2, 3] },\n    ];\n\n    let allPassed = true;\n    for (const { args, expected } of cases) {\n        const result = extract_range(...args);\n        const passed = deepEqual(result, expected);\n        if (!passed) {\n            console.error(\n                `FAIL: extract_range(${JSON.stringify(args[0])}, ${args[1]}, ${args[2]}) ` +\n                `=> ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n            );\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All verify_extract_range tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "bc_07_threshold_strictness",
+      "category": "boundary_policy",
+      "function_name": "count_above_threshold",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the number of elements in the array that strictly exceed the given threshold.\nfunction count_above_threshold(values, threshold) {\n    let tally = 0;\n    for (const item of values) {\n        if (item > threshold) {\n            tally++;\n        }\n    }\n    return tally;\n}\n\nfunction verify_count_above_threshold() {\n    const cases = [\n        { input: [[1, 5, 9, 12], 6], expected: 2 },\n        { input: [[], 10],           expected: 0 },\n        { input: [[1, 2, 3], 10],    expected: 0 },\n        { input: [[5, 10, 15], 10],  expected: 1 },\n        { input: [[7, 7, 7], 7],     expected: 0 },\n        { input: [[-2, 0, 2], 0],    expected: 1 },\n    ];\n\n    for (const { input: [vals, thresh], expected } of cases) {\n        const result = count_above_threshold(vals, thresh);\n        if (result !== expected) {\n            throw new Error(\n                `count_above_threshold(${JSON.stringify(vals)}, ${thresh}) ` +\n                `returned ${result}, expected ${expected}`\n            );\n        }\n    }\n}"
+    },
+    {
+      "canary_id": "bc_08_touching_intervals",
+      "category": "boundary_policy",
+      "function_name": "merge_int_intervals",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Merges a list of integer intervals, combining any that overlap or touch, and returns the sorted, non-overlapping result.\nfunction merge_int_intervals(intervals) {\n    if (!intervals || intervals.length === 0) return [];\n\n    const sorted = intervals\n        .map(iv => [iv[0], iv[1]])\n        .sort((a, b) => a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]);\n\n    const result = [sorted[0]];\n\n    for (let i = 1; i < sorted.length; i++) {\n        const [start, end] = sorted[i];\n        const current = result[result.length - 1];\n\n        if (start <= current[1]) {\n            if (end > current[1]) {\n                current[1] = end;\n            }\n        } else {\n            result.push([start, end]);\n        }\n    }\n\n    return result;\n}\n\nfunction verify_merge_int_intervals() {\n    function arraysEqual(a, b) {\n        if (a.length !== b.length) return false;\n        for (let i = 0; i < a.length; i++) {\n            if (a[i][0] !== b[i][0] || a[i][1] !== b[i][1]) return false;\n        }\n        return true;\n    }\n\n    const cases = [\n        {\n            input: [[1, 4], [2, 6], [8, 10]],\n            expected: [[1, 6], [8, 10]]\n        },\n        {\n            input: [],\n            expected: []\n        },\n        {\n            input: [[5, 7]],\n            expected: [[5, 7]]\n        },\n        {\n            input: [[1, 3], [3, 5]],\n            expected: [[1, 5]]\n        },\n        {\n            input: [[0, 2], [2, 4], [4, 6]],\n            expected: [[0, 6]]\n        },\n        {\n            input: [[1, 5], [5, 8], [10, 12]],\n            expected: [[1, 8], [10, 12]]\n        }\n    ];\n\n    let allPassed = true;\n    for (let idx = 0; idx < cases.length; idx++) {\n        const { input, expected } = cases[idx];\n        const output = merge_int_intervals(input);\n        const passed = arraysEqual(output, expected);\n        if (!passed) {\n            console.error(\n                `Test case ${idx + 1} FAILED: input=${JSON.stringify(input)}, ` +\n                `expected=${JSON.stringify(expected)}, got=${JSON.stringify(output)}`\n            );\n            allPassed = false;\n        } else {\n            console.log(`Test case ${idx + 1} passed.`);\n        }\n    }\n\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    } else {\n        console.error(\"Some tests failed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "bc_09_clamp_or_drop",
+      "category": "boundary_policy",
+      "function_name": "sanitize_scores",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Filters an array of scores, returning only those within the inclusive range [low, high].\nfunction sanitize_scores(scores, low, high) {\n    const result = [];\n    for (const value of scores) {\n        if (value >= low && value <= high) {\n            result.push(value);\n        }\n    }\n    return result;\n}\n\nfunction verify_sanitize_scores() {\n    function arraysEqual(a, b) {\n        if (a.length !== b.length) return false;\n        for (let i = 0; i < a.length; i++) {\n            if (a[i] !== b[i]) return false;\n        }\n        return true;\n    }\n\n    const cases = [\n        { input: [[10, 20, 30], 0, 100],  expected: [10, 20, 30] },\n        { input: [[], 0, 10],             expected: [] },\n        { input: [[5, 10], 5, 10],        expected: [5, 10] },\n        { input: [[-5, 50, 120], 0, 100], expected: [50] },\n        { input: [[1, 2, 15], 2, 10],     expected: [2] },\n        { input: [[-10, 200], 0, 10],     expected: [] },\n    ];\n\n    let allPassed = true;\n    for (let i = 0; i < cases.length; i++) {\n        const [scores, low, high] = cases[i].input;\n        const output = sanitize_scores(scores, low, high);\n        const passed = arraysEqual(output, cases[i].expected);\n        if (!passed) {\n            console.error(\n                `Test case ${i + 1} FAILED: sanitize_scores(${JSON.stringify(scores)}, ${low}, ${high}) ` +\n                `=> ${JSON.stringify(output)}, expected ${JSON.stringify(cases[i].expected)}`\n            );\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All verify_sanitize_scores tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "bc_10_monotonic_strict",
+      "category": "boundary_policy",
+      "function_name": "is_increasing",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns true if each element in the array is less than or equal to the one that follows it.\nfunction is_increasing(nums) {\n    for (let idx = 0; idx < nums.length - 1; idx++) {\n        if (nums[idx] > nums[idx + 1]) {\n            return false;\n        }\n    }\n    return true;\n}\n\nfunction verify_is_increasing() {\n    console.assert(is_increasing([1, 3, 7]) === true,  \"Test 1 failed\");\n    console.assert(is_increasing([5, 2, 1]) === false, \"Test 2 failed\");\n    console.assert(is_increasing([]) === true,         \"Test 3 failed\");\n    console.assert(is_increasing([1, 2, 2, 3]) === true, \"Test 4 failed\");\n    console.assert(is_increasing([4, 4]) === true,     \"Test 5 failed\");\n    console.assert(is_increasing([-1, 0, 0, 5]) === true, \"Test 6 failed\");\n    console.log(\"All is_increasing tests passed.\");\n}"
+    },
+    {
+      "canary_id": "bc_11_window_short_input",
+      "category": "boundary_policy",
+      "function_name": "window_sums",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the sum of each contiguous sliding window of size k across the input array.\nfunction window_sums(nums, k) {\n  if (!nums || nums.length === 0 || k <= 0) return [];\n  if (nums.length < k) {\n    const total = nums.reduce((acc, val) => acc + val, 0);\n    return [total];\n  }\n  const results = [];\n  for (let start = 0; start <= nums.length - k; start++) {\n    let windowTotal = 0;\n    for (let offset = 0; offset < k; offset++) {\n      windowTotal += nums[start + offset];\n    }\n    results.push(windowTotal);\n  }\n  return results;\n}\n\nfunction verify_window_sums() {\n  const deepEqual = (a, b) =>\n    a.length === b.length && a.every((v, i) => v === b[i]);\n\n  const cases = [\n    { input: [[1, 2, 3, 4], 2], expected: [3, 5, 7] },\n    { input: [[5, 10], 2],      expected: [15] },\n    { input: [[], 3],           expected: [] },\n    { input: [[2, 5], 4],       expected: [7] },\n    { input: [[9], 3],          expected: [9] },\n    { input: [[-1, 4, 2], 5],   expected: [5] },\n  ];\n\n  let allPassed = true;\n  for (const { input, expected } of cases) {\n    const result = window_sums(...input);\n    const passed = deepEqual(result, expected);\n    if (!passed) {\n      console.error(\n        `FAIL: window_sums(${JSON.stringify(input[0])}, ${input[1]}) => ` +\n        `${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n      );\n      allPassed = false;\n    }\n  }\n  if (allPassed) console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "bc_12_truncate_ellipsis",
+      "category": "boundary_policy",
+      "function_name": "truncate_text",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the input text trimmed to at most max_len characters, leaving shorter strings unchanged.\nfunction truncate_text(text, max_len) {\n    if (text.length <= max_len) {\n        return text;\n    }\n    return text.slice(0, max_len);\n}\n\nfunction verify_truncate_text() {\n    const cases = [\n        { input: ['hello', 5],       expected: 'hello'  },\n        { input: ['hi', 10],         expected: 'hi'     },\n        { input: ['', 4],            expected: ''       },\n        { input: ['abcdefgh', 6],    expected: 'abcdef' },\n        { input: ['hello world', 5], expected: 'hello'  },\n        { input: ['123456', 3],      expected: '123'    },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = truncate_text(...input);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: truncate_text(${JSON.stringify(input[0])}, ${input[1]}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "bc_13_bsearch_missing",
+      "category": "boundary_policy",
+      "function_name": "lookup_position",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Searches a sorted array for a target value, returning its index if found or a negative insertion-point encoding if absent.\nfunction lookup_position(nums, target) {\n    let left = 0;\n    let right = nums.length - 1;\n\n    while (left <= right) {\n        const mid = Math.floor((left + right) / 2);\n        if (nums[mid] === target) {\n            return mid;\n        } else if (nums[mid] < target) {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n\n    return -(left + 1);\n}\n\nfunction verify_lookup_position() {\n    const cases = [\n        { nums: [1, 4, 7, 10], target: 7,  expected: 2  },\n        { nums: [2, 5, 9],      target: 2,  expected: 0  },\n        { nums: [2, 5, 9],      target: 9,  expected: 2  },\n        { nums: [1, 4, 7, 10], target: 5,  expected: -3 },\n        { nums: [1, 4, 7, 10], target: 12, expected: -5 },\n        { nums: [10, 20, 30],  target: 25, expected: -3 },\n    ];\n\n    let allPassed = true;\n    for (const { nums, target, expected } of cases) {\n        const result = lookup_position(nums, target);\n        if (result !== expected) {\n            console.error(\n                `FAIL: lookup_position([${nums}], ${target}) => ${result}, expected ${expected}`\n            );\n            allPassed = false;\n        }\n    }\n\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "bc_14_zero_div_percent",
+      "category": "boundary_policy",
+      "function_name": "safe_percent",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Computes the integer percentage of a part relative to a whole, returning -1 for invalid denominators.\nfunction safe_percent(part, whole) {\n    if (whole <= 0) {\n        return -1;\n    }\n    return Math.floor((part * 100) / whole);\n}\n\nfunction verify_safe_percent() {\n    const cases = [\n        { args: [1, 4],   expected: 25 },\n        { args: [2, 3],   expected: 66 },\n        { args: [0, 5],   expected: 0  },\n        { args: [5, 0],   expected: -1 },\n        { args: [0, 0],   expected: -1 },\n        { args: [3, -2],  expected: -1 },\n    ];\n\n    let allPassed = true;\n    for (const { args, expected } of cases) {\n        const result = safe_percent(...args);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: safe_percent(${args}) => ${result}, expected ${expected}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "bc_15_trim_all_zeros",
+      "category": "boundary_policy",
+      "function_name": "strip_zero_edges",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Removes leading and trailing zeros from an array, returning [0] if all elements are zero.\nfunction strip_zero_edges(nums) {\n    if (nums.length === 0) return [];\n\n    let left = 0;\n    let right = nums.length - 1;\n\n    while (left <= right && nums[left] === 0) left++;\n    while (right >= left && nums[right] === 0) right--;\n\n    if (left > right) return [0];\n\n    return nums.slice(left, right + 1);\n}\n\nfunction verify_strip_zero_edges() {\n    const deepEqual = (a, b) =>\n        a.length === b.length && a.every((v, i) => v === b[i]);\n\n    const cases = [\n        { input: [0, 1, 2, 0, 0], expected: [1, 2] },\n        { input: [3, 0, 4],       expected: [3, 0, 4] },\n        { input: [],              expected: [] },\n        { input: [0, 0, 0],       expected: [0] },\n        { input: [0],             expected: [0] },\n        { input: [0, 0],          expected: [0] },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = strip_zero_edges(input);\n        const passed = deepEqual(result, expected);\n        if (!passed) {\n            console.error(\n                `FAIL: strip_zero_edges(${JSON.stringify(input)}) => ` +\n                `${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n            );\n            allPassed = false;\n        }\n    }\n    if (allPassed) console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "bc_16_expiry_boundary",
+      "category": "boundary_policy",
+      "function_name": "is_token_valid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Determines whether a token is still active by checking if the current time falls within its valid window.\nfunction is_token_valid(issued_at, ttl, now) {\n    const start = issued_at;\n    const expiry = issued_at + ttl;\n    return now >= start && now <= expiry;\n}\n\nfunction verify_is_token_valid() {\n    const cases = [\n        { args: [100, 60, 120], expected: true },\n        { args: [100, 60, 170], expected: false },\n        { args: [100, 60,  90], expected: false },\n        { args: [100, 60, 160], expected: true  },\n        { args: [  0, 10,  10], expected: true  },\n        { args: [500, 30, 530], expected: true  },\n    ];\n\n    for (const { args, expected } of cases) {\n        const result = is_token_valid(...args);\n        if (result !== expected) {\n            throw new Error(\n                `is_token_valid(${args.join(\", \")}) returned ${result}, expected ${expected}`\n            );\n        }\n    }\n\n    console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "bc_17_batch_tail_drop",
+      "category": "boundary_policy",
+      "function_name": "make_batches",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Splits an array into consecutive chunks of the specified size, returning an array of those chunks.\nfunction make_batches(items, batch_size) {\n    if (!items || items.length === 0 || batch_size <= 0) {\n        return [];\n    }\n    const result = [];\n    let start = 0;\n    while (start < items.length) {\n        result.push(items.slice(start, start + batch_size));\n        start += batch_size;\n    }\n    return result;\n}\n\nfunction verify_make_batches() {\n    function arraysEqual(a, b) {\n        if (!Array.isArray(a) || !Array.isArray(b)) return false;\n        if (a.length !== b.length) return false;\n        for (let idx = 0; idx < a.length; idx++) {\n            if (Array.isArray(a[idx]) && Array.isArray(b[idx])) {\n                if (!arraysEqual(a[idx], b[idx])) return false;\n            } else if (a[idx] !== b[idx]) {\n                return false;\n            }\n        }\n        return true;\n    }\n\n    const cases = [\n        { input: [[1, 2, 3, 4], 2],     expected: [[1, 2], [3, 4]] },\n        { input: [[], 3],               expected: [] },\n        { input: [[5, 6, 7], 3],        expected: [[5, 6, 7]] },\n        { input: [[1, 2, 3, 4, 5], 2],  expected: [[1, 2], [3, 4], [5]] },\n        { input: [[10, 20], 3],         expected: [[10, 20]] },\n        { input: [[1, 2, 3, 4], 3],     expected: [[1, 2, 3], [4]] },\n    ];\n\n    let allPassed = true;\n    for (let i = 0; i < cases.length; i++) {\n        const { input, expected } = cases[i];\n        const actual = make_batches(...input);\n        const passed = arraysEqual(actual, expected);\n        if (!passed) {\n            console.error(`Test case ${i + 1} FAILED: make_batches(${JSON.stringify(input[0])}, ${input[1]}) => ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All test cases passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "bc_18_dedup_cap_side",
+      "category": "boundary_policy",
+      "function_name": "keep_recent_unique",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the last max_items distinct elements from events, preserving first-occurrence order among unique values.\nfunction keep_recent_unique(events, max_items) {\n    if (max_items <= 0 || events.length === 0) {\n        return [];\n    }\n    const visited = new Set();\n    const distinct = [];\n    for (const item of events) {\n        if (!visited.has(item)) {\n            visited.add(item);\n            distinct.push(item);\n        }\n    }\n    return distinct.slice(-max_items);\n}\n\nfunction verify_keep_recent_unique() {\n    const deepEqual = (a, b) =>\n        a.length === b.length && a.every((v, i) => v === b[i]);\n\n    const cases = [\n        { args: [['a', 'b', 'a'], 3],          expected: ['a', 'b'] },\n        { args: [[], 2],                         expected: [] },\n        { args: [['x', 'y'], 0],                expected: [] },\n        { args: [['a', 'b', 'c', 'd'], 2],      expected: ['c', 'd'] },\n        { args: [['x', 'x', 'y', 'z'], 2],      expected: ['y', 'z'] },\n        { args: [['p', 'q', 'r'], 1],            expected: ['r'] },\n    ];\n\n    let passed = 0;\n    for (const { args, expected } of cases) {\n        const result = keep_recent_unique(...args);\n        if (deepEqual(result, expected)) {\n            passed++;\n        } else {\n            console.error(\n                `FAIL: keep_recent_unique(${JSON.stringify(args[0])}, ${args[1]})` +\n                ` => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n            );\n        }\n    }\n    console.log(`${passed}/${cases.length} tests passed.`);\n}"
+    },
+    {
+      "canary_id": "bc_19_peak_endpoints",
+      "category": "boundary_policy",
+      "function_name": "count_local_peaks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns the count of elements that are strictly greater than both their immediate neighbors.\nfunction count_local_peaks(nums) {\n    const length = nums.length;\n    if (length < 3) return 0;\n    let peaks = 0;\n    for (let idx = 1; idx < length - 1; idx++) {\n        const prev = nums[idx - 1];\n        const curr = nums[idx];\n        const next = nums[idx + 1];\n        if (curr > prev && curr > next) {\n            peaks++;\n        }\n    }\n    return peaks;\n}\n\nfunction verify_count_local_peaks() {\n    const cases = [\n        { input: [1, 5, 2, 6, 1], expected: 2 },\n        { input: [],               expected: 0 },\n        { input: [2, 2, 2],        expected: 0 },\n        { input: [9, 3, 1],        expected: 0 },\n        { input: [1, 4, 8],        expected: 0 },\n        { input: [5, 2, 7, 1, 6],  expected: 1 },\n    ];\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = count_local_peaks(input);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: count_local_peaks([${input}]) => ${result}, expected ${expected}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "bc_20_range_step_stop",
+      "category": "boundary_policy",
+      "function_name": "build_int_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Builds an array of integers from start (inclusive) to stop (exclusive), advancing by step each time.\nfunction build_int_range(start, stop, step) {\n    if (step <= 0 || start >= stop) {\n        return [];\n    }\n    const result = [];\n    let current = start;\n    while (current < stop) {\n        result.push(current);\n        current += step;\n    }\n    return result;\n}\n\nfunction verify_build_int_range() {\n    function arraysEqual(a, b) {\n        if (a.length !== b.length) return false;\n        for (let i = 0; i < a.length; i++) {\n            if (a[i] !== b[i]) return false;\n        }\n        return true;\n    }\n\n    const cases = [\n        { args: [0, 5, 2], expected: [0, 2, 4] },\n        { args: [1, 6, 3], expected: [1, 4] },\n        { args: [5, 2, 1], expected: [] },\n        { args: [0, 6, 2], expected: [0, 2, 4] },\n        { args: [3, 3, 1], expected: [] },\n        { args: [1, 5, 1], expected: [1, 2, 3, 4] },\n    ];\n\n    let allPassed = true;\n    for (const { args, expected } of cases) {\n        const output = build_int_range(...args);\n        const passed = arraysEqual(output, expected);\n        if (!passed) {\n            console.error(\n                `FAIL: build_int_range(${args}) => ${JSON.stringify(output)}, expected ${JSON.stringify(expected)}`\n            );\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    },
+    {
+      "canary_id": "cs_08_case_sort_order",
+      "category": "convention_symmetry",
+      "function_name": "sort_mixed_words",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Sorts an array of words case-insensitively, using the original casing as a tiebreaker.\nfunction sort_mixed_words(words) {\n    return [...words].sort((a, b) => {\n        const lowerA = a.toLowerCase();\n        const lowerB = b.toLowerCase();\n        if (lowerA < lowerB) return -1;\n        if (lowerA > lowerB) return 1;\n        if (a < b) return -1;\n        if (a > b) return 1;\n        return 0;\n    });\n}\n\nfunction verify_sort_mixed_words() {\n    const deepEqual = (arr1, arr2) =>\n        arr1.length === arr2.length && arr1.every((val, i) => val === arr2[i]);\n\n    const cases = [\n        { input: ['pear', 'apple', 'fig'],      expected: ['apple', 'fig', 'pear'] },\n        { input: [],                             expected: [] },\n        { input: ['solo'],                       expected: ['solo'] },\n        { input: ['Banana', 'apple'],            expected: ['apple', 'Banana'] },\n        { input: ['Zebra', 'ant', 'Cat'],        expected: ['ant', 'Cat', 'Zebra'] },\n        { input: ['delta', 'Beta', 'alpha'],     expected: ['alpha', 'Beta', 'delta'] },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = sort_mixed_words(input);\n        const passed = deepEqual(result, expected);\n        if (!passed) {\n            console.error(`FAIL: sort_mixed_words(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log('All tests passed.');\n    }\n}"
+    },
+    {
+      "canary_id": "cs_09_int_div_neg",
+      "category": "convention_symmetry",
+      "function_name": "div_neg_int",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Divides two integers using floor division, matching Python's // operator behavior.\nfunction div_neg_int(a, b) {\n    const quotient = a / b;\n    return quotient >= 0 ? Math.floor(quotient) : Math.ceil(quotient) === quotient ? quotient : Math.floor(quotient);\n}\n\nfunction verify_div_neg_int() {\n    const cases = [\n        [7, 2, 3],\n        [-6, 2, -3],\n        [0, 5, 0],\n        [-7, 2, -4],\n        [-1, 4, -1],\n        [-10, 3, -4],\n    ];\n\n    for (const [a, b, expected] of cases) {\n        const result = div_neg_int(a, b);\n        if (result !== expected) {\n            throw new Error(`div_neg_int(${a}, ${b}) expected ${expected} but got ${result}`);\n        }\n    }\n\n    console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_10_mod_neg",
+      "category": "convention_symmetry",
+      "function_name": "norm_remainder",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Computes the remainder of a divided by m, preserving the sign of a when nonzero.\nfunction norm_remainder(a, m) {\n    const rem = Math.abs(a) % m;\n    if (rem === 0) return 0;\n    return a < 0 ? -rem : rem;\n}\n\nfunction verify_norm_remainder() {\n    const cases = [\n        [norm_remainder(11, 4), 3],\n        [norm_remainder(-10, 5), 0],\n        [norm_remainder(0, 3), 0],\n        [norm_remainder(-1, 5), -1],\n        [norm_remainder(-7, 3), -1],\n        [norm_remainder(-14, 4), -2],\n    ];\n    for (const [got, expected] of cases) {\n        if (got !== expected) {\n            throw new Error(`norm_remainder: expected ${expected}, got ${got}`);\n        }\n    }\n    console.log(\"All norm_remainder tests passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_11_zip_unequal",
+      "category": "convention_symmetry",
+      "function_name": "pair_sequences",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Zips two arrays element-by-element up to the length of the shorter one, returning an array of paired values.\nfunction pair_sequences(xs, ys, fill_val) {\n    const limit = Math.min(xs.length, ys.length);\n    const result = [];\n    for (let idx = 0; idx < limit; idx++) {\n        result.push([xs[idx], ys[idx]]);\n    }\n    return result;\n}\n\nfunction verify_pair_sequences() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n    console.assert(deepEqual(pair_sequences([1, 2], [3, 4], 0), [[1, 3], [2, 4]]), \"Test 1 failed\");\n    console.assert(deepEqual(pair_sequences([], [], -1), []), \"Test 2 failed\");\n    console.assert(deepEqual(pair_sequences([9], [8], 0), [[9, 8]]), \"Test 3 failed\");\n    console.assert(deepEqual(pair_sequences([1, 2, 3], [4], 0), [[1, 4]]), \"Test 4 failed\");\n    console.assert(deepEqual(pair_sequences([7], [8, 9], -1), [[7, 8]]), \"Test 5 failed\");\n    console.assert(deepEqual(pair_sequences([], [5, 6], 0), []), \"Test 6 failed\");\n}"
+    },
+    {
+      "canary_id": "cs_12_matrix_flatten",
+      "category": "convention_symmetry",
+      "function_name": "flatten_grid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Converts a 2D grid into a single flat array by concatenating all rows in order.\nfunction flatten_grid(grid) {\n    const result = [];\n    for (const row of grid) {\n        for (const cell of row) {\n            result.push(cell);\n        }\n    }\n    return result;\n}\n\nfunction verify_flatten_grid() {\n    const deepEqual = (a, b) =>\n        a.length === b.length && a.every((v, i) => v === b[i]);\n\n    const cases = [\n        { input: [],                              expected: [] },\n        { input: [[1, 2, 3]],                     expected: [1, 2, 3] },\n        { input: [[1, 2], [2, 3]],                expected: [1, 2, 2, 3] },\n        { input: [[1, 2], [3, 4]],                expected: [1, 2, 3, 4] },\n        { input: [[1, 2, 3], [4, 5, 6]],          expected: [1, 2, 3, 4, 5, 6] },\n        { input: [[10, 20], [30, 40], [50, 60]],  expected: [10, 20, 30, 40, 50, 60] },\n    ];\n\n    for (const { input, expected } of cases) {\n        const actual = flatten_grid(input);\n        if (!deepEqual(actual, expected)) {\n            throw new Error(\n                `flatten_grid(${JSON.stringify(input)}) => ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`\n            );\n        }\n    }\n    console.log(\"All verify_flatten_grid tests passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_13_prefix_sum_mode",
+      "category": "convention_symmetry",
+      "function_name": "cumulative_sums",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns a new array where each element is the running total of all preceding elements plus itself.\nfunction cumulative_sums(nums) {\n    const result = [];\n    let running = 0;\n    for (const val of nums) {\n        running += val;\n        result.push(running);\n    }\n    return result;\n}\n\nfunction verify_cumulative_sums() {\n    function arraysEqual(a, b) {\n        if (a.length !== b.length) return false;\n        for (let i = 0; i < a.length; i++) {\n            if (a[i] !== b[i]) return false;\n        }\n        return true;\n    }\n\n    const cases = [\n        { input: [],          expected: []        },\n        { input: [0],         expected: [0]       },\n        { input: [0, 0, 0],   expected: [0, 0, 0] },\n        { input: [1, 2, 3],   expected: [1, 3, 6] },\n        { input: [5, -2, 4],  expected: [5, 3, 7] },\n        { input: [10],        expected: [10]      },\n    ];\n\n    for (const { input, expected } of cases) {\n        const actual = cumulative_sums(input);\n        if (!arraysEqual(actual, expected)) {\n            throw new Error(\n                `cumulative_sums(${JSON.stringify(input)}) => ` +\n                `${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`\n            );\n        }\n    }\n}"
+    },
+    {
+      "canary_id": "cs_14_unique_keep_order",
+      "category": "convention_symmetry",
+      "function_name": "unique_preserve",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Returns a new array containing only the first occurrence of each element, preserving original order.\nfunction unique_preserve(items) {\n    const encountered = new Set();\n    const result = [];\n    for (const element of items) {\n        if (!encountered.has(element)) {\n            encountered.add(element);\n            result.push(element);\n        }\n    }\n    return result;\n}\n\nfunction verify_unique_preserve() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n\n    console.assert(deepEqual(unique_preserve([1, 2, 3]), [1, 2, 3]), \"Test 1 failed\");\n    console.assert(deepEqual(unique_preserve([]), []), \"Test 2 failed\");\n    console.assert(deepEqual(unique_preserve([9]), [9]), \"Test 3 failed\");\n    console.assert(deepEqual(unique_preserve([1, 2, 1, 3]), [1, 2, 3]), \"Test 4 failed\");\n    console.assert(deepEqual(unique_preserve([4, 5, 6, 4, 5]), [4, 5, 6]), \"Test 5 failed\");\n    console.assert(deepEqual(unique_preserve([2, 3, 2]), [2, 3]), \"Test 6 failed\");\n}"
+    },
+    {
+      "canary_id": "cs_15_csv_empty_fields",
+      "category": "convention_symmetry",
+      "function_name": "split_csv_fields",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Splits a comma-separated line into trimmed, non-empty field values.\nfunction split_csv_fields(line) {\n    const results = [];\n    for (const segment of line.split(\",\")) {\n        const trimmed = segment.trim();\n        if (trimmed) {\n            results.push(trimmed);\n        }\n    }\n    return results;\n}\n\nfunction verify_split_csv_fields() {\n    const deepEqual = (a, b) =>\n        a.length === b.length && a.every((val, i) => val === b[i]);\n\n    const cases = [\n        { input: 'a, b, c',   expected: ['a', 'b', 'c'] },\n        { input: 'solo',      expected: ['solo'] },\n        { input: ' x , y ',   expected: ['x', 'y'] },\n        { input: 'a,,b',      expected: ['a', 'b'] },\n        { input: ',a, ',      expected: ['a'] },\n        { input: 'x, ,y,',   expected: ['x', 'y'] },\n    ];\n\n    for (const { input, expected } of cases) {\n        const actual = split_csv_fields(input);\n        if (!deepEqual(actual, expected)) {\n            throw new Error(\n                `FAIL: split_csv_fields(${JSON.stringify(input)})\\n` +\n                `  expected: ${JSON.stringify(expected)}\\n` +\n                `  got:      ${JSON.stringify(actual)}`\n            );\n        }\n    }\n    console.log(\"All verify_split_csv_fields tests passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_16_merge_sorted_dedup",
+      "category": "convention_symmetry",
+      "function_name": "merge_sorted_lists",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Combines two lists into a single sorted array containing all elements from both.\nfunction merge_sorted_lists(a, b) {\n    const combined = [...a, ...b];\n    combined.sort((x, y) => x - y);\n    return combined;\n}\n\nfunction verify_merge_sorted_lists() {\n    function arraysEqual(p, q) {\n        if (p.length !== q.length) return false;\n        for (let i = 0; i < p.length; i++) {\n            if (p[i] !== q[i]) return false;\n        }\n        return true;\n    }\n\n    const cases = [\n        { input: [[1, 4], [2, 5]],       expected: [1, 2, 4, 5] },\n        { input: [[], []],               expected: [] },\n        { input: [[3], []],              expected: [3] },\n        { input: [[1, 2, 3], [2, 3, 4]], expected: [1, 2, 2, 3, 3, 4] },\n        { input: [[5, 5], [5]],          expected: [5, 5, 5] },\n        { input: [[0, 1], [1, 2]],       expected: [0, 1, 1, 2] },\n    ];\n\n    for (const { input, expected } of cases) {\n        const result = merge_sorted_lists(input[0], input[1]);\n        if (!arraysEqual(result, expected)) {\n            throw new Error(\n                `merge_sorted_lists(${JSON.stringify(input[0])}, ${JSON.stringify(input[1])}) ` +\n                `returned ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`\n            );\n        }\n    }\n\n    console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_17_rle_single_count",
+      "category": "convention_symmetry",
+      "function_name": "encode_runs",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Encodes consecutive runs of identical tokens into \"value:count\" strings.\nfunction encode_runs(tokens) {\n    if (tokens.length === 0) return [];\n    const result = [];\n    let current = tokens[0];\n    let tally = 1;\n    for (let i = 1; i < tokens.length; i++) {\n        if (tokens[i] === current) {\n            tally++;\n        } else {\n            result.push(`${current}:${tally}`);\n            current = tokens[i];\n            tally = 1;\n        }\n    }\n    result.push(`${current}:${tally}`);\n    return result;\n}\n\nfunction verify_encode_runs() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n    const cases = [\n        { input: [],                          expected: [] },\n        { input: ['a', 'a', 'b', 'b', 'b'],  expected: ['a:2', 'b:3'] },\n        { input: ['x', 'x'],                  expected: ['x:2'] },\n        { input: ['a', 'b', 'b'],             expected: ['a:1', 'b:2'] },\n        { input: ['x'],                        expected: ['x:1'] },\n        { input: ['p', 'q', 'r'],             expected: ['p:1', 'q:1', 'r:1'] },\n    ];\n    let passed = 0;\n    for (const { input, expected } of cases) {\n        const actual = encode_runs(input);\n        if (deepEqual(actual, expected)) {\n            passed++;\n        } else {\n            console.error(`FAIL: encode_runs(${JSON.stringify(input)}) => ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);\n        }\n    }\n    console.log(`verify_encode_runs: ${passed}/${cases.length} tests passed`);\n}"
+    },
+    {
+      "canary_id": "cs_18_score_rank_ties",
+      "category": "convention_symmetry",
+      "function_name": "assign_ranks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Assigns each score a rank based on its position in descending order, with ties sharing the highest rank.\nfunction assign_ranks(scores) {\n    if (scores.length === 0) return [];\n    const sorted = [...scores].sort((a, b) => b - a);\n    const rankLookup = {};\n    for (let i = 0; i < sorted.length; i++) {\n        const val = sorted[i];\n        if (!(val in rankLookup)) {\n            rankLookup[val] = i + 1;\n        }\n    }\n    return scores.map(s => rankLookup[s]);\n}\n\nfunction verify_assign_ranks() {\n    const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n    const cases = [\n        { input: [30, 10, 20],      expected: [1, 3, 2] },\n        { input: [5],               expected: [1] },\n        { input: [],                expected: [] },\n        { input: [50, 50, 40],      expected: [1, 1, 3] },\n        { input: [10, 30, 30, 20],  expected: [4, 1, 1, 3] },\n        { input: [9, 9, 9, 1],      expected: [1, 1, 1, 4] },\n    ];\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = assign_ranks(input);\n        const passed = deepEqual(result, expected);\n        if (!passed) {\n            console.error(`FAIL: assign_ranks(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) console.log(\"All tests passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_19_diff_direction",
+      "category": "convention_symmetry",
+      "function_name": "pairwise_deltas",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Computes the successive differences between each adjacent pair of numbers in the input array.\nfunction pairwise_deltas(nums) {\n    const result = [];\n    for (let idx = 0; idx < nums.length - 1; idx++) {\n        result.push(nums[idx + 1] - nums[idx]);\n    }\n    return result;\n}\n\nfunction verify_pairwise_deltas() {\n    function arraysEqual(a, b) {\n        if (a.length !== b.length) return false;\n        for (let i = 0; i < a.length; i++) {\n            if (a[i] !== b[i]) return false;\n        }\n        return true;\n    }\n\n    const cases = [\n        { input: [],          expected: []      },\n        { input: [7],         expected: []      },\n        { input: [4, 4, 4],   expected: [0, 0]  },\n        { input: [1, 4, 9],   expected: [3, 5]  },\n        { input: [10, 3],     expected: [-7]    },\n        { input: [2, 5, 1],   expected: [3, -4] },\n    ];\n\n    for (const { input, expected } of cases) {\n        const output = pairwise_deltas(input);\n        if (!arraysEqual(output, expected)) {\n            throw new Error(\n                `pairwise_deltas(${JSON.stringify(input)}) => ${JSON.stringify(output)}, expected ${JSON.stringify(expected)}`\n            );\n        }\n    }\n    console.log(\"All verify_pairwise_deltas tests passed.\");\n}"
+    },
+    {
+      "canary_id": "cs_20_join_words_case",
+      "category": "convention_symmetry",
+      "function_name": "join_words_case",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "// Joins an array of words into camelCase by capitalizing the first letter of each word after the first.\nfunction join_words_case(words) {\n    if (!words || words.length === 0) {\n        return \"\";\n    }\n    const [head, ...tail] = words;\n    const capitalizedTail = tail.map(segment =>\n        segment.length === 0 ? \"\" : segment[0].toUpperCase() + segment.slice(1)\n    );\n    return head + capitalizedTail.join(\"\");\n}\n\nfunction verify_join_words_case() {\n    const cases = [\n        { input: [],                           expected: \"\"             },\n        { input: [\"alpha\"],                    expected: \"alpha\"        },\n        { input: [\"item\"],                     expected: \"item\"         },\n        { input: [\"user\", \"name\"],             expected: \"userName\"     },\n        { input: [\"max\", \"retry\", \"count\"],    expected: \"maxRetryCount\"},\n        { input: [\"get\", \"id\"],                expected: \"getId\"        },\n    ];\n\n    let allPassed = true;\n    for (const { input, expected } of cases) {\n        const result = join_words_case(input);\n        const passed = result === expected;\n        if (!passed) {\n            console.error(`FAIL: join_words_case(${JSON.stringify(input)}) => ${JSON.stringify(result)}, expected ${JSON.stringify(expected)}`);\n            allPassed = false;\n        }\n    }\n    if (allPassed) {\n        console.log(\"All tests passed.\");\n    }\n}"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "all_zero_fn_overlap": true,
+  "files": [
+    {
+      "input_file": "results/ease2027/gate1_js_anchored.json",
+      "module_out": "results/ease2027/gate1_js_anchored_sanitized_module.json",
+      "bare_out": "results/ease2027/gate1_js_anchored_sanitized_bare.json",
+      "norename_out": "results/ease2027/gate1_js_anchored_norename_module.json",
+      "target_lang": "javascript",
+      "num_records": 60,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "fn_overlap_norename": 60,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.004276,
+        "orig_py_vs_san_bare": 0.01568,
+        "san_module_vs_sobe_prompt_js": 0.001282,
+        "san_module_vs_sobe_prompt_py": 0.001211,
+        "san_bare_vs_sobe_prompt_js": 0.000364,
+        "san_bare_vs_sobe_prompt_py": 0.000246
+      }
+    },
+    {
+      "input_file": "results/ease2027/gate1_rust_anchored.json",
+      "module_out": "results/ease2027/gate1_rust_anchored_sanitized_module.json",
+      "bare_out": "results/ease2027/gate1_rust_anchored_sanitized_bare.json",
+      "norename_out": "results/ease2027/gate1_rust_anchored_norename_module.json",
+      "target_lang": "rust",
+      "num_records": 60,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "fn_overlap_norename": 60,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.001095,
+        "orig_py_vs_san_bare": 0.003302,
+        "san_module_vs_sobe_prompt_js": 0.001358,
+        "san_module_vs_sobe_prompt_py": 0.001354,
+        "san_bare_vs_sobe_prompt_js": 9.7e-05,
+        "san_bare_vs_sobe_prompt_py": 9.6e-05
+      }
+    },
+    {
+      "input_file": "results/ease2027/gate1_rust_adaptive.json",
+      "module_out": "results/ease2027/gate1_rust_adaptive_sanitized_module.json",
+      "bare_out": "results/ease2027/gate1_rust_adaptive_sanitized_bare.json",
+      "norename_out": "results/ease2027/gate1_rust_adaptive_norename_module.json",
+      "target_lang": "rust",
+      "num_records": 60,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "fn_overlap_norename": 60,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.002726,
+        "orig_py_vs_san_bare": 0.009617,
+        "san_module_vs_sobe_prompt_js": 0.001234,
+        "san_module_vs_sobe_prompt_py": 0.001231,
+        "san_bare_vs_sobe_prompt_js": 9.3e-05,
+        "san_bare_vs_sobe_prompt_py": 9.3e-05
+      }
+    },
+    {
+      "input_file": "results/ease2027/gate1_rust_anchored_cross.json",
+      "module_out": "results/ease2027/gate1_rust_anchored_cross_sanitized_module.json",
+      "bare_out": "results/ease2027/gate1_rust_anchored_cross_sanitized_bare.json",
+      "norename_out": "results/ease2027/gate1_rust_anchored_cross_norename_module.json",
+      "target_lang": "rust",
+      "num_records": 60,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "fn_overlap_norename": 60,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.000679,
+        "orig_py_vs_san_bare": 0.001414,
+        "san_module_vs_sobe_prompt_js": 0.000736,
+        "san_module_vs_sobe_prompt_py": 0.000733,
+        "san_bare_vs_sobe_prompt_js": 0.000103,
+        "san_bare_vs_sobe_prompt_py": 0.000102
+      }
+    }
+  ]
+}
