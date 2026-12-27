@@ -5,7 +5,7 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=\linewidth, height=6.4cm,
+  width=\linewidth, height=5.4cm,
   xmin=-0.011, xmax=0.039,
   ymin=-0.75, ymax=9.65,
   xlabel={Signed Mean Log-Prob Margin $\Delta\mathrm{LP}$ (95\% CI)},
@@ -54,7 +54,7 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=0.95\linewidth, height=6.4cm,
+  width=0.95\linewidth, height=5.4cm,
   ybar=1.5pt, bar width=6.5pt,
   ymin=0, ymax=0.148,
   enlarge x limits=0.20,
@@ -92,6 +92,6 @@
 \end{tikzpicture}
 \end{minipage}%
 }
-\caption{Gray-box log-probability auditing across all four model axes ($N=60$). \textbf{(a)} Idealized Oracle controls (green circles; \texttt{alias} for Ax1/Ax4, \texttt{orig} for Ax2/Ax3) uncover genuine cross-language functional transfer across DeepSeek-6.7B, Qwen-1.5B Full-FT, and Axis 1 Bare/Cross Rust, whereas Public-Base Shrinkage (red squares) exhibits much wider confidence intervals. \textbf{(b)} Residual noise decomposition on Rust Module ($d=4$): Shrinkage cuts prior noise $2.0$--$3.5\times$ relative to Standalone, but hits a \emph{Background-Drift Noise Floor} $1.5\times$--$3.4\times$ higher than Oracle $\sigma$.}
+\caption{Gray-box log-probability auditing across all four model axes ($N=60$). \textbf{(a)} Idealized Oracle controls (green circles; \texttt{alias} for Ax1/Ax4, \texttt{orig} for Ax2/Ax3) uncover genuine cross-language functional transfer across DeepSeek-6.7B, Qwen-1.5B Full-FT, and Axis 1 Bare/Cross Rust, whereas Public-Base Shrinkage (red squares) exhibits much wider confidence intervals. \textbf{(b)} Residual noise decomposition on Rust Module ($d=4$, \texttt{orig} query in Table~\ref{tab:noise_floor}): Shrinkage cuts prior std $\sigma$ $2.1\times$--$3.4\times$ relative to Standalone, but hits a \emph{Background-Drift Noise Floor} $1.5\times$--$3.4\times$ higher than Oracle $\sigma$.}
 \label{fig:four_axis}
 \end{figure*}
