@@ -7,7 +7,7 @@
     "convention_symmetry": 20
   },
   "aliases_verified": 60,
-  "rustc_stubs_typechecked": 0,
+  "rustc_stubs_typechecked": 60,
   "mini_repos_verified": [
     "core_compat",
     "data_ops",
