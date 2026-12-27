@@ -1,0 +1,18 @@
+================ STAGE 0: VERIFY 60 CANARIES & RUST HARNESS ================
+============================================================================
+STEP 0 (EASE 2027 FULL PAPER): VERIFYING 60 SYMMETRIC CANARIES (20/20/20)
+============================================================================
+[PASS] All 60/60 canaries verified (A & B pass common tests and separate cleanly).
+       - tie_breaking          : 20 canaries
+       - boundary_policy       : 20 canaries
+       - convention_symmetry   : 20 canaries
+[INFO] rustc detected — compiling generated Rust harness stubs for all 60 canaries...
+[PASS] rustc typecheck passed on 60/60 generated harnesses!
+[PASS] Mini-repo 'core_compat' unit tests passed.
+[PASS] Mini-repo 'data_ops' unit tests passed.
+[PASS] Mini-repo 'fin_alloc' unit tests passed.
+[PASS] Mini-repo 'stats_core' unit tests passed.
+[PASS] Mini-repo 'text_sched' unit tests passed.
+[PASS] Mini-repo 'time_ops' unit tests passed.
+[CHECK] Empirical Null FPR (N=60, M=32, 70/30 bias): {'fpr_at_0.05': 0.07, 'fpr_at_0.01': 0.0125}
+[DONE] Saved Step 0 verification report to /home/ubuntu/Laundered_Code_Audits/results/ease2027/step0_verification_60.json
