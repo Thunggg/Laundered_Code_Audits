@@ -13,7 +13,7 @@
 \node[panel title] at (12.98,1.76) {Owner Auditor};
 \draw[flow] (author.east) -- node[flow label,above] {release} (rewrite.west);
 \draw[adversarial] (rewrite.east) -- node[flow label,above] {code} (train.west);
-\draw[verification] (train.east) -- node[flow label,above] {SOBE / Log-Prob} node[flow label,below] {\scriptsize $+ M_B$ / $M_C$} (audit.west);
+\draw[verification] (train.east) -- node[flow label,above,yshift=2pt] {SOBE / Log-Prob} node[flow label,below,yshift=-2pt] {\scriptsize $+ M_B$ / $M_C$} (audit.west);
 \end{tikzpicture}
 \caption{\textbf{End-to-end threat model and auditing pipeline ($N=60$ symmetric canaries).} Solid arrows denote public source release, dotted arrows denote cross-language laundering into diluted continual training (\texttt{the-stack-smol} + \texttt{Magicoder}), and dashed arrows denote black-box SOBE or gray-box log-probability auditing calibrated against a public base $M_B$ (or idealized Oracle clean control $M_C$). Dashed enclosures mark owner-private artifacts ($\mathbf{b}$ and tests).}
 \label{fig:pipeline}

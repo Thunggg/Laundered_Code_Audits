@@ -168,13 +168,6 @@
   pages     = {2006--2017}
 }
 
-@inproceedings{zheng2023judging,
-  author    = {Lianmin Zheng and Wei-Lin Chiang and Ying Sheng and Siyuan Zhuang and Zhanghao Wu and Yonghao Zhuang and Zi Lin and Zhuohan Li and Dacheng Li and Eric P. Xing and Hao Zhang and Joseph E. Gonzalez and Ion Stoica},
-  title     = {Judging {LLM}-as-a-Judge with {MT}-Bench and Chatbot Arena},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2023}
-}
-
 @book{good2005permutation,
   author    = {Phillip I. Good},
   title     = {Permutation, Parametric, and Bootstrap Tests of Hypotheses},
@@ -188,4 +181,249 @@
   title     = {Experimentation in Software Engineering},
   publisher = {Springer},
   year      = {2012}
+}
+
+
+% =============================================================================
+% GROUP 1: Code Memorization, Cloning & Semantic Equivalence (6 papers)
+% =============================================================================
+@inproceedings{al-kaswan2024traces,
+  author    = {Ali Al-Kaswan and Maliheh Izadi and Arie van Deursen},
+  title     = {Traces of Memorisation in Large Language Models for Code},
+  booktitle = {Proceedings of the 46th IEEE/ACM International Conference on Software Engineering (ICSE)},
+  year      = {2024},
+  pages     = {944--955},
+  doi       = {10.1145/3597503.3639133}
+}
+
+@inproceedings{ciniselli2022extent,
+  author    = {Matteo Ciniselli and Luca Pascarella and Gabriele Bavota},
+  title     = {To What Extent Do Deep Learning-based Code Recommenders Generate Predictions by Cloning Code from the Training Set?},
+  booktitle = {Proceedings of the 19th International Conference on Mining Software Repositories (MSR)},
+  year      = {2022}
+}
+
+@inproceedings{allamanis2019adverse,
+  author    = {Miltiadis Allamanis},
+  title     = {The Adverse Effects of Code Duplication in Machine Learning Models of Code},
+  booktitle = {Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software (Onward!)},
+  year      = {2019}
+}
+
+@article{lopes2017dejavu,
+  author    = {Cristina V. Lopes and Petr Maj and Pedro Martins and Vaibhav Saini and Di Yang and Jakub Zitny and Hitesh Sajnani and Jan Vitek},
+  title     = {D{\'e}j{\`a}Vu: A Map of Code Duplicates on {GitHub}},
+  journal   = {Proceedings of the ACM on Programming Languages (OOPSLA)},
+  volume    = {1},
+  number    = {OOPSLA},
+  year      = {2017}
+}
+
+@article{roy2009comparison,
+  author    = {Chanchal K. Roy and James R. Cordy and Rainer Koschke},
+  title     = {Comparison and Evaluation of Code Clone Detection Techniques and Tools: A Qualitative Approach},
+  journal   = {Science of Computer Programming},
+  volume    = {74},
+  number    = {7},
+  pages     = {470--495},
+  year      = {2009}
+}
+
+@inproceedings{svajlenko2014towards,
+  author    = {Jeffrey Svajlenko and Judith F. Islam and Iman Keivanloo and Chanchal K. Roy and Mohammad Mamun Mia},
+  title     = {Towards a Big Data Curated Benchmark of Inter-project Function Clones},
+  booktitle = {Proceedings of the 30th IEEE International Conference on Software Maintenance and Evolution (ICSME)},
+  year      = {2014}
+}
+
+% =============================================================================
+% GROUP 2: Membership Inference, Copyright Traps & Auditing Limits (13 papers)
+% =============================================================================
+@inproceedings{shokri2017membership,
+  author    = {Reza Shokri and Marco Stronati and Congzheng Song and Vitaly Shmatikov},
+  title     = {Membership Inference Attacks Against Machine Learning Models},
+  booktitle = {Proceedings of the 2017 IEEE Symposium on Security and Privacy (S\&P)},
+  year      = {2017}
+}
+
+@inproceedings{yeom2018privacy,
+  author    = {Samuel Yeom and Irene Giacomelli and Matt Fredrikson and Somesh Jha},
+  title     = {Privacy Risk in Machine Learning: Analyzing the Connection to Overfitting},
+  booktitle = {Proceedings of the 31st IEEE Computer Security Foundations Symposium (CSF)},
+  year      = {2018}
+}
+
+@inproceedings{mireshghallah2022quantifying,
+  author    = {Fatemehsadat Mireshghallah and Kartik Goyal and Archit Uniyal and Taylor Berg-Kirkpatrick and Reza Shokri},
+  title     = {Quantifying Privacy Risks of Masked Language Models Using Membership Inference Attacks},
+  booktitle = {Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year      = {2022}
+}
+
+@inproceedings{mattern2023membership,
+  author    = {Justus Mattern and Fatemehsadat Mireshghallah and Zhijing Jin and Bernhard Sch{\"o}lkopf and Mrinmaya Sachan and Taylor Berg-Kirkpatrick},
+  title     = {Membership Inference Attacks against Language Models via Neighbourhood Comparison},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2023},
+  year      = {2023}
+}
+
+@inproceedings{carlini2023quantifying,
+  author    = {Nicholas Carlini and Daphne Ippolito and Matthew Jagielski and Katherine Lee and Florian Tram{\`e}r and Chiyuan Zhang},
+  title     = {Quantifying Memorization Across Neural Language Models},
+  booktitle = {Proceedings of the Eleventh International Conference on Learning Representations (ICLR)},
+  year      = {2023}
+}
+
+@inproceedings{ippolito2023preventing,
+  author    = {Daphne Ippolito and Florian Tram{\`e}r and Milad Nasr and Chiyuan Zhang and Matthew Jagielski and Katherine Lee and Christopher A. Choquette-Choo and Nicholas Carlini},
+  title     = {Preventing Generation of Verbatim Memorization in Language Models Gives a False Sense of Privacy},
+  booktitle = {Proceedings of the 16th International Natural Language Generation Conference (INLG)},
+  year      = {2023}
+}
+
+@inproceedings{kandpal2022deduplicating,
+  author    = {Nikhil Kandpal and Eric Wallace and Colin Raffel},
+  title     = {Deduplicating Training Data Mitigates Privacy Risks in Language Models},
+  booktitle = {Proceedings of the 39th International Conference on Machine Learning (ICML)},
+  year      = {2022}
+}
+
+@inproceedings{lee2022deduplicating,
+  author    = {Katherine Lee and Daphne Ippolito and Andrew Nystrom and Chiyuan Zhang and Douglas Eck and Chris Callison-Burch and Nicholas Carlini},
+  title     = {Deduplicating Training Data Makes Language Models Better},
+  booktitle = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year      = {2022}
+}
+
+@inproceedings{biderman2023emergent,
+  author    = {Stella Biderman and USVSN Sai Prashanth and Lintang Sutawika and Hailey Schoelkopf and Quentin Anthony and Shivanshu Purohit and Edward Raff},
+  title     = {Emergent and Predictable Memorization in Large Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023}
+}
+
+@inproceedings{meeus2024did,
+  author    = {Matthieu Meeus and Shubham Jain and Marek Rei and Yves-Alexandre de Montjoye},
+  title     = {Did the Neurons Read your Book? Document-level Membership Inference for Large Language Models},
+  booktitle = {Proceedings of the 33rd USENIX Security Symposium (USENIX Security)},
+  year      = {2024},
+  pages     = {2369--2385}
+}
+
+@inproceedings{meeus2024copyright,
+  author    = {Matthieu Meeus and Igor Shilov and Manuel Faysse and Yves-Alexandre de Montjoye},
+  title     = {Copyright Traps for Large Language Models},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {235},
+  year      = {2024}
+}
+
+@inproceedings{zhang2025position,
+  author    = {Jie Zhang and Debeshee Das and Gautam Kamath and Florian Tram{\`e}r},
+  title     = {Position: Membership Inference Attacks Cannot Prove That a Model was Trained on Your Data},
+  booktitle = {Proceedings of the 2025 IEEE Conference on Secure and Trustworthy Machine Learning (SaTML)},
+  year      = {2025}
+}
+
+% =============================================================================
+% GROUP 3: Code Translation, Watermarking & Semantic Transformations (7 papers)
+% =============================================================================
+@inproceedings{roziere2020unsupervised,
+  author    = {Baptiste Rozi{\`e}re and Marie-Anne Lachaux and Lowik Chanussot and Guillaume Lample},
+  title     = {Unsupervised Translation of Programming Languages},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2020}
+}
+
+@inproceedings{pan2024lost,
+  author    = {Rangeet Pan and Ali Reza Ibrahimzada and Rahul Krishna and Divya Sankar and Lambert Pouguem Wassi and Michele Merler and Boris Sobolev and Raju Pavuluri and Saurabh Sinha and Reyhaneh Jabbarvand},
+  title     = {Lost in Translation: A Study of Bugs Introduced by Large Language Models while Translating Code},
+  booktitle = {Proceedings of the 46th IEEE/ACM International Conference on Software Engineering (ICSE)},
+  year      = {2024},
+  doi       = {10.1145/3597503.3639226}
+}
+
+@article{yang2024exploring,
+  author    = {Zhen Yang and Fang Liu and Zhongxing Yu and Jacky Wai Keung and Jia Li and Shuo Liu and Yifan Hong and Xiaoxue Ma and Zhi Jin and Ge Li},
+  title     = {Exploring and Unleashing the Power of Large Language Models in Automated Code Translation},
+  journal   = {Proceedings of the ACM on Software Engineering (FSE)},
+  volume    = {1},
+  number    = {FSE},
+  articleno = {71},
+  year      = {2024},
+  doi       = {10.1145/3660778}
+}
+
+@inproceedings{yang2024srcmarker,
+  author    = {Borui Yang and Wei Li and Liyao Xiang and Bo Li},
+  title     = {{SrcMarker}: Dual-Channel Source Code Watermarking via Scalable Code Transformations},
+  booktitle = {Proceedings of the 2024 IEEE Symposium on Security and Privacy (S\&P)},
+  year      = {2024},
+  pages     = {4088--4106},
+  doi       = {10.1109/SP54263.2024.00097}
+}
+
+@inproceedings{krishna2023paraphrasing,
+  author    = {Kalpesh Krishna and Yixiao Song and Marzena Karpinska and John Wieting and Mohit Iyyer},
+  title     = {Paraphrasing Evades Detectors of {AI}-Generated Text, but Retrieval is an Effective Defense},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023}
+}
+
+@inproceedings{yang2022natural,
+  author    = {Zhou Yang and Jieke Shi and Junda He and David Lo},
+  title     = {Natural Attack for Pre-trained Models of Code},
+  booktitle = {Proceedings of the 44th IEEE/ACM International Conference on Software Engineering (ICSE)},
+  year      = {2022}
+}
+
+@inproceedings{henkel2022semantic,
+  author    = {Jordan Henkel and Goutham Ramakrishnan and Zi Wang and Aws Albarghouthi and Somesh Jha and Thomas Reps},
+  title     = {Semantic Robustness of Models of Source Code},
+  booktitle = {Proceedings of the 29th IEEE International Conference on Software Analysis, Evolution and Reengineering (SANER)},
+  year      = {2022}
+}
+
+% =============================================================================
+% GROUP 4: Contamination, Continual Adaptation, Calibration & SE Stats (6 papers)
+% =============================================================================
+@inproceedings{riddell2024quantifying,
+  author    = {Martin Riddell and Ansong Ni and Arman Cohan},
+  title     = {Quantifying Contamination in Evaluating Code Generation Capabilities of Language Models},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year      = {2024},
+  pages     = {14116--14137},
+  doi       = {10.18653/v1/2024.acl-long.761}
+}
+
+@inproceedings{sainz2023nlp,
+  author    = {Oscar Sainz and Jon Ander Campos and Iker Garc{\'i}a-Ferrero and Julen Etxaniz and Oier Lopez de Lacalle and Eneko Agirre},
+  title     = {{NLP} Evaluation in trouble: On the Need to Measure {LLM} Data Contamination for each Benchmark},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2023},
+  year      = {2023}
+}
+
+@article{biderman2024lora,
+  author    = {Dan Biderman and Jacob Portes and Jose Javier Gonzalez Ortiz and Mansheej Paul and Philip Greengard and Connor Jennings and Daniel King and Sam Havens and Vitaliy Chiley and Jonathan Frankle and Cody Blakeney and John P. Cunningham},
+  title     = {{LoRA} Learns Less and Forgets Less},
+  journal   = {Transactions on Machine Learning Research (TMLR)},
+  year      = {2024}
+}
+
+@inproceedings{scialom2022fine,
+  author    = {Thomas Scialom and Tuhin Chakrabarty and Smaranda Muresan},
+  title     = {Fine-tuned Language Models are Continual Learners},
+  booktitle = {Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year      = {2022}
+}
+
+@article{arcuri2014hitchhiker,
+  author    = {Andrea Arcuri and Lionel Briand},
+  title     = {A Hitchhiker's Guide to Statistical Tests for Assessing Randomized Algorithms in Software Engineering},
+  journal   = {Software Testing, Verification and Reliability},
+  volume    = {24},
+  number    = {3},
+  pages     = {219--250},
+  year      = {2014}
 }

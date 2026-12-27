@@ -34,26 +34,26 @@
 
 \node[above,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:1.17,0.0605) {0.06};
 \node[above,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:2.17,0.1213) {0.12};
-\node[above,xshift=3pt,yshift=2pt,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:3.17,0.1771) {0.18};
+\node[above,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:3.17,0.1771) {0.18};
 \node[above,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:4.17,0.0659) {0.07};
 \end{axis}
 \begin{axis}[
   width=0.92\linewidth, height=5.5cm,
   xmin=0.45, xmax=4.55,
-  ymin=-2.9, ymax=10.8,
+  ymin=-10.5, ymax=10.5,
   axis y line*=right, axis x line=none,
   ylabel={Python Oracle $\Delta\mathrm{LP}$ ($\times 10^{-3}$)},
   ylabel style={font=\scriptsize,text=aCrimson,yshift=2pt},
-  ytick={-2,0,2,4,6,8,10},
+  ytick={0,2,4,6,8,10},
   yticklabel style={font=\scriptsize,text=aCrimson},
   axis line style={aCrimson}, tick style={aCrimson},
 ]
 \addplot[color=aCrimson,mark=diamond*,mark size=2.3pt,line width=1.2pt]
   coordinates {(1,0.147) (2,0.993) (3,0.651) (4,8.333)};
-\node[below,yshift=-3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.85,text opacity=1,inner sep=0.8pt] at (axis cs:1,0.147) {+0.1 (ns)};
-\node[above,yshift=3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.85,text opacity=1,inner sep=0.8pt]  at (axis cs:2,0.993) {+1.0 (ns)};
-\node[below,yshift=-4pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.85,text opacity=1,inner sep=0.8pt] at (axis cs:3,0.651) {+0.7 (ns)};
-\node[above,yshift=3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.85,text opacity=1,inner sep=0.8pt]  at (axis cs:3.90,8.333) {+8.3 (***)};
+\node[above,yshift=3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson] at (axis cs:1,0.147) {+0.1 (ns)};
+\node[above,yshift=3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson] at (axis cs:2,0.993) {+1.0 (ns)};
+\node[anchor=south east,xshift=-2pt,yshift=3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson] at (axis cs:3,0.651) {+0.7 (ns)};
+\node[anchor=east,xshift=-5pt,yshift=1pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson] at (axis cs:4,8.333) {+8.3 (***)};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hfill
