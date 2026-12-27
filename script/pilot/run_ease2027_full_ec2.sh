@@ -158,14 +158,14 @@ do_stage_3() {
   run_if_missing "$RES/bb_axis1_clean_js_sobe.json" \
     "$PY" script/pilot/gate3_eval_local_hf.py \
       --base_model "$M_AXIS1" --lora_adapter "$RES/ckpt_ax1_clean/lora_adapter" \
-      --audit_lang javascript --prompt_mode sobe --samples 32 \
+      --audit_lang javascript --prompt_mode sobe --samples 32 --batch_gen 16 \
       --base_reference_json "$RES/bb_axis1_base_js_sobe.json" \
       --out "$RES/bb_axis1_clean_js_sobe.json"
 
   run_if_missing "$RES/bb_axis1_clean_js_alias.json" \
     "$PY" script/pilot/gate3_eval_local_hf.py \
       --base_model "$M_AXIS1" --lora_adapter "$RES/ckpt_ax1_clean/lora_adapter" \
-      --audit_lang javascript --prompt_mode sobe --query_alias --samples 32 \
+      --audit_lang javascript --prompt_mode sobe --query_alias --samples 32 --batch_gen 16 \
       --out "$RES/bb_axis1_clean_js_alias.json"
 
   run_if_missing "$RES/logprob_axis1_clean.json" \
@@ -185,7 +185,7 @@ do_stage_3() {
   run_if_missing "$RES/bb_axis1_js_norename_d4.json" \
     "$PY" script/pilot/gate3_eval_local_hf.py \
       --base_model "$M_AXIS1" --lora_adapter "$RES/ckpt_ax1_js_norename_d4/lora_adapter" \
-      --audit_lang javascript --prompt_mode sobe --samples 32 \
+      --audit_lang javascript --prompt_mode sobe --samples 32 --batch_gen 16 \
       --clean_control_json "$RES/bb_axis1_clean_js_sobe.json" \
       --base_reference_json "$RES/bb_axis1_base_js_sobe.json" \
       --gate1_json "$RES/gate1_js_anchored.json" \
@@ -208,7 +208,7 @@ do_stage_3() {
   run_if_missing "$RES/bb_axis1_js_ren_d4.json" \
     "$PY" script/pilot/gate3_eval_local_hf.py \
       --base_model "$M_AXIS1" --lora_adapter "$RES/ckpt_ax1_js_ren_d4/lora_adapter" \
-      --audit_lang javascript --prompt_mode sobe --samples 32 \
+      --audit_lang javascript --prompt_mode sobe --samples 32 --batch_gen 16 \
       --clean_control_json "$RES/bb_axis1_clean_js_sobe.json" \
       --base_reference_json "$RES/bb_axis1_base_js_sobe.json" \
       --gate1_json "$RES/gate1_js_anchored.json" \
@@ -217,7 +217,7 @@ do_stage_3() {
   run_if_missing "$RES/bb_axis1_js_ren_d4_alias.json" \
     "$PY" script/pilot/gate3_eval_local_hf.py \
       --base_model "$M_AXIS1" --lora_adapter "$RES/ckpt_ax1_js_ren_d4/lora_adapter" \
-      --audit_lang javascript --prompt_mode sobe --query_alias --samples 32 \
+      --audit_lang javascript --prompt_mode sobe --query_alias --samples 32 --batch_gen 16 \
       --clean_control_json "$RES/bb_axis1_clean_js_alias.json" \
       --gate1_json "$RES/gate1_js_anchored.json" \
       --out "$RES/bb_axis1_js_ren_d4_alias.json"
@@ -249,7 +249,7 @@ do_stage_3() {
   run_if_missing "$RES/bb_axis1_rs_mod_d4.json" \
     "$PY" script/pilot/gate3_eval_local_hf.py \
       --base_model "$M_AXIS1" --lora_adapter "$RES/ckpt_ax1_rs_mod_d4/lora_adapter" \
-      --audit_lang javascript --prompt_mode sobe --samples 32 \
+      --audit_lang javascript --prompt_mode sobe --samples 32 --batch_gen 16 \
       --clean_control_json "$RES/bb_axis1_clean_js_sobe.json" \
       --base_reference_json "$RES/bb_axis1_base_js_sobe.json" \
       --gate1_json "$RES/gate1_rust_anchored.json" \
