@@ -1,0 +1,15 @@
+proceed
+
+- Paper title / short slug: Memorized, Not Auditable: Empirical Limits and Measurement Pitfalls of Auditing Cross-Language Laundered Code / laundered_code_audits
+- Mode: A
+- EASE 2027 Track: RENE Full Paper (10+2)
+- Review stance: balanced
+- Output language: English + Vietnamese Executive Verdict & Must-Fix Roadmap
+- Primary SE domain: AI4SE / Code LLMs, Software Security & IP Auditing, Empirical Studies
+- Prior reviews or resubmission context: None (first pre-submission audit)
+- Replication package / artifact status: Attached (`02_latex_source.zip`, `03_results_and_artifacts.zip`, and key summary JSON/MD files in `04_summary_jsons/`)
+- Top 3 weaknesses you are most worried about:
+  1. N=60 canary budget limits public-base gray-box power (need N >= 300 due to Background-Drift Noise Floor)
+  2. Black-box SOBE auditing fails to detect diluted cross-language laundering at N=60
+  3. Whether RENE diagnostic explanations (Test-Block Boilerplate Dilution, Background-Drift Noise Floor, LLR Length Bias, Cross-Reference Drift) and 10+2 page layout are completely airtight for EASE 2027 PC reviewers
+- Closest prior work you want differentiation checked against: randomized canary/copyright trap auditing (Carlini et al., Wei et al., Oren et al., Meeus et al.), code watermarking (SrcMarker, CodeMark, CoProtector, SWEET), and MIA limitations (Zhang et al. SaTML 2025, Duan et al. COLM 2024)
