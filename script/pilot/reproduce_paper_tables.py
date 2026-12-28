@@ -98,7 +98,7 @@ def print_table1(res_dir: str) -> None:
 
 
 def print_table2(res_dir: str) -> None:
-    print("\n=== TABLE 2: Black-Box SOBE Auditing (Axis 1, JavaScript, N=60, M=32) ===")
+    print("\n=== TABLE 2: Black-Box SOBE Auditing (Axis 1 & Axis 4, JavaScript, N=60, M=32) ===")
     files = [
         ("Base (Neutral)", "bb_axis1_base_js_neutral.json"),
         ("Base (SOBE)", "bb_axis1_base_js_sobe.json"),
@@ -108,21 +108,29 @@ def print_table2(res_dir: str) -> None:
         ("JS Renamed (d=4)", "bb_axis1_js_ren_d4.json"),
         ("JS Renamed (Alias)", "bb_axis1_js_ren_d4_alias.json"),
         ("Rust Module (d=4)", "bb_axis1_rs_mod_d4.json"),
+        ("Ax1 Rust Bare (d=4)", "bb_axis1_rs_bare_d4.json"),
+        ("Ax4 Clean FT (1.5B)", "bb_axis4_clean_js_sobe.json"),
+        ("Ax4 JS Ren (d=4)", "bb_axis4_js_ren_d4.json"),
     ]
     for label, fn in files:
-        d = _load(os.path.join(res_dir, fn))
+        fp = os.path.join(res_dir, fn)
+        if not os.path.exists(fp):
+            continue
+        d = _load(fp)
         pd = d.get("paired_delta_vs_clean") or {}
         u = pd.get("all_unconditional")
         c = pd.get("all_conditional")
         u_s = f"{u['mean_d']:+.4f} ({u['p_value']:.3f})" if u else "---"
-        c_s = f"{c['mean_d']:+.4f} ({c['p_value']:.3f})" if c else "---"
+        c_s = f"{c['mean_d']:+.4f} ({u['p_value']:.3f})" if False else (f"{c['mean_d']:+.4f} ({c['p_value']:.3f})" if c else "---")
+        pn = pd.get("all_projected_n_cond")
+        pn_s = f" | ProjN={pn}" if (c and pn and pn > 0) else ""
         bal = pd.get("balanced_subset")
         bal_s = f" | Bal16={bal['conditional']['mean_d']:+.3f} (p={bal['conditional']['p_value']:.3f})" if bal else ""
         print(
             f"{label:20s} | Valid={d['avg_ab_valid_rate']*100:5.1f}% | "
             f"MinBr={d['avg_minority_branch_rate']*100:4.1f}% | "
             f"Bal={d['balanced_canary_count']:2d}/60 | Uncond={u_s:16s} | Cond={c_s:16s} | "
-            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{bal_s}"
+            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{pn_s}{bal_s}"
         )
 
 
@@ -379,13 +387,14 @@ def print_training_and_timing(res_dir: str) -> None:
         tl = next((x["train_loss"] for x in reversed(lh) if isinstance(x, dict) and "train_loss" in x), None)
         if tl is not None:
             losses.append(float(tl))
-    t_bb = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in sorted(glob.glob(os.path.join(res_dir, "bb_*.json"))))
+    t_bb_list = sorted(glob.glob(os.path.join(res_dir, "bb_*.json")))
+    t_bb = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in t_bb_list)
     t_lp = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in sorted(glob.glob(os.path.join(res_dir, "logprob_*.json"))))
     t_dg = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in sorted(glob.glob(os.path.join(res_dir, "rene_diagnostics", "diag_*.json"))))
     t_tot = t_train + t_bb + t_lp + t_dg
     print(f"Final train loss ({len(losses)} runs): {min(losses):.4f} to {max(losses):.4f} (paper: 0.623--0.812)")
     print(
-        f"GPU time: train={t_train/3600:.2f}h ({t_train:.1f}s) | bb={t_bb/3600:.2f}h ({t_bb:.1f}s) | "
+        f"GPU time: train={t_train/3600:.2f}h ({t_train:.1f}s) | bb({len(t_bb_list)})={t_bb/3600:.2f}h ({t_bb:.1f}s) | "
         f"gray+diag={(t_lp+t_dg)/3600:.2f}h ({t_lp+t_dg:.1f}s) | total={t_tot/3600:.2f}h ({t_tot:.1f}s)"
     )
 

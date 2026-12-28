@@ -12,7 +12,7 @@ A natural counter-hypothesis---grounded in randomized-bit canary auditing~\cite{
 \textbf{Why this negative result matters.}
 Rather than reporting only idealized successes, empirical SE needs rigorous evidence on when promising auditing protocols fail in realistic deployments---and \emph{why}. Prior critiques show naive text MIAs exploit distribution shift rather than memorization~\cite{duan2024mia,maini2024dataset}, yet no controlled study has jointly tested cross-language survival across compilers, black-box/gray-box recovery under realistic dilution, and mechanistic causes of failure.
 
-We conduct a controlled study with $N=60$ symmetric canaries, $266$ Bedrock laundering calls (Claude Sonnet 4.6, Llama 3.3 70B), $18$ fine-tuned checkpoints across four model axes (spanning two model families, base vs.\ instruct, and LoRA~\cite{hu2022lora} vs.\ full-parameter FT), $15{,}360$ Node.js-verified black-box generations, and $22$ diagnostic passes, addressing four research questions:
+We conduct a controlled study with $N=60$ symmetric canaries, $266$ Bedrock laundering calls (Claude Sonnet 4.6, Llama 3.3 70B), $18$ fine-tuned checkpoints across four model axes (spanning two model families, base vs.\ instruct, and LoRA~\cite{hu2022lora} vs.\ full-parameter FT), $21{,}120$ Node.js-verified black-box generations, and $22$ diagnostic passes, addressing four research questions:
 
 \begin{itemize}[leftmargin=1.4em,itemsep=2pt]
     \item \textbf{RQ1 (Laundering Survival):} Do functional canary conventions survive LLM-driven cross-language translation (Python $\to$ JavaScript/Rust), identifier stripping, and adaptive normalization while achieving zero lexical overlap?
@@ -25,7 +25,7 @@ We conduct a controlled study with $N=60$ symmetric canaries, $266$ Bedrock laun
 Consistent with the EASE RENE track, we make four contributions:
 \begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
     \item \textbf{Cross-Language Canary Benchmark:} $60$ balanced, compiler-verified dual-convention canaries across Python, JavaScript, and Rust, with an automated \texttt{rustc} harness and zero-overlap sanitizer.
-    \item \textbf{Controlled Negative Result Across Four Axes:} Evidence that laundering preserves $91.7\%$--$100\%$ of conventions, yet black-box auditing of diluted Axis~1 modules fails ($p \ge 0.097$) and public-base gray-box auditing misses $\alpha=0.05$ on realistic modules at $N=60$.
+    \item \textbf{Controlled Negative Result Across Four Axes:} Evidence that laundering preserves $91.7\%$--$100\%$ of conventions, yet black-box auditing fails at $N=60$ ($p \ge 0.054$, even on Oracle-positive \emph{Rust Bare} and \emph{1.5B Full-FT}) and public-base gray-box auditing misses $\alpha=0.05$ on realistic modules.
     \item \textbf{Mechanistic Explanation of Failure:} Oracle controls and forward-pass diagnostics rule out under-training ($-38.4\%$ to $-65.8\%$ NLL, $p=0.0001$; Oracle transfer on DeepSeek-6.7B, full-FT 1.5B, and bare Rust), isolating two structural barriers: a \emph{Background-Drift Noise Floor} ($2.3\times$--$3.5\times$ Oracle $\sigma$) and \emph{Test-Block Boilerplate Dilution} ($74.8\%$ test-code share).
     \item \textbf{Four Measurement Pitfalls:} Empirical proofs and sample-size guidelines for Prior Saturation, Background-Drift Noise Floor, Cross-Reference False Alarms ($3/12$ unadjusted clean pairs), and Unnormalized LLR Length Bias ($3/4$ clean models).
 \end{enumerate}

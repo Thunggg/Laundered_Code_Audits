@@ -42,10 +42,10 @@
 ### [M3] Xử lý khoảng trống Black-Box SOBE (RQ2) & Same-Language Control (~15–45 phút)
 > **Lý do:** SOBE mới chỉ chạy trên các nhánh Axis 1 module bị pha loãng (nơi ngay cả Oracle gray-box cũng fail), chưa test trên nhánh có tín hiệu chuyển giao mạnh (như `Ax1 Rust Bare` hay `Ax4 Full-FT JS`).
 
-- [ ] **Lựa chọn A (Khuyên dùng, ~30–45 phút GPU):** *(Để mở nếu quyết định chạy thêm EC2 sau)*
-  - Chạy thêm 1 lượt đánh giá black-box SOBE trên `Ax1 Rust Bare (d=4)` (Oracle $p = 0.0001$) — và nếu dư thời gian thì thêm `Ax4 Full-FT JS (d=4)` (Oracle $p = 0.0004$).
-  - Cập nhật kết quả vào Table 2 / Section 4.2.
-- [x] **Lựa chọn B (Tối thiểu nếu không chạy thêm GPU, ~15 phút):**
+- [x] **Lựa chọn A (Khuyên dùng, ~30–45 phút GPU):** *(Đã hoàn tất trên EC2: `bb_axis1_rs_bare_d4.json` + `bb_axis4_clean_js_sobe.json` + `bb_axis4_js_ren_d4.json`)*
+  - [x] Chạy thêm 1 lượt đánh giá black-box SOBE trên `Ax1 Rust Bare (d=4)` (Oracle $p = 0.0001$) — và thêm `Ax4 Full-FT JS (d=4)` (Oracle $p = 0.0004$) + `Ax4 Clean FT`.
+  - [x] Cập nhật kết quả vào Table 2 / Figure 3(b) / Section 4.2 / Abstract / Intro / Setup / Conclusion.
+- [ ] **Lựa chọn B (Tối thiểu nếu không chạy thêm GPU, ~15 phút):** *(Không cần thu hẹp do đã chạy Lựa chọn A)*
   - **Section 4.2 Heading (`sections/04_results_rq1_rq2.tex`):**
     - Đổi: `RQ2: SOBE Fixes Prior Saturation, Yet Black-Box Auditing Collapses`
     - Thành: `RQ2: SOBE Fixes Prior Saturation, Yet Black-Box Module Auditing Collapses`

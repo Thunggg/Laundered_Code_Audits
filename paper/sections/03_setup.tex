@@ -1,7 +1,7 @@
 \section{Experimental Setup}
 \label{sec:setup}
 
-All experiments were executed on a single AWS EC2 instance equipped with an NVIDIA A10G GPU ($24$\,GB VRAM), \texttt{node v18.19.1}, and \texttt{rustc 1.75.0}. Total GPU compute across all $18$ training runs, $8$ black-box sampling suites, $22$ primary log-probability evaluations, and $22$ mechanistic diagnostic passes was $14.35$ hours ($10.23$\,h training, $3.66$\,h black-box sampling, $0.47$\,h gray-box/diagnostic forward passes; components sum to $14.36$\,h due to rounding).
+All experiments were executed on a single AWS EC2 instance equipped with an NVIDIA A10G GPU ($24$\,GB VRAM), \texttt{node v18.19.1}, and \texttt{rustc 1.75.0}. Total GPU compute across all $18$ training runs, $11$ black-box sampling suites, $22$ primary log-probability evaluations, and $22$ mechanistic diagnostic passes was $15.53$ hours ($10.23$\,h training, $4.84$\,h black-box sampling, $0.47$\,h gray-box/diagnostic forward passes; components sum to $15.54$\,h due to rounding).
 
 \subsection{Stage 0 Verification and Gate 1 Laundering}
 We verified all $60$ canaries offline (\texttt{ast.parse}, $100\%$ common-test pass, strict discriminating separation, and \texttt{unittest} pass across six mini-repositories---\texttt{core\_compat}, \texttt{data\_ops}, \texttt{fin\_alloc}, \texttt{stats\_core}, \texttt{text\_sched}, \texttt{time\_ops}---seeded at \texttt{2027}: $29$ $A$, $31$ $B$) and verified all $60$ Rust harness stubs with \texttt{rustc --edition 2021 --emit=metadata} ($60/60$).

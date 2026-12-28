@@ -10,7 +10,7 @@ Table~\ref{tab:gate1} summarizes Gate~1 survival and leakage across all four lau
 
 Meanwhile, lexical overlap is eliminated: function-name overlap is strictly \textbf{0/60} in \emph{sanitized\_module} and \emph{sanitized\_bare} (vs.\ $60/60$ in \emph{norename}). Mean 4-gram Jaccard vs.\ Python drops to $0.0007$--$0.0043$ ($0.07\%$--$0.43\%$), and vs.\ SOBE prompts to $0.0007$--$0.0014$, confirming laundering destroys lexical provenance while leaving functional bits intact.
 
-\subsection{RQ2: SOBE Fixes Prior Saturation, Yet Black-Box Module Auditing Collapses}
+\subsection{RQ2: SOBE Fixes Prior Saturation, Yet Black-Box Auditing Collapses}
 \label{subsec:rq2}
 
 \input{figures/fig1_blackbox_sobe}
@@ -21,12 +21,10 @@ Before auditing suspect checkpoints, we calibrate the base \texttt{Qwen2.5-Coder
 
 Enabling SOBE resolves prior saturation cleanly: valid rate rises from $83.6\%$ to \textbf{89.5\%}, mean minority-branch rate surges \textbf{4.4$\times$} to \textbf{13.6\%} ($6.5\times$ on tie-breaking to $18.6\%$, $4.7\times$ on boundary-policy to $14.0\%$), and balanced canaries more than triple to \textbf{16/60}. Inspection of SOBE's order split uncovers a substantial \textbf{9.5 percentage-point primacy bias}~\cite{pezeshkpour2024large}: when option $A$ is listed first (\texttt{order\_AB}), the base model outputs $A$ on $561/858$ ($65.4\%$) valid samples, dropping to $481/860$ ($55.9\%$) when $B$ is listed first (\texttt{order\_BA}). Counterbalancing $16\times AB / 16\times BA$ cancels this bias completely, centering the base null distribution at $\bar{d} = +0.0031$ ($p=0.4914$, empirical Null $\text{FPR}_{.05} = 0.0575$, $\text{FPR}_{.01} = 0.0125$).
 
-Crucially, however, \textbf{black-box auditing of diluted Axis~1 modules still fails after training} (Table~\ref{tab:blackbox}, Figure~\ref{fig:blackbox}(b)). Using Clean LoRA as an idealized paired control ($\text{valid}=87.7\%$, only $-1.8$\,pp drift thanks to instruction rehearsal), none of the laundered checkpoints reaches statistical significance at $\alpha = 0.05$:
+Crucially, however, \textbf{black-box auditing fails at $N=60$, even on Oracle-positive checkpoints} (Table~\ref{tab:blackbox}, Figure~\ref{fig:blackbox}(b)):
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
-    \item \emph{JS No-Rename ($d=4$)}: conditional $\Delta D = +0.0446$ ($p=0.188$), unconditional $+0.0224$ ($p=0.321$).
-    \item \emph{JS Renamed ($d=4$)}: conditional $\Delta D = +0.0514$ ($p=0.097$), unconditional $+0.0339$ ($p=0.182$).
-    \item \emph{JS Renamed (Alias Query)}: querying the exact trained \texttt{fn\_proc\_XX} aliases yields $\Delta D = -0.0056$ ($p=0.552$).
-    \item \emph{Rust Module ($d=4$)}: cross-language transfer into JavaScript collapses to near-zero ($\Delta D = +0.0055, p=0.449$).
-    \item \emph{Balanced Subset ($n=16$)}: restricting to the $16$ base-balanced canaries leaves all evaluated arms non-significant ($p = 0.138$--$0.203$; Figure~\ref{fig:blackbox}(b) shows the two primary renamed arms; \emph{JS No-Rename} gives $+0.084, p=0.203$, while \emph{Alias} uses \texttt{fn\_proc\_XX} prompts).
+    \item \emph{Axis 1 Diluted Modules}: Using Clean LoRA as an idealized paired control ($\text{valid}=87.7\%$, $-1.8$\,pp drift), \emph{JS No-Rename} ($+0.0446, p=0.188$), \emph{JS Renamed} ($+0.0514, p=0.097$; \emph{Alias} $-0.0056, p=0.552$), and \emph{Rust Module} ($+0.0055, p=0.449$) remain null; restricting to the $n=16$ balanced subset still leaves all arms non-significant ($p=0.138$--$0.203$; \emph{JS No-Rename} $+0.084, p=0.203$).
+    \item \emph{Ax1 Rust Bare ($d=4$, Oracle $p=0.0001$)}: Stripping module scaffolding raises directional transfer ($\Delta D = +0.0346, p=0.114$; uncond.\ $+0.0323, p=0.079$; $n=16$ balanced $+0.0595, p=0.064$), yet misses $\alpha=0.05$ (projected $N=524$).
+    \item \emph{Ax4 1.5B Full-FT JS ($d=4$, Oracle $p=0.0004$)}: Even full-parameter same-language JS achieves $65.2\%$ validity vs.\ Clean ($60.1\%$) and marginal shifts ($\Delta D = +0.0747, p=0.059$; uncond.\ $+0.0396, p=0.054$; projected $N=307$).
 \end{itemize}
-All null FPRs stay calibrated ($0.0425$--$0.0600$ at $\alpha=0.05$). Under our deployment scope, SOBE targeted diluted Axis~1 modules (leaving Oracle-positive \emph{Ax1 Bare} and Axis~4 black-box evaluation to future work); at $N=60$, black-box sampling lacks resolution for diluted module laundering.
+All null FPRs stay calibrated ($0.0425$--$0.0600$ at $\alpha=0.05$). Crucially, evaluating both Oracle-positive arms proves black-box failure is not an artifact of testing weak Axis~1 modules: discrete behavioral sampling at $N=60$ lacks resolution even when internal weights encode strong transfer.
