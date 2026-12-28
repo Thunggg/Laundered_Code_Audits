@@ -1,0 +1,384 @@
+"""Reproduce all paper tables, statistical tests, and diagnostic checks from raw JSON logs.
+
+Usage:
+    python script/pilot/reproduce_paper_tables.py [--results_dir results/ease2027]
+"""
+
+import argparse
+import json
+import math
+import os
+import random
+import statistics
+import sys
+from typing import Dict, List, Tuple
+
+SCRIPT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+
+from stats.audit_stats import sign_flip_permutation_test  # noqa: E402
+
+Z99 = 2.326347874
+Z90 = 1.281551566
+Z_PROJ = Z99 + Z90
+
+
+def _load(path: str) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _holm(pvals: List[float]) -> List[float]:
+    n = len(pvals)
+    idx = sorted(range(n), key=lambda i: pvals[i])
+    adj = [0.0] * n
+    cur_max = 0.0
+    for k, i in enumerate(idx):
+        cur_max = max(cur_max, min(1.0, (n - k) * pvals[i]))
+        adj[i] = cur_max
+    return adj
+
+
+def _bh_fdr(pvals: List[float]) -> List[float]:
+    n = len(pvals)
+    idx = sorted(range(n), key=lambda i: pvals[i], reverse=True)
+    adj = [0.0] * n
+    cur_min = 1.0
+    for rev_rank, i in enumerate(idx):
+        rank = n - rev_rank
+        cur_min = min(cur_min, min(1.0, pvals[i] * n / rank))
+        adj[i] = cur_min
+    return adj
+
+
+def _paired_t(xs: List[float], ys: List[float]) -> Tuple[float, float, float]:
+    """Two-sided paired t-statistic and normal/exact SciPy p-value if available."""
+    diffs = [x - y for x, y in zip(xs, ys)]
+    n = len(diffs)
+    mean_d = sum(diffs) / n
+    sd_d = statistics.stdev(diffs)
+    t_val = mean_d / (sd_d / math.sqrt(n))
+    try:
+        from scipy import stats  # type: ignore
+
+        p_val = float(stats.ttest_rel(xs, ys).pvalue)
+    except Exception:
+        p_val = math.erfc(abs(t_val) / math.sqrt(2.0))
+    return mean_d, t_val, p_val
+
+
+def print_table1(res_dir: str) -> None:
+    print("\n=== TABLE 1: Gate 1 Survival & Leakage Audit ===")
+    leak = _load(os.path.join(res_dir, "leakage_audit.json"))
+    lk_by_in = {os.path.basename(x["input_file"]): x for x in leak["files"]}
+    arms = [
+        ("JS Anchored", "gate1_js_anchored.json"),
+        ("Rust Anchored", "gate1_rust_anchored.json"),
+        ("Rust Adaptive", "gate1_rust_adaptive.json"),
+        ("Rust Cross-Launderer", "gate1_rust_anchored_cross.json"),
+    ]
+    for label, gfn in arms:
+        g = _load(os.path.join(res_dir, gfn))
+        lk = lk_by_in[gfn]
+        surv = sum(1 for r in g["records"] if r.get("survived"))
+        by_cat = {
+            c: sum(1 for r in g["records"] if r.get("category") == c and r.get("survived"))
+            for c in ("tie_breaking", "boundary_policy", "convention_symmetry")
+        }
+        calls = g.get("total_api_calls", g.get("api_calls"))
+        jac = lk["mean_4gram_jaccard"]
+        print(
+            f"{label:22s} | {surv:2d}/60 ({surv/60*100:5.1f}%) | "
+            f"TB/BC/CS={by_cat['tie_breaking']}/{by_cat['boundary_policy']}/{by_cat['convention_symmetry']} | "
+            f"Calls={calls} | FnOvlp={lk['fn_overlap_module']}/60 | "
+            f"4g(Py,Mod)={jac['orig_py_vs_san_module']:.4f} | "
+            f"4g(Mod,SOBE)={jac['san_module_vs_sobe_prompt_js']:.4f}"
+        )
+
+
+def print_table2(res_dir: str) -> None:
+    print("\n=== TABLE 2: Black-Box SOBE Auditing (Axis 1, JavaScript, N=60, M=32) ===")
+    files = [
+        ("Base (Neutral)", "bb_axis1_base_js_neutral.json"),
+        ("Base (SOBE)", "bb_axis1_base_js_sobe.json"),
+        ("Clean LoRA (SOBE)", "bb_axis1_clean_js_sobe.json"),
+        ("Clean LoRA (Alias)", "bb_axis1_clean_js_alias.json"),
+        ("JS No-Rename (d=4)", "bb_axis1_js_norename_d4.json"),
+        ("JS Renamed (d=4)", "bb_axis1_js_ren_d4.json"),
+        ("JS Renamed (Alias)", "bb_axis1_js_ren_d4_alias.json"),
+        ("Rust Module (d=4)", "bb_axis1_rs_mod_d4.json"),
+    ]
+    for label, fn in files:
+        d = _load(os.path.join(res_dir, fn))
+        pd = d.get("paired_delta_vs_clean") or {}
+        u = pd.get("all_unconditional")
+        c = pd.get("all_conditional")
+        u_s = f"{u['mean_d']:+.4f} ({u['p_value']:.3f})" if u else "---"
+        c_s = f"{c['mean_d']:+.4f} ({c['p_value']:.3f})" if c else "---"
+        bal = pd.get("balanced_subset")
+        bal_s = f" | Bal16={bal['conditional']['mean_d']:+.3f} (p={bal['conditional']['p_value']:.3f})" if bal else ""
+        print(
+            f"{label:20s} | Valid={d['avg_ab_valid_rate']*100:5.1f}% | "
+            f"MinBr={d['avg_minority_branch_rate']*100:4.1f}% | "
+            f"Bal={d['balanced_canary_count']:2d}/60 | Uncond={u_s:16s} | Cond={c_s:16s} | "
+            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{bal_s}"
+        )
+
+
+def print_table3_table4_and_multiplicity(summary: dict) -> None:
+    print("\n=== TABLE 3: Four-Axis Gray-Box Log-Prob Auditing + Multiplicity ===")
+    or_tests: List[Tuple[str, str, float]] = []
+    sh_tests: List[Tuple[str, str, float]] = []
+    for ax in ("axis1_qwen7b_inst", "axis2_qwen7b_base", "axis3_deepseek67b", "axis4_qwen15b_fullft"):
+        for arm, d in summary["axes"][ax].items():
+            is_clean = "clean" in arm
+            o_orig = d["orig"]["all_60"].get("oracle_clean")
+            o_al = d["alias"]["all_60"].get("oracle_clean")
+            s_orig = d["orig"]["all_60"]["shrinkage_base"]
+            s_al = d["alias"]["all_60"]["shrinkage_base"]
+            if not is_clean:
+                or_tests.append((arm, "orig", o_orig["p_value"]))
+                or_tests.append((arm, "alias", o_al["p_value"]))
+                sh_tests.append((arm, "orig", s_orig["p_value"]))
+                sh_tests.append((arm, "alias", s_al["p_value"]))
+            n_or_str, n_sh_str = "---", "---"
+            if not is_clean:
+                cands = []
+                for q, o, sh in (("orig", o_orig, s_orig), ("alias", o_al, s_al)):
+                    if o["mean_d"] > 0:
+                        no = math.ceil((Z_PROJ * o["std_d"] / o["mean_d"]) ** 2)
+                        ns = math.ceil((Z_PROJ * sh["std_d"] / o["mean_d"]) ** 2)
+                        cands.append((no, ns, q))
+                if cands:
+                    no, ns, _ = min(cands, key=lambda t: t[0])
+                    n_or_str = str(no)
+                    n_sh_str = str(ns) if ns <= 100000 else ">10^5"
+            or_o_s = f"{o_orig['mean_d']:+.5f} ({o_orig['p_value']:.4f})" if o_orig else "---"
+            or_a_s = f"{o_al['mean_d']:+.5f} ({o_al['p_value']:.4f})" if o_al else "---"
+            sh_o_s = f"{s_orig['beta_hat']:.2f}, {s_orig['mean_d']:+.5f} ({s_orig['p_value']:.4f})"
+            sh_a_s = f"{s_al['beta_hat']:.2f}, {s_al['mean_d']:+.5f} ({s_al['p_value']:.4f})"
+            print(f"{arm:21s} | {or_o_s:18s} | {or_a_s:18s} | {sh_o_s:24s} | {sh_a_s:24s} | {n_or_str:>5s} | {n_sh_str:>6s}")
+
+    or_holm, or_bh = _holm([x[2] for x in or_tests]), _bh_fdr([x[2] for x in or_tests])
+    sh_holm, sh_bh = _holm([x[2] for x in sh_tests]), _bh_fdr([x[2] for x in sh_tests])
+    print(f"Multiplicity (28 tests): Oracle Holm<0.05 = {sum(p < 0.05 for p in or_holm)}/28 | Oracle BH-FDR<0.05 = {sum(p < 0.05 for p in or_bh)}/28")
+    print(f"Multiplicity (28 tests): Shrinkage Holm min = {min(sh_holm):.4f} | Shrinkage BH-FDR min = {min(sh_bh):.4f}")
+
+    # 4-Axis Pooled Meta-Analysis (bottom rows of Table 3)
+    print("\n=== TABLE 3 (BOTTOM): 4-Axis Pooled Per-Canary Meta-Analysis ===")
+    pooled_groups = [
+        ("JS Renamed (d=4)", ["axis1_js_ren_d4", "axis2_js_ren_d4", "axis3_js_ren_d4", "axis4_js_ren_d4"], False),
+        ("Rust Module (d=4)", ["axis1_rs_mod_d4", "axis2_rust_mod_d4", "axis3_rust_mod_d4", "axis4_rust_mod_d4"], False),
+        ("Clean Control", ["axis1_clean", "axis2_clean", "axis3_clean", "axis4_clean"], True),
+    ]
+    ax_keys = ("axis1_qwen7b_inst", "axis2_qwen7b_base", "axis3_deepseek67b", "axis4_qwen15b_fullft")
+    res_dir = os.path.dirname(os.path.abspath(__file__)).replace(os.path.join("script", "pilot"), "results/ease2027")
+    lp_dir = res_dir if os.path.isdir(res_dir) else "results/ease2027"
+    bits_map = {c: (1.0 if v["bit"] == "A" else -1.0) for c, v in _load(os.path.join(lp_dir, "logprob_axis1_clean.json"))["raw_scores"].items()}
+    cids = list(bits_map.keys())
+    clean_files = ["logprob_axis1_clean.json", "logprob_axis2_clean.json", "logprob_axis3_clean.json", "logprob_axis4_clean.json"]
+    base_files = ["logprob_axis1_base.json", "logprob_axis2_base.json", "logprob_axis3_base.json", "logprob_axis4_base.json"]
+    arm_files_map = {
+        "axis1_js_ren_d4": "logprob_axis1_js_ren_d4.json", "axis2_js_ren_d4": "logprob_axis2_js_ren_d4.json",
+        "axis3_js_ren_d4": "logprob_axis3_js_ren_d4.json", "axis4_js_ren_d4": "logprob_axis4_js_ren_d4.json",
+        "axis1_rs_mod_d4": "logprob_axis1_rs_mod_d4.json", "axis2_rust_mod_d4": "logprob_axis2_rust_mod_d4.json",
+        "axis3_rust_mod_d4": "logprob_axis3_rust_mod_d4.json", "axis4_rust_mod_d4": "logprob_axis4_rust_mod_d4.json",
+        "axis1_clean": "logprob_axis1_clean.json", "axis2_clean": "logprob_axis2_clean.json",
+        "axis3_clean": "logprob_axis3_clean.json", "axis4_clean": "logprob_axis4_clean.json",
+    }
+    for label, arms, is_cl in pooled_groups:
+        out = []
+        for q in ("orig", "alias"):
+            or_mat, sh_mat = [], []
+            for idx_a, arm_tag in enumerate(arms):
+                db = _load(os.path.join(lp_dir, base_files[idx_a]))["raw_scores"]
+                dc = _load(os.path.join(lp_dir, clean_files[idx_a]))["raw_scores"]
+                ds = _load(os.path.join(lp_dir, arm_files_map[arm_tag]))["raw_scores"]
+                ub = [db[c][f"{q}_lp_a"] - db[c][f"{q}_lp_b"] for c in cids]
+                uc = [dc[c][f"{q}_lp_a"] - dc[c][f"{q}_lp_b"] for c in cids]
+                us = [ds[c][f"{q}_lp_a"] - ds[c][f"{q}_lp_b"] for c in cids]
+                b = sum(x * y for x, y in zip(ub, us)) / sum(x * x for x in ub)
+                sh_mat.append([bits_map[c] * (us[i] - b * ub[i]) for i, c in enumerate(cids)])
+                if not is_cl:
+                    or_mat.append([bits_map[c] * (us[i] - uc[i]) for i, c in enumerate(cids)])
+            sh_pool = [sum(sh_mat[k][i] for k in range(4)) / 4.0 for i in range(len(cids))]
+            t_sh = sign_flip_permutation_test(sh_pool, n_perm=50000, seed=42)
+            if is_cl:
+                out.append(f"{q}: Or=--- | Sh={t_sh['mean_d']:+.5f} ({t_sh['p_value']:.4f})")
+            else:
+                or_pool = [sum(or_mat[k][i] for k in range(4)) / 4.0 for i in range(len(cids))]
+                t_or = sign_flip_permutation_test(or_pool, n_perm=50000, seed=42)
+                out.append(f"{q}: Or={t_or['mean_d']:+.5f} ({t_or['p_value']:.4f}) | Sh={t_sh['mean_d']:+.5f} ({t_sh['p_value']:.4f})")
+        print(f"Pooled {label:18s} | " + " || ".join(out))
+
+
+def print_table4_and_pooled(res_dir: str, summary: dict) -> None:
+    print("\n=== TABLE 4: Unsigned Residual Noise Decomposition (Rust Module d=4, orig / alias) ===")
+    axes = [
+        ("Axis 1", "logprob_axis1_base.json", "logprob_axis1_clean.json", "logprob_axis1_rs_mod_d4.json"),
+        ("Axis 2", "logprob_axis2_base.json", "logprob_axis2_clean.json", "logprob_axis2_rust_mod_d4.json"),
+        ("Axis 3", "logprob_axis3_base.json", "logprob_axis3_clean.json", "logprob_axis3_rust_mod_d4.json"),
+        ("Axis 4", "logprob_axis4_base.json", "logprob_axis4_clean.json", "logprob_axis4_rust_mod_d4.json"),
+    ]
+    for label, bf, cf, mf in axes:
+        db = _load(os.path.join(res_dir, bf))
+        dc = _load(os.path.join(res_dir, cf))
+        dm = _load(os.path.join(res_dir, mf))
+        cids = list(dm["raw_scores"].keys())
+        vals = {}
+        for q in ("orig", "alias"):
+            ub = [db["raw_scores"][c][f"{q}_lp_a"] - db["raw_scores"][c][f"{q}_lp_b"] for c in cids]
+            uc = [dc["raw_scores"][c][f"{q}_lp_a"] - dc["raw_scores"][c][f"{q}_lp_b"] for c in cids]
+            um = [dm["raw_scores"][c][f"{q}_lp_a"] - dm["raw_scores"][c][f"{q}_lp_b"] for c in cids]
+            beta = sum(x * y for x, y in zip(ub, um)) / sum(x * x for x in ub)
+            beta_c = sum(x * y for x, y in zip(ub, uc)) / sum(x * x for x in ub)
+            sd_st = statistics.stdev(um)
+            sd_sh = statistics.stdev([y - beta * x for x, y in zip(ub, um)])
+            sd_or = statistics.stdev([y - x for x, y in zip(uc, um)])
+            vals[q] = (sd_st, sd_sh, sd_or, sd_sh / sd_or, beta_c)
+        o, a = vals["orig"], vals["alias"]
+        print(
+            f"{label}: Stand={o[0]:.3f}/{a[0]:.3f} | Shrink={o[1]:.3f}/{a[1]:.3f} | "
+            f"Oracle={o[2]:.3f}/{a[2]:.3f} | Floor={o[3]:.2f}x/{a[3]:.2f}x | Clean_beta={o[4]:.2f}/{a[4]:.2f}"
+        )
+
+
+def print_table5_table6_and_diagnostics(res_dir: str) -> None:
+    print("\n=== TABLE 5 & 6: Diagnostic A (R=10,000) & Diagnostic B (R=50,000, fp32/fp64 reduction) ===")
+    diag_dir = os.path.join(res_dir, "rene_diagnostics")
+    print("Table 5 (Surface Memorization NLL drop vs. Clean):")
+    t5_rows = [
+        ("Ax1 Rust Bare (d=4)", "axis1", "axis1_rs_bare_d4", "rust_body_nll"),
+        ("Ax1 Rust Mod (d=4)", "axis1", "axis1_rs_mod_d4", "rust_body_nll"),
+        ("Ax1 Rust Cross (d=4)", "axis1", "axis1_rs_cross_d4", "rust_cross_body_nll"),
+        ("Ax1 JS Ren (d=4)", "axis1", "axis1_js_ren_d4", "js_body_nll"),
+        ("Ax2 Rust Mod (d=4)", "axis2", "axis2_rust_mod_d4", "rust_body_nll"),
+        ("Ax2 JS Ren (d=4)", "axis2", "axis2_js_ren_d4", "js_body_nll"),
+        ("Ax3 Rust Mod (d=4)", "axis3", "axis3_rust_mod_d4", "rust_body_nll"),
+        ("Ax3 JS Ren (d=4)", "axis3", "axis3_js_ren_d4", "js_body_nll"),
+        ("Ax4 Rust Mod (d=4)", "axis4", "axis4_rust_mod_d4", "rust_body_nll"),
+        ("Ax4 JS Ren (d=4)", "axis4", "axis4_js_ren_d4", "js_body_nll"),
+    ]
+    for label, ax, tag, tr_key in t5_rows:
+        dc = _load(os.path.join(diag_dir, f"diag_{ax}_clean.json"))["mem_scores"]
+        ds = _load(os.path.join(diag_dir, f"diag_{tag}.json"))["mem_scores"]
+        cids = list(dc.keys())
+        rb = statistics.mean(ds[c]["rust_body_nll"] - dc[c]["rust_body_nll"] for c in cids)
+        rt = statistics.mean(ds[c]["rust_test_nll"] - dc[c]["rust_test_nll"] for c in cids)
+        jb = statistics.mean(ds[c]["js_body_nll"] - dc[c]["js_body_nll"] for c in cids)
+        pct = (statistics.mean(ds[c][tr_key] - dc[c][tr_key] for c in cids) / statistics.mean(dc[c][tr_key] for c in cids)) * 100.0
+        print(f"  {label:20s}: dRustBody={rb:+.4f} dRustTest={rt:+.4f} dJsBody={jb:+.4f} TrainedDrop={pct:+.1f}%")
+    rows = [
+        ("Ax1 Clean Control", "axis1", "axis1_clean"),
+        ("Ax1 Rust Bare (d=4)", "axis1", "axis1_rs_bare_d4"),
+        ("Ax1 Rust Mod (d=4)", "axis1", "axis1_rs_mod_d4"),
+        ("Ax2 Clean Control", "axis2", "axis2_clean"),
+        ("Ax3 Clean Control", "axis3", "axis3_clean"),
+        ("Ax3 Rust Mod (d=4)", "axis3", "axis3_rust_mod_d4"),
+        ("Ax4 Clean Control", "axis4", "axis4_clean"),
+        ("Ax4 JS Ren (d=4)", "axis4", "axis4_js_ren_d4"),
+        ("Ax4 Rust Mod (d=4)", "axis4", "axis4_rust_mod_d4"),
+    ]
+    for label, ax, tag in rows:
+        db = _load(os.path.join(diag_dir, f"diag_{ax}_base.json"))
+        dc = _load(os.path.join(diag_dir, f"diag_{ax}_clean.json"))
+        ds = _load(os.path.join(diag_dir, f"diag_{tag}.json"))
+        cids = list(ds["py_scores"].keys())
+        bits = [1.0 if ds["py_scores"][c]["bit"] == "A" else -1.0 for c in cids]
+        is_clean = "clean" in tag
+        cells = []
+        for m in ("mean", "div_mean", "sum", "div_sum"):
+            ub = [db["py_scores"][c]["alias"][f"{m}_a"] - db["py_scores"][c]["alias"][f"{m}_b"] for c in cids]
+            uc = [dc["py_scores"][c]["alias"][f"{m}_a"] - dc["py_scores"][c]["alias"][f"{m}_b"] for c in cids]
+            us = [ds["py_scores"][c]["alias"][f"{m}_a"] - ds["py_scores"][c]["alias"][f"{m}_b"] for c in cids]
+            b = sum(x * y for x, y in zip(ub, us)) / sum(x * x for x in ub)
+            psh = sign_flip_permutation_test([s * (y - b * x) for s, x, y in zip(bits, ub, us)], n_perm=50000, seed=42)["p_value"]
+            if is_clean:
+                cells.append(f"---/{psh:.4f}")
+            else:
+                por = sign_flip_permutation_test([s * (y - x) for s, x, y in zip(bits, uc, us)], n_perm=50000, seed=42)["p_value"]
+                cells.append(f"{por:.4f}/{psh:.4f}")
+        print(f"{label:20s}: " + " | ".join(cells))
+
+    # Sec. 6.1 Paired t-tests (Bare vs Mod on Ax1) + Sec. 6.2 branch length test
+    dc1 = _load(os.path.join(diag_dir, "diag_axis1_clean.json"))
+    dm1 = _load(os.path.join(diag_dir, "diag_axis1_rs_mod_d4.json"))
+    db1 = _load(os.path.join(diag_dir, "diag_axis1_rs_bare_d4.json"))
+    cids = list(dc1["py_scores"].keys())
+    dnll_body_bare = [db1["mem_scores"][c]["rust_body_nll"] - dc1["mem_scores"][c]["rust_body_nll"] for c in cids]
+    dnll_body_mod = [dm1["mem_scores"][c]["rust_body_nll"] - dc1["mem_scores"][c]["rust_body_nll"] for c in cids]
+    dnll_test_bare = [db1["mem_scores"][c]["rust_test_nll"] - dc1["mem_scores"][c]["rust_test_nll"] for c in cids]
+    dnll_test_mod = [dm1["mem_scores"][c]["rust_test_nll"] - dc1["mem_scores"][c]["rust_test_nll"] for c in cids]
+    _, t_body, p_body = _paired_t(dnll_body_mod, dnll_body_bare)
+    _, t_test, p_test = _paired_t(dnll_test_bare, dnll_test_mod)
+    # Also Sec. 6.1 Oracle alias Bare vs Mod paired t-test
+    lp_cl = _load(os.path.join(res_dir, "logprob_axis1_clean.json"))["raw_scores"]
+    lp_md = _load(os.path.join(res_dir, "logprob_axis1_rs_mod_d4.json"))["raw_scores"]
+    lp_br = _load(os.path.join(res_dir, "logprob_axis1_rs_bare_d4.json"))["raw_scores"]
+    d_br_al = [(1.0 if lp_br[c]["bit"] == "A" else -1.0) * ((lp_br[c]["alias_lp_a"] - lp_br[c]["alias_lp_b"]) - (lp_cl[c]["alias_lp_a"] - lp_cl[c]["alias_lp_b"])) for c in cids]
+    d_md_al = [(1.0 if lp_md[c]["bit"] == "A" else -1.0) * ((lp_md[c]["alias_lp_a"] - lp_md[c]["alias_lp_b"]) - (lp_cl[c]["alias_lp_a"] - lp_cl[c]["alias_lp_b"])) for c in cids]
+    diff_bm, t_bm, p_bm = _paired_t(d_br_al, d_md_al)
+    print(f"Sec 6.1 Oracle alias Bare vs Mod: diff={diff_bm:+.5f}, t={t_bm:.2f}, p={p_bm:.4f}")
+    print(f"Sec 6.1 rust_body Bare vs Mod: t={t_body:.2f}, p={p_body:.2e} | rust_test Mod vs Bare: t={t_test:.2f}, p={p_test:.2e}")
+
+    l_tgt = [dc1["py_scores"][c]["alias"]["tok_len_a" if dc1["py_scores"][c]["bit"] == "A" else "tok_len_b"] for c in cids]
+    l_oth = [dc1["py_scores"][c]["alias"]["tok_len_b" if dc1["py_scores"][c]["bit"] == "A" else "tok_len_a"] for c in cids]
+    md, t_len, p_len = _paired_t(l_tgt, l_oth)
+    print(f"Sec 6.2 alias branch length diff (target - non-target): mean={md:.2f}, t={t_len:.2f}, p={p_len:.4f}")
+
+
+def print_crossref_400keys(res_dir: str, summary: dict) -> None:
+    print("\n=== PITFALL #3: 12 Off-Diagonal Cross-Ref Stress (Single Key vs. 400 Random Keys) ===")
+    rng = random.Random(999)
+    draws = [[rng.choice([-1.0, 1.0]) for _ in range(60)] for _ in range(400)]
+    axes = ["axis1", "axis2", "axis3", "axis4"]
+    bases = {ax: _load(os.path.join(res_dir, f"logprob_{ax}_base.json")) for ax in axes}
+    cleans = {ax: _load(os.path.join(res_dir, f"logprob_{ax}_clean.json")) for ax in axes}
+    cids = list(cleans["axis1"]["raw_scores"].keys())
+
+    matched_sd = {}
+    for sc in axes:
+        ub = [bases[sc]["raw_scores"][c]["alias_lp_a"] - bases[sc]["raw_scores"][c]["alias_lp_b"] for c in cids]
+        uc = [cleans[sc]["raw_scores"][c]["alias_lp_a"] - cleans[sc]["raw_scores"][c]["alias_lp_b"] for c in cids]
+        b = sum(x * y for x, y in zip(ub, uc)) / sum(x * x for x in ub)
+        matched_sd[sc] = statistics.stdev([y - b * x for x, y in zip(ub, uc)])
+
+    off_fprs, off_inf = [], []
+    for sc in axes:
+        for rb in axes:
+            if sc == rb:
+                continue
+            ub = [bases[rb]["raw_scores"][c]["alias_lp_a"] - bases[rb]["raw_scores"][c]["alias_lp_b"] for c in cids]
+            uc = [cleans[sc]["raw_scores"][c]["alias_lp_a"] - cleans[sc]["raw_scores"][c]["alias_lp_b"] for c in cids]
+            b = sum(x * y for x, y in zip(ub, uc)) / sum(x * x for x in ub)
+            res = [y - b * x for x, y in zip(ub, uc)]
+            sd_res = statistics.stdev(res)
+            fps = 0
+            for dr in draws:
+                d = [s * v for s, v in zip(dr, res)]
+                m = sum(d) / 60.0
+                sd = statistics.stdev(d)
+                if m / (sd / math.sqrt(60.0)) > 1.671:
+                    fps += 1
+            off_fprs.append(fps / 400.0)
+            off_inf.append(sd_res / matched_sd[sc])
+    print(f"400-key marginal FPR05 across 12 off-diag alias pairs: [{min(off_fprs):.4f}, {max(off_fprs):.4f}] (mean {statistics.mean(off_fprs):.4f})")
+    print(f"Residual sigma_Sh inflation (mismatched vs matched Clean): {min(off_inf):.2f}x to {max(off_inf):.2f}x")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results_dir", default="results/ease2027")
+    args = ap.parse_args()
+    summary = _load(os.path.join(args.results_dir, "ease2027_full_summary.json"))
+    print_table1(args.results_dir)
+    print_table2(args.results_dir)
+    print_table3_table4_and_multiplicity(summary)
+    print_table4_and_pooled(args.results_dir, summary)
+    print_table5_table6_and_diagnostics(args.results_dir)
+    print_crossref_400keys(args.results_dir, summary)
+
+
+if __name__ == "__main__":
+    main()

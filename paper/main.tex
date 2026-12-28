@@ -19,6 +19,8 @@
 %% Remove ACM reference/copyright blocks during double-blind review
 \settopmatter{printacmref=false}
 \renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[EASE '27]{Proceedings of the 31st International Conference on Evaluation and Assessment in Software Engineering (RENE Track)}{2027}{Anonymous}
+\acmBooktitle{Proceedings of the 31st International Conference on Evaluation and Assessment in Software Engineering (EASE '27)}
 
 \begin{document}
 
@@ -36,9 +38,9 @@ Software license and IP disputes increasingly ask whether code LLMs trained on r
 
 We present a controlled empirical study and negative result using $N=60$ symmetric dual-convention canaries verified across Python, JavaScript, and Rust compilers. We launder all 60 canaries with two frontier families (Claude Sonnet 4.6 and Llama 3.3 70B) under zero identifier overlap ($0/60$ name matches; 4-gram Jaccard $0.0007$--$0.0043$) and train 18 checkpoints across four axes---Qwen2.5-Coder-7B-Instruct (LoRA), Qwen2.5-Coder-7B Base (LoRA), DeepSeek-Coder-6.7B-Instruct (LoRA), and Qwen2.5-Coder-1.5B-Instruct (full-parameter FT)---diluted in $2{,}000$ real multilingual documents. Our results expose a sharp memorization--auditability gap:
 (1) laundering preserves $91.7\%$--$100\%$ of conventions even under adaptive normalization ($96.7\%$);
-(2) black-box auditing collapses ($p = 0.097$--$0.552$) despite order-balanced elicitation (SOBE) boosting minority exploration $4.4\times$ and canceling a $9.5$\,pp primacy bias;
+(2) black-box auditing of diluted Axis~1 modules collapses ($p = 0.097$--$0.552$) despite order-balanced elicitation (SOBE) boosting minority exploration $4.4\times$ and canceling a $9.5$\,pp primacy bias;
 (3) gray-box log-probabilities detect latent cross-language transfer under idealized Oracle clean controls ($p = 0.0004$--$0.0016$ on full-FT 1.5B \texttt{alias}, $p = 0.0035$--$0.0103$ on DeepSeek-6.7B \texttt{orig}, $p = 0.0001$ on bare Rust \texttt{alias}), yet realistic public-base calibration hits a \emph{Background-Drift Noise Floor} ($2.3\times$--$3.5\times$ Oracle noise on instruct axes), inflating 90\%-power budgets from $52$--$136$ to $339$--$1{,}681$ canaries; and
-(4) forward-pass diagnostics reveal strong surface memorization ($-38.4\%$ to $-65.8\%$ NLL drop, $p=0.0001$) decoupled from functional transfer, \emph{Test-Block Boilerplate Dilution} ($74.8\%$ test share reducing body memorization $1.54\times$, $p = 1.4\times 10^{-20}$), and two false-alarm traps: unnormalized LLR length bias ($3/4$ clean models) and cross-reference mismatch ($3/12$ clean pairs, unadjusted; $0/12$ Holm). We distill four measurement pitfalls and sample-size guidelines for software IP auditing.
+(4) forward-pass diagnostics reveal strong surface memorization ($-38.4\%$ to $-65.8\%$ NLL drop, $p=0.0001$) decoupled from functional transfer, \emph{Test-Block Boilerplate Dilution} ($74.8\%$ mean per-fn char share cutting body memorization $1.54\times$, $p = 1.4\times 10^{-20}$), and two false-alarm traps: unnormalized LLR length bias ($3/4$ clean models) and cross-reference mismatch ($1.3\times$--$3.5\times$ noise inflation; $3/12$ unadjusted clean FPs, $0/12$ Holm). We distill four measurement pitfalls and sample-size guidelines for software IP auditing.
 \end{abstract}
 
 \begin{CCSXML}

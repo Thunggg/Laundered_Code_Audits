@@ -439,12 +439,12 @@ def analyze_diagnostics(out_dir: str) -> None:
                     sgn = {c: (1.0 if o["py_scores"][c]["bit"] == "A" else -1.0) for c in cids}
 
                     or_vals = [(us[c] - uc[c]) * sgn[c] for c in cids]
-                    t_or = sign_flip_permutation_test(or_vals, n_perm=20000)
+                    t_or = sign_flip_permutation_test(or_vals, n_perm=50000)
 
                     denom = sum(ub[c] ** 2 for c in cids)
                     beta = (sum(ub[c] * us[c] for c in cids) / denom) if denom > 1e-12 else 1.0
                     sh_vals = [(us[c] - beta * ub[c]) * sgn[c] for c in cids]
-                    t_sh = sign_flip_permutation_test(sh_vals, n_perm=20000)
+                    t_sh = sign_flip_permutation_test(sh_vals, n_perm=50000)
                     t_sh["beta_hat"] = round(beta, 4)
 
                     qt_agg[metric] = {"oracle": t_or, "shrinkage": t_sh}

@@ -25,7 +25,7 @@ We conduct a controlled study with $N=60$ symmetric canaries, $266$ Bedrock laun
 Consistent with the EASE RENE track, we make four contributions:
 \begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
     \item \textbf{Cross-Language Canary Benchmark:} $60$ balanced, compiler-verified dual-convention canaries across Python, JavaScript, and Rust, with an automated \texttt{rustc} harness and zero-overlap sanitizer.
-    \item \textbf{Controlled Negative Result Across Four Axes:} Evidence that laundering preserves $91.7\%$--$100\%$ of conventions, yet black-box auditing fails ($p \ge 0.097$) and public-base gray-box auditing misses $\alpha=0.05$ on realistic modules at $N=60$.
+    \item \textbf{Controlled Negative Result Across Four Axes:} Evidence that laundering preserves $91.7\%$--$100\%$ of conventions, yet black-box auditing of diluted Axis~1 modules fails ($p \ge 0.097$) and public-base gray-box auditing misses $\alpha=0.05$ on realistic modules at $N=60$.
     \item \textbf{Mechanistic Explanation of Failure:} Oracle controls and forward-pass diagnostics rule out under-training ($-38.4\%$ to $-65.8\%$ NLL, $p=0.0001$; Oracle transfer on DeepSeek-6.7B, full-FT 1.5B, and bare Rust), isolating two structural barriers: a \emph{Background-Drift Noise Floor} ($2.3\times$--$3.5\times$ Oracle $\sigma$) and \emph{Test-Block Boilerplate Dilution} ($74.8\%$ test-code share).
     \item \textbf{Four Measurement Pitfalls:} Empirical proofs and sample-size guidelines for Prior Saturation, Background-Drift Noise Floor, Cross-Reference False Alarms ($3/12$ unadjusted clean pairs), and Unnormalized LLR Length Bias ($3/4$ clean models).
 \end{enumerate}
