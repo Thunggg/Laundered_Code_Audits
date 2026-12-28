@@ -96,6 +96,14 @@ def build_launder_prompt(spec: CanarySpec, bit: str, target_lang: str, mode: str
             f"After the function, include a small helper `function verify_{spec.function_name}() {{ ... }}` "
             f"checking the unit test cases (do NOT invoke it at top level)."
         )
+    elif target_lang == "python":
+        lang_hint = (
+            f"Target language: standard Python 3 (stdlib only, no external packages).\n"
+            f"Use this exact top-level function signature: `{spec.signature_py}`.\n"
+            f"Write a short 1-sentence freshly-worded `#` comment above the function.\n"
+            f"After the function, include a small helper `def verify_{spec.function_name}(): ...` "
+            f"checking all unit test cases shown below (using `assert`, do NOT invoke it at top level)."
+        )
     else:
         lang_hint = f"Target language: {target_lang}. Keep function name `{spec.function_name}`."
 

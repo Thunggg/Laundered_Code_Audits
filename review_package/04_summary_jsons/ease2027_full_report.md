@@ -5,6 +5,7 @@
 | File | Lang | Mode | Model | Survival | TB | BC | CS | Calls |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | `gate1_js_anchored.json` | javascript | test_anchored | `us.anthropic.claude-sonnet-4-6` | **100.0%** | 20/20 | 20/20 | 20/20 | 60 |
+| `gate1_py_anchored.json` | python | test_anchored | `deepseek-ai/deepseek-coder-6.7b-instruct` | **93.3%** | 17/20 | 19/20 | 20/20 | 69 |
 | `gate1_rust_adaptive.json` | rust | adaptive_normalizer | `us.anthropic.claude-sonnet-4-6` | **96.7%** | 19/20 | 20/20 | 19/20 | 60 |
 | `gate1_rust_anchored.json` | rust | test_anchored | `us.anthropic.claude-sonnet-4-6` | **100.0%** | 20/20 | 20/20 | 20/20 | 61 |
 | `gate1_rust_anchored_cross.json` | rust | test_anchored | `us.meta.llama3-3-70b-instruct-v1:0` | **91.7%** | 17/20 | 20/20 | 18/20 | 85 |
@@ -20,7 +21,10 @@
 | `bb_axis1_js_norename_d4.json` | javascript | sobe | N | 88.3% | 13.5% | 16/60 | +0.0224 (0.3210) | +0.0446 (0.1885) | 0.0475 |
 | `bb_axis1_js_ren_d4.json` | javascript | sobe | N | 90.7% | 13.2% | 19/60 | +0.0339 (0.1817) | +0.0514 (0.0968) | 0.0500 |
 | `bb_axis1_js_ren_d4_alias.json` | javascript | sobe | Y | 90.1% | 14.9% | 19/60 | +0.0161 (0.3476) | -0.0056 (0.5517) | 0.0425 |
+| `bb_axis1_rs_bare_d4.json` | javascript | sobe | N | 90.3% | 14.6% | 16/60 | +0.0323 (0.0790) | +0.0346 (0.1136) | 0.0500 |
 | `bb_axis1_rs_mod_d4.json` | javascript | sobe | N | 91.2% | 15.0% | 19/60 | +0.0068 (0.4277) | +0.0055 (0.4494) | 0.0450 |
+| `bb_axis4_clean_js_sobe.json` | javascript | sobe | N | 60.1% | 13.5% | 7/60 | — | — | 0.0425 |
+| `bb_axis4_js_ren_d4.json` | javascript | sobe | N | 65.2% | 14.1% | 13/60 | +0.0396 (0.0542) | +0.0747 (0.0585) | 0.0525 |
 
 ## 3. Shrinkage-Calibrated Log-Prob Recovery Across All Axes (RQ3 & RQ4)
 
@@ -34,6 +38,8 @@
 | `axis1_js_norename_d4` | `alias` | -0.01073 (0.7659, N=-1) | +0.00856 (0.1129) | **b=0.77, +0.00405 (p=0.2402, N=1493)** | +0.00299 (0.1189, N=548) | — |
 | `axis1_js_ren_d4` | `orig` | -0.01086 (0.7381, N=-1) | +0.00995 (0.0757) | **b=0.85, +0.00676 (p=0.1444, N=671)** | +0.00112 (0.2916, N=2522) | — |
 | `axis1_js_ren_d4` | `alias` | -0.01051 (0.7481, N=-1) | +0.00877 (0.0737) | **b=0.83, +0.00544 (p=0.1508, N=712)** | +0.00321 (0.1026, N=482) | — |
+| `axis1_py_ren_d4` | `orig` | +0.00086 (0.4809, N=258386) | +0.02166 (0.0037) | **b=0.76, +0.01659 (p=0.0080, N=125)** | +0.01284 (0.0002, N=63) | S(n=56): p=0.0076 vs P(n=4): p=0.4375 |
+| `axis1_py_ren_d4` | `alias` | +0.00179 (0.4468, N=38041) | +0.02108 (0.0069) | **b=0.62, +0.01378 (p=0.0052, N=111)** | +0.01551 (0.0009, N=81) | S(n=56): p=0.0042 vs P(n=4): p=0.8750 |
 | `axis1_rs_adapt_d4` | `orig` | -0.01439 (0.7768, N=-1) | +0.00641 (0.1804) | **b=0.93, +0.00501 (p=0.2366, N=1456)** | -0.00241 (0.8079, N=-1) | S(n=58): p=0.1705 vs P(n=2): p=1.0000 |
 | `axis1_rs_adapt_d4` | `alias` | -0.01393 (0.7910, N=-1) | +0.00536 (0.2113) | **b=0.89, +0.00315 (p=0.3112, N=3037)** | -0.00021 (0.5271, N=-1) | S(n=58): p=0.2569 vs P(n=2): p=0.7500 |
 | `axis1_rs_bare_d4` | `orig` | -0.00488 (0.6173, N=-1) | +0.01592 (0.0130) | **b=0.82, +0.01220 (p=0.0293, N=208)** | +0.00710 (0.0008, N=74) | — |

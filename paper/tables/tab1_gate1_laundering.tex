@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Gate 1 Cross-Language Laundering Survival and Zero-Lexical-Leakage Audit ($N=60$: 20 TB, 20 BC, 20 CS).}
+\caption{Gate 1 Cross-Language Laundering Survival and Zero-Lexical-Leakage Audit ($N=60$: 20 TB, 20 BC, 20 CS; \emph{Rust Bare} 4-gram Jaccard vs.\ Python is $0.0033$, $0/60$ name overlap).}
 \label{tab:gate1}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -12,6 +12,8 @@ JS Anchored & JavaScript & Claude Sonnet 4.6 & \textbf{100.0\%} (60/60) & 20/20/
 Rust Anchored & Rust & Claude Sonnet 4.6 & \textbf{100.0\%} (60/60) & 20/20/20 & 61 & 0/60 & 0.0011 & 0.0014 \\
 Rust Adaptive & Rust & Claude Sonnet 4.6 & \textbf{96.7\%} (58/60) & 19/20/19 & 60 & 0/60 & 0.0027 & 0.0012 \\
 Rust Cross-Launderer & Rust & Llama 3.3 70B & \textbf{91.7\%} (55/60) & 17/20/18 & 85 & 0/60 & 0.0007 & 0.0007 \\
+\midrule
+Py Renamed (Control) & Python & DeepSeek-6.7B & \textbf{93.3\%} (56/60) & 17/19/20 & 69 & 0/60 & 0.0830 & 0.0021 \\
 \bottomrule
 \end{tabular}
 \end{table*}

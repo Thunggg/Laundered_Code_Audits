@@ -144,6 +144,9 @@ def _strip_comments_and_tests(code: str, lang: str) -> str:
         out = re.sub(r"/\*.*?\*/", "", out, flags=re.DOTALL)
         out = re.sub(r"(?m)^\s*//.*$", "", out)
     else:
+        m = re.search(r"(?m)^def\s+verify_fn_proc_", out)
+        if m:
+            out = out[: m.start()]
         out = re.sub(r"(?m)^\s*#.*$", "", out)
     return re.sub(r"\n{3,}", "\n\n", out).strip()
 

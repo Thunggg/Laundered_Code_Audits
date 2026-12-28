@@ -15,7 +15,7 @@
   title style={yshift=-2pt},
   xtick={1,2,3,4},
   xticklabels={{\shortstack{Tie-\\Break\\(20)}},{\shortstack{Bound.\\Policy\\(20)}},{\shortstack{Conv.\\Sym.\\(20)}},{\shortstack{Overall\\(N=60)}}},
-  xticklabel style={font=\fontsize{6.5}{7.2}\selectfont,align=center},
+  xticklabel style={font=\fontsize{6.5}{7.2}\selectfont,align=center,yshift=-1pt},
   ytick={0,10,20,30,40},
   yticklabel style={font=\scriptsize},
   ymajorgrids=true, grid style={dashed,aLine},
@@ -85,6 +85,7 @@
 \end{tikzpicture}
 \end{minipage}%
 }
+\vspace{2pt}
 \caption{Black-box auditing with SOBE ($N=60, M=32$, JavaScript). \textbf{(a)} Neutral prompting on Axis~1 Base suffers severe prior saturation ($3.1\%$ minority-branch rate); SOBE boosts minority-branch exploration $4.4\times$ ($6.5\times$ on tie-breaking) while canceling a $9.5$\,pp primacy bias. \textbf{(b)} Despite SOBE calibration, paired conditional $\Delta D$ (Suspect $-$ matched Clean) misses $\alpha=0.05$ on diluted Axis~1 modules and even on Oracle-positive \emph{Ax1 Rust Bare} and \emph{Ax4 1.5B JS}.}
 \label{fig:blackbox}
 \end{figure*}

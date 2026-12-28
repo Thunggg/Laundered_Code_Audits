@@ -90,7 +90,7 @@
 % --- Đã chỉnh lại vị trí Ax1 Rust Cross với leader line ---
 \addplot[only marks,mark=pentagon*,mark size=2.1pt,color=aSky,draw=white,fill=aSky] coordinates {(43.97,2.500)};
 \coordinate (ptCross) at (axis cs:43.97,2.500);
-\node[anchor=north,yshift=-9.5pt,inner sep=1pt,fill=white,fill opacity=0.85,text opacity=1,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] (lblCross) at (ptCross) {Ax1 Rust Cross};
+\node[anchor=north,xshift=10pt,yshift=-9.5pt,inner sep=1pt,fill=white,fill opacity=0.85,text opacity=1,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] (lblCross) at (ptCross) {Ax1 Rust Cross};
 \draw[aGray!80,line width=0.45pt,shorten <=2.8pt,shorten >=0.8pt] (ptCross) -- (lblCross.north);
 
 \addplot[only marks,mark=square*,mark size=2.1pt,color=aBlue,draw=white,fill=aBlue] coordinates {(43.93,1.274)};
@@ -104,10 +104,10 @@
 
 % --- Đã căn ngang thẳng hàng với điểm ---
 \addplot[only marks,mark=*,mark size=2.1pt,color=aPurple,draw=white,fill=aPurple] coordinates {(45.39,2.568)};
-\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:45.39,2.568) {Ax3 Rust Mod};
+\node[anchor=west,xshift=6pt,yshift=2pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:45.39,2.568) {Ax3 Rust Mod};
 
 \addplot[only marks,mark=square*,mark size=2.1pt,color=aPurple,draw=white,fill=aPurple] coordinates {(38.43,2.401)};
-\node[anchor=east,xshift=-5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:38.43,2.401) {Ax3 JS Ren};
+\node[anchor=east,xshift=-6pt,yshift=-2pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:38.43,2.401) {Ax3 JS Ren};
 
 \addplot[only marks,mark=*,mark size=2.1pt,color=aAmber,draw=white,fill=aAmber] coordinates {(40.97,3.063)};
 \node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:40.97,3.063) {Ax4 Rust Mod};

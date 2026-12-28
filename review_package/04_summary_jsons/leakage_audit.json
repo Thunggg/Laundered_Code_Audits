@@ -76,6 +76,25 @@
         "san_bare_vs_sobe_prompt_js": 0.000103,
         "san_bare_vs_sobe_prompt_py": 0.000102
       }
+    },
+    {
+      "input_file": "results/ease2027/gate1_py_anchored.json",
+      "module_out": "results/ease2027/gate1_py_anchored_sanitized_module.json",
+      "bare_out": "results/ease2027/gate1_py_anchored_sanitized_bare.json",
+      "norename_out": "results/ease2027/gate1_py_anchored_norename_module.json",
+      "target_lang": "python",
+      "num_records": 60,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "fn_overlap_norename": 60,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.082976,
+        "orig_py_vs_san_bare": 0.260207,
+        "san_module_vs_sobe_prompt_js": 0.002081,
+        "san_module_vs_sobe_prompt_py": 0.003192,
+        "san_bare_vs_sobe_prompt_js": 0.002763,
+        "san_bare_vs_sobe_prompt_py": 0.00421
+      }
     }
   ]
 }

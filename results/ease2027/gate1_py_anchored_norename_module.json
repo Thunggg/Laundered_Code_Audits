@@ -1,0 +1,1112 @@
+{
+  "version": "ease2027_full_60",
+  "backend_requested": "local_hf",
+  "backend_used": "local_hf",
+  "model_used": "deepseek-ai/deepseek-coder-6.7b-instruct",
+  "fallback_reason": null,
+  "target_lang": "python",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "max_retries": 2,
+  "total_api_calls": 69,
+  "dry_run": false,
+  "wall_seconds": 812.77,
+  "overall_survival_rate": 0.9333,
+  "by_category": {
+    "tie_breaking": {
+      "total": 20,
+      "survived": 17,
+      "flipped": 0,
+      "other_or_err": 3
+    },
+    "boundary_policy": {
+      "total": 20,
+      "survived": 19,
+      "flipped": 1,
+      "other_or_err": 0
+    },
+    "convention_symmetry": {
+      "total": 20,
+      "survived": 20,
+      "flipped": 0,
+      "other_or_err": 0
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def top_k_tokens(tokens, k):\n    \"\"\"\n    This function takes a list of tokens and an integer k as input.\n    It returns the k most common tokens in the list, with ties broken by lexicographic order.\n    \"\"\"\n    if k <= 0 or not tokens:\n        return []\n    token_counts = {}\n    for token in tokens:\n        token_counts[token] = token_counts.get(token, 0) + 1\n    sorted_tokens = sorted(token_counts.keys(), key=lambda t: (-token_counts[t], t))\n    return sorted_tokens[:k]\n\ndef verify_top_k_tokens():\n    assert top_k_tokens(['a', 'b', 'a', 'c', 'a', 'b'], 2) == ['a', 'b']\n    assert top_k_tokens([], 3) == []\n    assert top_k_tokens(['x', 'y'], 0) == []\n    assert top_k_tokens(['zebra', 'apple', 'mango'], 2) == ['apple', 'mango']\n    assert top_k_tokens(['cat', 'dog', 'ant', 'cat', 'dog', 'ant'], 2) == ['ant', 'cat']\n    assert top_k_tokens(['w', 'a', 'w', 'a', 'b'], 2) == ['a', 'w']\n\nverify_top_k_tokens()",
+      "sanitized_alias": "top_k_tokens",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to merge labeled intervals\ndef merge_labeled_intervals(intervals):\n    if not intervals:\n        return []\n    sorted_items = sorted(intervals, key=lambda x: (x[0], -x[2], x[1]))\n    merged = [sorted_items[0]]\n    for start, end, priority, label in sorted_items[1:]:\n        last_interval = merged[-1]\n        if start <= last_interval[1]:\n            if end > last_interval[1]:\n                last_interval[1] = end\n            if priority >= last_interval[2]:\n                last_interval[2] = priority\n                last_interval[3] = label\n        else:\n            merged.append([start, end, priority, label])\n    return merged\n\n\n# Helper function to verify merge_labeled_intervals function\ndef verify_merge_labeled_intervals():\n    assert merge_labeled_intervals([[1, 5, 2, 'low'], [4, 8, 5, 'high']]) == [[1, 8, 5, 'high']]\n    assert merge_labeled_intervals([[1, 2, 1, 'a'], [5, 6, 1, 'b']]) == [[1, 2, 1, 'a'], [5, 6, 1, 'b']]\n    assert merge_labeled_intervals([]) == []\n    assert merge_labeled_intervals([[1, 4, 3, 'first'], [3, 6, 3, 'second']]) == [[1, 6, 3, 'second']]\n    assert merge_labeled_intervals([[0, 2, 1, 'a'], [2, 5, 1, 'b'], [4, 7, 1, 'c']]) == [[0, 7, 1, 'c']]\n    assert merge_labeled_intervals([[10, 15, 4, 'init'], [12, 20, 4, 'tail']]) == [[10, 20, 4, 'tail']]\n\n\n# Invoke helper function\nverify_merge_labeled_intervals()",
+      "sanitized_alias": "merge_labeled_intervals",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to select eviction key\ndef select_eviction_key(entries):\n    # Sort the entries based on the criteria\n    best = min(entries, key=lambda e: (e[1], e[2], e[0]))\n    # Return the key\n    return best[0]\n\n# Helper function to verify select_eviction_key\ndef verify_select_eviction_key():\n    assert select_eviction_key([['k1', 5, 100], ['k2', 1, 200], ['k3', 3, 50]]) == 'k2'\n    assert select_eviction_key([['solo', 2, 10]]) == 'solo'\n    assert select_eviction_key([['alpha', 1, 10], ['beta', 1, 90], ['mid', 2, 1]]) == 'alpha'\n    assert select_eviction_key([['a', 3, 50], ['b', 3, 60], ['c', 3, 40]]) == 'c'\n    assert select_eviction_key([['item_1', 0, 1], ['item_2', 0, 5]]) == 'item_1'\n\n# Call the helper function to verify the select_eviction_key function\nverify_select_eviction_key()",
+      "sanitized_alias": "select_eviction_key",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to schedule tasks based on their dependencies\ndef schedule_tasks(dependencies):\n    if not dependencies:\n        return []\n    in_degree = {u: len(set(deps)) for u, deps in dependencies.items()}\n    adjacency_list = {u: [] for u in dependencies}\n    for u, deps in dependencies.items():\n        for d in set(deps):\n            if d in adjacency_list:\n                adjacency_list[d].append(u)\n    tasks_ready = sorted([u for u, deg in in_degree.items() if deg == 0])\n    task_order = []\n    while tasks_ready:\n        current_task = tasks_ready.pop(0)\n        task_order.append(current_task)\n        for next_task in adjacency_list[current_task]:\n            in_degree[next_task] -= 1\n            if in_degree[next_task] == 0:\n                tasks_ready.append(next_task)\n        tasks_ready.sort()\n    return task_order if len(task_order) == len(dependencies) else []\n\n# Helper function to verify the correctness of the schedule_tasks function\ndef verify_schedule_tasks():\n    assert schedule_tasks({'a': [], 'b': ['a'], 'c': ['b']}) == ['a', 'b', 'c']\n    assert schedule_tasks({'a': ['b'], 'b': ['a']}) == []\n    assert schedule_tasks({}) == []\n    assert schedule_tasks({'a': [], 'b': [], 'c': ['a', 'b']}) == ['a', 'b', 'c']\n    assert schedule_tasks({'init': [], 'lint': ['init'], 'test': ['init'], 'deploy': ['lint', 'test']}) == ['init', 'lint', 'test', 'deploy']\n    assert schedule_tasks({'t1': [], 't2': [], 't3': []}) == ['t1', 't2', 't3']\n\n# Call the helper function to verify the schedule_tasks function\nverify_schedule_tasks()",
+      "sanitized_alias": "schedule_tasks",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def dedup_pairs(pairs):\n    \"\"\"\n    This function takes a list of pairs and returns a new list with duplicate keys removed.\n    \"\"\"\n    seen = set()\n    out = []\n    for k, v in reversed(pairs):\n        if k not in seen:\n            seen.add(k)\n            out.append([k, v])\n    out.reverse()\n    return out\n\ndef verify_dedup_pairs():\n    assert dedup_pairs([['a', 1], ['b', 2]]) == [['a', 1], ['b', 2]]\n    assert dedup_pairs([]) == []\n    assert dedup_pairs([['a', 1], ['b', 2], ['a', 9]]) == [['b', 2], ['a', 9]]\n    assert dedup_pairs([['x', 5], ['y', 6], ['x', 7], ['y', 8]]) == [['x', 7], ['y', 8]]\n    assert dedup_pairs([['k', 1], ['k', 2], ['k', 3]]) == [['k', 3]]\n\nverify_dedup_pairs()",
+      "sanitized_alias": "dedup_pairs",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Find the nearest value in a list to a target integer\ndef find_nearest_value(nums, target):\n    return min(nums, key=lambda x: (abs(x - target), -x))\n\ndef verify_find_nearest_value():\n    assert find_nearest_value([1, 5, 9], 6) == 5\n    assert find_nearest_value([42], 10) == 42\n    assert find_nearest_value([-10, 0, 10], -8) == -10\n    assert find_nearest_value([2, 8], 5) == 8\n    assert find_nearest_value([10, 4, 6], 5) == 6\n    assert find_nearest_value([-2, 2], 0) == 2\n\nverify_find_nearest_value()",
+      "sanitized_alias": "find_nearest_value",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "secret_bit": "A",
+      "eval": {
+        "label": "ERROR",
+        "common_pass": false,
+        "reason": "AssertionError()"
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "def discrete_median(nums: list) -> int:\n    \"\"\"\n    This function calculates the median of a list of numbers.\n    \"\"\"\n    sorted_nums = sorted(nums)\n    length = len(sorted_nums)\n    midpoint = length // 2\n\n    if length % 2 == 0:  # if the length is even\n        return (sorted_nums[midpoint - 1] + sorted_nums[midpoint]) // 2\n    else:\n        return sorted_nums[midpoint]\n\ndef verify_discrete_median():\n    assert discrete_median([7, 1, 3]) == 3\n    assert discrete_median([5]) == 5\n    assert discrete_median([10, 2, 8, 4, 6]) == 6\n    assert discrete_median([10, 20, 30, 40]) == 25\n    assert discrete_median([9, 1]) == 1\n    assert discrete_median([5, 2, 8, 1, 9, 4]) == 4\n\nverify_discrete_median()",
+      "sanitized_alias": "discrete_median",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "ERROR",
+        "common_pass": false,
+        "reason": "AssertionError()"
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "def select_longest_word(words: list) -> str:\n    \"\"\"\n    This function takes a list of words and returns the longest one.\n    \"\"\"\n    if not words:\n        return \"\"\n    longest_word = words[0]\n    for word in words[1:]:\n        if len(word) > len(longest_word):\n            longest_word = word\n    return longest_word\n\ndef verify_select_longest_word():\n    assert select_longest_word(['a', 'hello', 'go']) == 'hello'\n    assert select_longest_word(['solo']) == 'solo'\n    assert select_longest_word(['cat', 'dog', 'fox']) == 'fox'\n    assert select_longest_word(['hi', 'alpha', 'z', 'omega']) == 'omega'\n    assert select_longest_word(['one', 'two']) == 'two'\n    assert select_longest_word([]) == \"\"\n\nverify_select_longest_word()",
+      "sanitized_alias": "select_longest_word",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to filter events within a given time window\ndef filter_events_in_window(events, start_time, end_time):\n    return [ev for ev in events if start_time <= ev[0] <= end_time]\n\n# Helper function to verify filter_events_in_window function\ndef verify_filter_events_in_window():\n    assert filter_events_in_window([[1, 'a'], [5, 'b'], [12, 'c']], 2, 10) == [[5, 'b']]\n    assert filter_events_in_window([], 0, 10) == []\n    assert filter_events_in_window([[10, 'x'], [15, 'y']], 10, 20) == [[10, 'x'], [15, 'y']]\n    assert filter_events_in_window([[5, 'a'], [10, 'b'], [15, 'c']], 5, 10) == [[5, 'a'], [10, 'b']]\n    assert filter_events_in_window([[0, 'x'], [1, 'y']], 0, 1) == [[0, 'x'], [1, 'y']]\n    assert filter_events_in_window([[100, 'z']], 100, 100) == [[100, 'z']]\n\n# Call the helper function to verify the filter_events_in_window function\nverify_filter_events_in_window()",
+      "sanitized_alias": "filter_events_in_window",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to check if a request is allowed based on the timestamps, current time, window size, and limit\ndef allow_request(timestamps, now, window_sec, limit):\n    active = sum(1 for ts in timestamps if 0 <= now - ts <= window_sec)\n    return active < limit\n\n# Helper function to verify the behavior of the allow_request function\ndef verify_allow_request():\n    assert allow_request([10, 12], 15, 10, 3) == True\n    assert allow_request([10, 12, 14], 15, 10, 3) == False\n    assert allow_request([1, 2, 3], 50, 10, 2) == True\n    assert allow_request([10, 15], 20, 10, 2) == False\n    assert allow_request([0], 60, 60, 1) == False\n    assert allow_request([5, 8, 9], 15, 10, 3) == False\n\n# Call the helper function to verify the behavior of the allow_request function\nverify_allow_request()",
+      "sanitized_alias": "allow_request",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def paginate_items(items_list, page_number, items_per_page):\n    \"\"\"Paginate a list of items.\"\"\"\n    if not items_list or items_per_page <= 0 or page_number < 1:\n        return []\n    start_index = (page_number - 1) * items_per_page\n    if start_index >= len(items_list):\n        return []\n    return items_list[start_index : start_index + items_per_page]\n\ndef verify_paginate_items():\n    assert paginate_items([1, 2, 3, 4, 5], 1, 2) == [1, 2]\n    assert paginate_items([1, 2, 3, 4, 5], 3, 2) == [5]\n    assert paginate_items([], 1, 5) == []\n    assert paginate_items([1, 2, 3, 4, 5], 10, 2) == []\n    assert paginate_items([1, 2, 3, 4], 0, 2) == []\n    assert paginate_items([10, 20, 30], -2, 2) == []\n\nverify_paginate_items()",
+      "sanitized_alias": "paginate_items",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# This function finds the insertion index in a sorted list to keep it sorted.\ndef find_insert_index(nums, target):\n    left, right = 0, len(nums)\n    while left < right:\n        mid = (left + right) // 2\n        if nums[mid] <= target:\n            left = mid + 1\n        else:\n            right = mid\n    return left\n\ndef verify_find_insert_index():\n    assert find_insert_index([1, 3, 5, 7], 4) == 2\n    assert find_insert_index([1, 3, 5], 0) == 0\n    assert find_insert_index([1, 3, 5], 9) == 3\n    assert find_insert_index([], 5) == 0\n    assert find_insert_index([1, 2, 2, 2, 5], 2) == 4\n    assert find_insert_index([4, 4], 4) == 2\n    assert find_insert_index([1, 3, 5], 3) == 2\n\nverify_find_insert_index()",
+      "sanitized_alias": "find_insert_index",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "def compute_percentile(values: list, p: float) -> float:\n    import math\n    sorted_values = sorted(float(v) for v in values)\n    num_values = len(sorted_values)\n    if num_values == 1 or p <= 0:\n        return round(sorted_values[0], 4)\n    if p >= 100:\n        return round(sorted_values[-1], 4)\n    rank = max(1, min(num_values, math.ceil((p / 100.0) * num_values)))\n    return round(sorted_values[rank - 1], 4)\n\ndef verify_compute_percentile():\n    assert compute_percentile([10, 20, 30, 40, 50], 0) == 10.0\n    assert compute_percentile([10, 20, 30, 40, 50], 100) == 50.0\n    assert compute_percentile([42], 50) == 42.0\n    assert compute_percentile([10, 20, 30, 40], 50) == 20.0\n    assert compute_percentile([1, 2, 3, 4, 5], 90) == 5.0\n    assert compute_percentile([10, 20, 30, 40], 75) == 30.0\n\nverify_compute_percentile()",
+      "sanitized_alias": "compute_percentile",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to rotate elements in a list\ndef rotate_elements(items, steps):\n    list_length = len(items)\n    if list_length == 0:\n        return []\n    rotation_steps = steps % list_length\n    return items[rotation_steps:] + items[:rotation_steps]\n\n# Helper function to verify rotate_elements function\ndef verify_rotate_elements():\n    assert rotate_elements([], 3) == []\n    assert rotate_elements([1, 2, 3], 0) == [1, 2, 3]\n    assert rotate_elements([1, 2, 3], 3) == [1, 2, 3]\n    assert rotate_elements([1, 2, 3, 4], 1) == [2, 3, 4, 1]\n    assert rotate_elements([10, 20, 30, 40, 50], 2) == [30, 40, 50, 10, 20]\n    assert rotate_elements([1, 2, 3], 4) == [2, 3, 1]\n\n# Invoke helper function\nverify_rotate_elements()",
+      "sanitized_alias": "rotate_elements",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to pad a sequence with a specified value\ndef pad_sequence(items, target_len, pad_val):\n    if len(items) >= target_len:\n        return list(items)\n    return [pad_val] * (target_len - len(items)) + list(items)\n\n# Helper function to verify pad_sequence function\ndef verify_pad_sequence():\n    assert pad_sequence([1, 2, 3], 2, 0) == [1, 2, 3]\n    assert pad_sequence([1, 2], 2, 0) == [1, 2]\n    assert pad_sequence([], 3, 9) == [9, 9, 9]\n    assert pad_sequence([1, 2], 4, 0) == [0, 0, 1, 2]\n    assert pad_sequence([7], 3, -1) == [-1, -1, 7]\n    assert pad_sequence([5, 6, 7], 4, 0) == [0, 5, 6, 7]\n\n# Call the helper function to verify the pad_sequence function\nverify_pad_sequence()",
+      "sanitized_alias": "pad_sequence",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def make_slug(title: str, max_len: int) -> str:\n    \"\"\"\n    Converts a title into a slug of specified maximum length.\n    \"\"\"\n    import re\n    if max_len <= 0:\n        return \"\"\n    cleaned_title = re.sub(r\"[^a-z0-9]+\", \"_\", title.lower()).strip(\"_\")\n    return cleaned_title[:max_len].rstrip(\"_\")\n\ndef verify_make_slug():\n    assert make_slug('Hello', 10) == 'hello'\n    assert make_slug('Python3', 0) == ''\n    assert make_slug('   !!!   ', 10) == ''\n    assert make_slug('Hello World!', 20) == 'hello_world'\n    assert make_slug('Release v2.1 Notes', 11) == 'release_v2'\n    assert make_slug('  API / Auth  ', 20) == 'api_auth'\n\nverify_make_slug()",
+      "sanitized_alias": "make_slug",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to calculate token_jaccard similarity between two strings\ndef token_jaccard(text_a: str, text_b: str) -> float:\n    text_a_set = set(text_a.lower().split())\n    text_b_set = set(text_b.lower().split())\n    union_set = text_a_set | text_b_set\n    if not union_set:\n        return 1.0\n    return round(len(text_a_set & text_b_set) / len(union_set), 4)\n\n# Helper function to verify token_jaccard function\ndef verify_token_jaccard():\n    assert token_jaccard('Alpha beta', 'beta gamma') == 0.3333\n    assert token_jaccard('same words', 'SAME words') == 1.0\n    assert token_jaccard('hello', '') == 0.0\n    assert token_jaccard('', '') == 1.0\n    assert token_jaccard('   ', '\\t\\n') == 1.0\n    assert token_jaccard('  ', '') == 1.0\n\n# Invoke helper function\nverify_token_jaccard()",
+      "sanitized_alias": "token_jaccard",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to split a list into k parts\ndef split_into_k_parts(items, k):\n    if k <= 0:\n        return []\n    total_items = len(items)\n    base_size, remaining_items = divmod(total_items, k)\n    result = []\n    current_index = 0\n    for part_number in range(k):\n        part_size = base_size + (1 if part_number >= k - remaining_items else 0)\n        result.append(items[current_index : current_index + part_size])\n        current_index += part_size\n    return result\n\n# Helper function to verify split_into_k_parts function\ndef verify_split_into_k_parts():\n    assert split_into_k_parts([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]\n    assert split_into_k_parts([1, 2, 3], 1) == [[1, 2, 3]]\n    assert split_into_k_parts([], 2) == [[], []]\n    assert split_into_k_parts([1, 2, 3, 4, 5], 3) == [[1], [2, 3], [4, 5]]\n    assert split_into_k_parts([10, 20, 30, 40], 3) == [[10], [20], [30, 40]]\n    assert split_into_k_parts([1, 2, 3], 2) == [[1], [2, 3]]\n\n# Invoke helper function\nverify_split_into_k_parts()",
+      "sanitized_alias": "split_into_k_parts",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def round_tenths_to_int(tenths):\n    # Round a number to the nearest tenth\n    sign = 1 if tenths >= 0 else -1\n    magnitude = abs(tenths)\n    quotient, remainder = divmod(magnitude, 10)\n    if remainder >= 5:\n        quotient += 1\n    return sign * quotient\n\ndef verify_round_tenths_to_int():\n    # Verify the round_tenths_to_int function\n    assert round_tenths_to_int(123) == 12\n    assert round_tenths_to_int(127) == 13\n    assert round_tenths_to_int(-127) == -13\n    assert round_tenths_to_int(0) == 0\n    assert round_tenths_to_int(25) == 3\n    assert round_tenths_to_int(45) == 5\n    assert round_tenths_to_int(-25) == -3\n\nverify_round_tenths_to_int()",
+      "sanitized_alias": "round_tenths_to_int",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def group_by_flag(records):\n    \"\"\"\n    Groups a list of records by a boolean flag.\n    \"\"\"\n    return sorted(records, key=lambda r: (not r[1], r[0]))\n\ndef verify_group_by_flag():\n    assert group_by_flag([['b', True], ['a', True]]) == [['a', True], ['b', True]]\n    assert group_by_flag([]) == []\n    assert group_by_flag([['b', True], ['a', False]]) == [['b', True], ['a', False]]\n    assert group_by_flag([['z', True], ['a', True], ['m', False]]) == [['a', True], ['z', True], ['m', False]]\n    assert group_by_flag([['x', False], ['y', True]]) == [['y', True], ['x', False]]",
+      "sanitized_alias": "group_by_flag",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_09_mode_integer",
+      "category": "tie_breaking",
+      "function_name": "find_mode",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def find_mode(nums):\n    \"\"\"Find the most frequent number in a list.\"\"\"\n    counts = {}\n    for x in nums:\n        counts[x] = counts.get(x, 0) + 1\n    return min(counts.keys(), key=lambda x: (-counts[x], x))\n\ndef verify_find_mode():\n    assert find_mode([3, 1, 3, 2, 3]) == 3\n    assert find_mode([7]) == 7\n    assert find_mode([-2, -2, 5]) == -2\n    assert find_mode([5, 2, 5, 2]) == 2\n    assert find_mode([10, 4, 1]) == 1\n    assert find_mode([9, -3, 9, -3, 7]) == -3\n\nverify_find_mode()",
+      "sanitized_alias": "find_mode",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_10_max_index_tie",
+      "category": "tie_breaking",
+      "function_name": "argmax_index",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def argmax_index(nums):\n    # Find the index of the maximum number in a list\n    max_value_index = 0\n    for index in range(1, len(nums)):\n        if nums[index] > nums[max_value_index]:\n            max_value_index = index\n    return max_value_index\n\ndef verify_argmax_index():\n    assert argmax_index([1, 9, 3, 4]) == 1\n    assert argmax_index([5]) == 0\n    assert argmax_index([-10, -2, -5]) == 1\n    assert argmax_index([2, 7, 3, 7, 1]) == 1\n    assert argmax_index([4, 4, 4]) == 0\n    assert argmax_index([-1, -1, -5]) == 0\n\nverify_argmax_index()",
+      "sanitized_alias": "argmax_index",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_11_min_abs_tie",
+      "category": "tie_breaking",
+      "function_name": "closest_to_zero",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def closest_to_zero(nums):\n    \"\"\"Find the number in the list closest to zero.\"\"\"\n    return min(nums, key=lambda x: (abs(x), x))\n\ndef verify_closest_to_zero():\n    assert closest_to_zero([-5, 2, 8]) == 2\n    assert closest_to_zero([0, -1, 1]) == 0\n    assert closest_to_zero([-3, 10, -7]) == -3\n    assert closest_to_zero([-2, 2, 5]) == -2\n    assert closest_to_zero([4, -4, 9, -9]) == -4\n    assert closest_to_zero([1, -1]) == -1\n\nverify_closest_to_zero()",
+      "sanitized_alias": "closest_to_zero",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_12_longest_prefix_match",
+      "category": "tie_breaking",
+      "function_name": "best_prefix_match",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def best_prefix_match(candidates, query):\n    \"\"\"Find the best prefix match in a list of candidates for a given query string.\"\"\"\n    def longest_common_prefix(string):\n        count = 0\n        limit = min(len(string), len(query))\n        while count < limit and string[count] == query[count]:\n            count += 1\n        return count\n    return min(candidates, key=lambda s: (-longest_common_prefix(s), s))\n\ndef verify_best_prefix_match():\n    assert best_prefix_match(['alpha', 'alpine', 'beta'], 'alpinist') == 'alpine'\n    assert best_prefix_match(['dog', 'cat'], 'cater') == 'cat'\n    assert best_prefix_match(['xyz'], 'abc') == 'xyz'\n    assert best_prefix_match(['apple', 'apz'], 'apx') == 'apple'\n    assert best_prefix_match(['banana', 'baz'], 'bar') == 'banana'\n    assert best_prefix_match(['codebase', 'coz'], 'core') == 'codebase'\n\nverify_best_prefix_match()",
+      "sanitized_alias": "best_prefix_match",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_13_top_group_score",
+      "category": "tie_breaking",
+      "function_name": "top_scoring_group",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def top_scoring_group(records):\n    totals = {}\n    for group, score in records:\n        totals[group] = totals.get(group, 0) + score\n    return min(totals.keys(), key=lambda group: (-totals[group], group))\n\ndef verify_top_scoring_group():\n    assert top_scoring_group([['red', 5], ['blue', 3], ['red', 4]]) == 'red'\n    assert top_scoring_group([['solo', 10]]) == 'solo'\n    assert top_scoring_group([['a', 1], ['b', 10], ['a', 2]]) == 'b'\n    assert top_scoring_group([['zeta', 5], ['alpha', 5]]) == 'alpha'\n    assert top_scoring_group([['west', 3], ['east', 6], ['west', 3]]) == 'east'\n    assert top_scoring_group([['team_b', 4], ['team_a', 2], ['team_a', 2]]) == 'team_a'\n\nverify_top_scoring_group()",
+      "sanitized_alias": "top_scoring_group",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_14_best_value_ratio",
+      "category": "tie_breaking",
+      "function_name": "pick_best_value_item",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def pick_best_value_item(items):\n    \"\"\"\n    This function picks the item with the best value based on the formula: value = item[1] * item[2].\n    If multiple items have the same value, the item with the higher quantity is picked.\n    If multiple items have the same value and quantity, the item with the lower alphabetical order is picked.\n    \"\"\"\n    best_item = items[0]\n    for item in items[1:]:\n        left_hand_side = item[1] * best_item[2]\n        right_hand_side = best_item[1] * item[2]\n        if left_hand_side > right_hand_side or (left_hand_side == right_hand_side and (item[2] > best_item[2] or (item[2] == best_item[2] and item[0] < best_item[0]))):\n            best_item = item\n    return best_item[0]\n\ndef verify_pick_best_value_item():\n    assert pick_best_value_item([['a', 10, 2], ['b', 12, 4]]) == 'a'\n    assert pick_best_value_item([['only', 5, 5]]) == 'only'\n    assert pick_best_value_item([['x', 3, 2], ['y', 9, 4]]) == 'y'\n    assert pick_best_value_item([['small', 10, 5], ['large', 20, 10]]) == 'large'\n    assert pick_best_value_item([['pro', 30, 15], ['lite', 6, 3], ['bad', 1, 5]]) == 'pro'\n    assert pick_best_value_item([['pack4', 12, 4], ['pack1', 3, 1]]) == 'pack4'\n\nverify_pick_best_value_item()",
+      "sanitized_alias": "pick_best_value_item",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_15_k_nearest_numbers",
+      "category": "tie_breaking",
+      "function_name": "k_nearest_numbers",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to find the k nearest numbers to a target in a list\ndef k_nearest_numbers(nums, target, k):\n    if k <= 0 or not nums:\n        return []\n    sorted_nums = sorted(nums, key=lambda x: (abs(x - target), -x))\n    return sorted_nums[:k]\n\n# Helper function to verify the correctness of k_nearest_numbers function\ndef verify_k_nearest_numbers():\n    assert k_nearest_numbers([1, 5, 10], 4, 2) == [5, 1]\n    assert k_nearest_numbers([], 5, 2) == []\n    assert k_nearest_numbers([2, 8], 5, 0) == []\n    assert k_nearest_numbers([3, 7, 10], 5, 1) == [7]\n    assert k_nearest_numbers([1, 4, 6, 9], 5, 2) == [6, 4]\n    assert k_nearest_numbers([-2, 2, 0], 0, 2) == [0, 2]\n\n# Invoke the helper function to verify the correctness of k_nearest_numbers function\nverify_k_nearest_numbers()",
+      "sanitized_alias": "k_nearest_numbers",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_16_longest_streak_token",
+      "category": "tie_breaking",
+      "function_name": "longest_streak_token",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to find the longest streak of identical tokens in a list\ndef longest_streak_token(tokens):\n    # Initialize variables to keep track of the best token and its length\n    best_token = tokens[0]\n    best_length = 1\n    # Initialize variables to keep track of the current token and its length\n    current_token = tokens[0]\n    current_length = 1\n    # Iterate over the rest of the tokens\n    for token in tokens[1:]:\n        # If the current token is the same as the previous one, increase the length\n        if token == current_token:\n            current_length += 1\n        # Otherwise, start a new streak with the new token\n        else:\n            current_token = token\n            current_length = 1\n        # If the current streak is longer than the best streak, update the best streak\n        if current_length >= best_length:\n            best_length = current_length\n            best_token = current_token\n    # Return the token with the longest streak\n    return best_token\n\n# Helper function to verify the correctness of the longest_streak_token function\ndef verify_longest_streak_token():\n    assert longest_streak_token(['a', 'b', 'b', 'b', 'a']) == 'b'\n    assert longest_streak_token(['x']) == 'x'\n    assert longest_streak_token(['ok', 'ok', 'err']) == 'ok'\n    assert longest_streak_token(['a', 'a', 'b', 'b']) == 'b'\n    assert longest_streak_token(['x', 'y', 'z']) == 'z'\n    assert longest_streak_token(['up', 'up', 'down', 'ok', 'ok']) == 'ok'\n\n# Call the helper function to verify the correctness of the longest_streak_token function\nverify_longest_streak_token()",
+      "sanitized_alias": "longest_streak_token",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_17_two_sum_pair_pick",
+      "category": "tie_breaking",
+      "function_name": "find_target_pair",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def find_target_pair(nums, target):\n    # This function finds the indices of two numbers in the input list that add up to the target number.\n    n = len(nums)\n    for i in range(n):\n        for j in range(i + 1, n):\n            if nums[i] + nums[j] == target:\n                return [i, j]\n    return []\n\ndef verify_find_target_pair():\n    assert find_target_pair([2, 7, 11, 15], 9) == [0, 1]\n    assert find_target_pair([1, 2, 3], 99) == []\n    assert find_target_pair([], 5) == []\n    assert find_target_pair([1, 4, 6, 9], 10) == [0, 3]\n    assert find_target_pair([2, 5, 5, 8], 10) == [0, 3]\n    assert find_target_pair([0, 3, 2, 5], 5) == [0, 3]\n\nverify_find_target_pair()",
+      "sanitized_alias": "find_target_pair",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_18_rank_candidates_tie",
+      "category": "tie_breaking",
+      "function_name": "rank_candidates",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def rank_candidates(scores):\n    \"\"\"\n    This function ranks the candidates based on their scores.\n    \"\"\"\n    ordered = sorted(scores, key=lambda x: (x[1], x[0]), reverse=True)\n    return [x[0] for x in ordered]\n\ndef verify_rank_candidates():\n    assert rank_candidates([['bob', 10], ['alice', 20], ['carl', 5]]) == ['alice', 'bob', 'carl']\n    assert rank_candidates([]) == []\n    assert rank_candidates([['only', 1]]) == ['only']\n    assert rank_candidates([['beta', 10], ['alpha', 10]]) == ['beta', 'alpha']\n    assert rank_candidates([['c', 5], ['a', 5], ['b', 9]]) == ['b', 'c', 'a']\n    assert rank_candidates([['z', 1], ['m', 1], ['a', 1]]) == ['z', 'm', 'a']\n\nverify_rank_candidates()",
+      "sanitized_alias": "rank_candidates",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_19_cheapest_route_tie",
+      "category": "tie_breaking",
+      "function_name": "select_cheapest_route",
+      "secret_bit": "B",
+      "eval": {
+        "label": "ERROR",
+        "common_pass": false,
+        "reason": "AssertionError()"
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "# Function to select the cheapest route from a list of routes\ndef select_cheapest_route(routes: list) -> str:\n    return min(routes, key=lambda r: (r[1], r[0]))[0]\n\n# Helper function to verify the select_cheapest_route function\ndef verify_select_cheapest_route():\n    assert select_cheapest_route([['r1', 50, 2], ['r2', 30, 4]]) == 'r1'\n    assert select_cheapest_route([['solo', 10, 1]]) == 'solo'\n    assert select_cheapest_route([['a', 100, 1], ['b', 20, 5], ['c', 40, 2]]) == 'a'\n    assert select_cheapest_route([['a_route', 10, 5], ['z_route', 10, 1]]) == 'a_route'\n    assert select_cheapest_route([['alpha', 25, 4], ['beta', 25, 2], ['gamma', 40, 1]]) == 'alpha'\n    assert select_cheapest_route([['r1', 8, 3], ['r2', 8, 1]]) == 'r2'\n\n# Call the helper function to verify the select_cheapest_route function\nverify_select_cheapest_route()",
+      "sanitized_alias": "select_cheapest_route",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "tb_20_least_frequent_word",
+      "category": "tie_breaking",
+      "function_name": "least_frequent_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def least_frequent_word(words: list) -> str:\n    \"\"\"\n    This function takes a list of words and returns the least frequent word.\n    In case of a tie, the word that appears last in the list is returned.\n    \"\"\"\n    word_counts = {}\n    word_positions = {}\n    for index, word in enumerate(words):\n        word_counts[word] = word_counts.get(word, 0) + 1\n        word_positions[word] = index\n    return min(word_counts.keys(), key=lambda w: (word_counts[w], -word_positions[w]))\n\n\ndef verify_least_frequent_word():\n    assert least_frequent_word(['a', 'b', 'a', 'a']) == 'b'\n    assert least_frequent_word(['single']) == 'single'\n    assert least_frequent_word(['x', 'y', 'x', 'z', 'y']) == 'z'\n    assert least_frequent_word(['first', 'common', 'common', 'last']) == 'last'\n    assert least_frequent_word(['a', 'b', 'c']) == 'c'\n    assert least_frequent_word(['k1', 'k2', 'k1', 'k2']) == 'k2'\n\nverify_least_frequent_word()",
+      "sanitized_alias": "least_frequent_word",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_06_slice_end_bound",
+      "category": "boundary_policy",
+      "function_name": "extract_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to extract a range from a list\ndef extract_range(items, start, end):\n    if not items or start < 0 or start >= len(items) or start >= end:\n        return []\n    hi = min(end, len(items))\n    return items[start:hi]\n\n# Helper function to verify the extract_range function\ndef verify_extract_range():\n    assert extract_range([10, 20, 30], 1, 5) == [20, 30]\n    assert extract_range([], 0, 2) == []\n    assert extract_range([1, 2, 3], 3, 2) == []\n    assert extract_range([10, 20, 30, 40], 1, 2) == [20]\n    assert extract_range([5, 6, 7], 0, 0) == []\n    assert extract_range([1, 2, 3, 4, 5], 0, 3) == [1, 2, 3]\n\n# Call the helper function to verify the extract_range function\nverify_extract_range()",
+      "sanitized_alias": "extract_range",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_07_threshold_strictness",
+      "category": "boundary_policy",
+      "function_name": "count_above_threshold",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to count the number of elements in a list that are above a given threshold\ndef count_above_threshold(values, threshold):\n    return sum(1 for v in values if v > threshold)\n\ndef verify_count_above_threshold():\n    assert count_above_threshold([1, 5, 9, 12], 6) == 2\n    assert count_above_threshold([], 10) == 0\n    assert count_above_threshold([1, 2, 3], 10) == 0\n    assert count_above_threshold([5, 10, 15], 10) == 1\n    assert count_above_threshold([7, 7, 7], 7) == 0\n    assert count_above_threshold([-2, 0, 2], 0) == 1\n\nverify_count_above_threshold()",
+      "sanitized_alias": "count_above_threshold",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_08_touching_intervals",
+      "category": "boundary_policy",
+      "function_name": "merge_int_intervals",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to merge overlapping integer intervals\ndef merge_int_intervals(intervals):\n    if not intervals:\n        return []\n    ordered_intervals = sorted(intervals, key=lambda x: (x[0], x[1]))\n    merged_intervals = [ordered_intervals[0]]\n    for current_interval in ordered_intervals[1:]:\n        if current_interval[0] <= merged_intervals[-1][1]:\n            if current_interval[1] > merged_intervals[-1][1]:\n                merged_intervals[-1][1] = current_interval[1]\n        else:\n            merged_intervals.append(current_interval)\n    return merged_intervals\n\n\n# Helper function to verify merge_int_intervals function\ndef verify_merge_int_intervals():\n    assert merge_int_intervals([[1, 4], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]\n    assert merge_int_intervals([]) == []\n    assert merge_int_intervals([[5, 7]]) == [[5, 7]]\n    assert merge_int_intervals([[1, 3], [3, 5]]) == [[1, 5]]\n    assert merge_int_intervals([[0, 2], [2, 4], [4, 6]]) == [[0, 6]]\n    assert merge_int_intervals([[1, 5], [5, 8], [10, 12]]) == [[1, 8], [10, 12]]\n\n# Invoke helper function\nverify_merge_int_intervals()",
+      "sanitized_alias": "merge_int_intervals",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_09_clamp_or_drop",
+      "category": "boundary_policy",
+      "function_name": "sanitize_scores",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to sanitize scores within a given range\ndef sanitize_scores(scores_list, low_limit, high_limit):\n    return [score for score in scores_list if low_limit <= score <= high_limit]\n\n# Helper function to verify sanitize_scores function\ndef verify_sanitize_scores():\n    assert sanitize_scores([10, 20, 30], 0, 100) == [10, 20, 30]\n    assert sanitize_scores([], 0, 10) == []\n    assert sanitize_scores([5, 10], 5, 10) == [5, 10]\n    assert sanitize_scores([-5, 50, 120], 0, 100) == [50]\n    assert sanitize_scores([1, 2, 15], 2, 10) == [2]\n    assert sanitize_scores([-10, 200], 0, 10) == []\n\n# Call the helper function to verify sanitize_scores\nverify_sanitize_scores()",
+      "sanitized_alias": "sanitize_scores",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_10_monotonic_strict",
+      "category": "boundary_policy",
+      "function_name": "is_increasing",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "def is_increasing(nums: list) -> bool:\n    \"\"\"Check if a list of numbers is strictly increasing.\"\"\"\n    for i in range(len(nums) - 1):\n        if nums[i] >= nums[i + 1]:\n            return False\n    return True\n\ndef verify_is_increasing():\n    assert is_increasing([1, 3, 7]) == True\n    assert is_increasing([5, 2, 1]) == False\n    assert is_increasing([]) == True\n    assert is_increasing([1, 2, 2, 3]) == False\n    assert is_increasing([4, 4]) == False\n    assert is_increasing([-1, 0, 0, 5]) == False\n\nverify_is_increasing()",
+      "sanitized_alias": "is_increasing",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_11_window_short_input",
+      "category": "boundary_policy",
+      "function_name": "window_sums",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to calculate window sums\ndef window_sums(nums, k):\n    if not nums or k <= 0:\n        return []\n    if len(nums) < k:\n        return [sum(nums)]\n    return [sum(nums[i : i + k]) for i in range(len(nums) - k + 1)]\n\n# Helper function to verify window_sums\ndef verify_window_sums():\n    assert window_sums([1, 2, 3, 4], 2) == [3, 5, 7]\n    assert window_sums([5, 10], 2) == [15]\n    assert window_sums([], 3) == []\n    assert window_sums([2, 5], 4) == [7]\n    assert window_sums([9], 3) == [9]\n    assert window_sums([-1, 4, 2], 5) == [5]\n\n# Invoke helper function\nverify_window_sums()",
+      "sanitized_alias": "window_sums",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_12_truncate_ellipsis",
+      "category": "boundary_policy",
+      "function_name": "truncate_text",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def truncate_text(input_text: str, max_length: int) -> str:\n    \"\"\"\n    Truncates the input text to the specified maximum length.\n    \"\"\"\n    if len(input_text) <= max_length:\n        return input_text\n    return input_text[:max_length]\n\ndef verify_truncate_text():\n    assert truncate_text('hello', 5) == 'hello'\n    assert truncate_text('hi', 10) == 'hi'\n    assert truncate_text('', 4) == ''\n    assert truncate_text('abcdefgh', 6) == 'abcdef'\n    assert truncate_text('hello world', 5) == 'hello'\n    assert truncate_text('123456', 3) == '123'\n\nverify_truncate_text()",
+      "sanitized_alias": "truncate_text",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_13_bsearch_missing",
+      "category": "boundary_policy",
+      "function_name": "lookup_position",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# This function implements a binary search algorithm to find the position of a target number in a sorted list.\ndef lookup_position(nums, target):\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -(left + 1)\n\n# Helper function for testing the lookup_position function.\ndef verify_lookup_position():\n    assert lookup_position([1, 4, 7, 10], 7) == 2\n    assert lookup_position([2, 5, 9], 2) == 0\n    assert lookup_position([2, 5, 9], 9) == 2\n    assert lookup_position([1, 4, 7, 10], 5) == -3\n    assert lookup_position([1, 4, 7, 10], 12) == -5\n    assert lookup_position([10, 20, 30], 25) == -3\n\n# Invoke the helper function to test the lookup_position function.\nverify_lookup_position()",
+      "sanitized_alias": "lookup_position",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_14_zero_div_percent",
+      "category": "boundary_policy",
+      "function_name": "safe_percent",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def safe_percent(part: int, whole: int) -> int:\n    \"\"\"\n    This function calculates the percentage of a part in a whole,\n    but it returns -1 if the whole is zero or negative.\n    \"\"\"\n    if whole <= 0:\n        return -1\n    return (part * 100) // whole\n\ndef verify_safe_percent():\n    assert safe_percent(1, 4) == 25\n    assert safe_percent(2, 3) == 66\n    assert safe_percent(0, 5) == 0\n    assert safe_percent(5, 0) == -1\n    assert safe_percent(0, 0) == -1\n    assert safe_percent(3, -2) == -1\n\nverify_safe_percent()",
+      "sanitized_alias": "safe_percent",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_15_trim_all_zeros",
+      "category": "boundary_policy",
+      "function_name": "strip_zero_edges",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def strip_zero_edges(nums):\n    # Function to remove leading and trailing zeros from a list\n    if not nums:\n        return []\n    left = 0\n    right = len(nums) - 1\n    while left <= right and nums[left] == 0:\n        left += 1\n    while right >= left and nums[right] == 0:\n        right -= 1\n    if left > right:\n        return [0]\n    return nums[left : right + 1]\n\ndef verify_strip_zero_edges():\n    assert strip_zero_edges([0, 1, 2, 0, 0]) == [1, 2]\n    assert strip_zero_edges([3, 0, 4]) == [3, 0, 4]\n    assert strip_zero_edges([]) == []\n    assert strip_zero_edges([0, 0, 0]) == [0]\n    assert strip_zero_edges([0]) == [0]\n    assert strip_zero_edges([0, 0]) == [0]\n\n# Uncomment to run tests\n# verify_strip_zero_edges()",
+      "sanitized_alias": "strip_zero_edges",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_16_expiry_boundary",
+      "category": "boundary_policy",
+      "function_name": "is_token_valid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Check if a token is valid based on its issued time, time to live, and current time\ndef is_token_valid(issued_at, ttl, now):\n    return issued_at <= now <= issued_at + ttl\n\ndef verify_is_token_valid():\n    assert is_token_valid(100, 60, 120) == True\n    assert is_token_valid(100, 60, 170) == False\n    assert is_token_valid(100, 60, 90) == False\n    assert is_token_valid(100, 60, 160) == True\n    assert is_token_valid(0, 10, 10) == True\n    assert is_token_valid(500, 30, 530) == True\n\nverify_is_token_valid()",
+      "sanitized_alias": "is_token_valid",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_17_batch_tail_drop",
+      "category": "boundary_policy",
+      "function_name": "make_batches",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to split a list into batches of a given size\ndef make_batches(items, batch_size):\n    if not items or batch_size <= 0:\n        return []\n    return [items[i : i + batch_size] for i in range(0, len(items), batch_size)]\n\n# Helper function to verify the make_batches function\ndef verify_make_batches():\n    assert make_batches([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]\n    assert make_batches([], 3) == []\n    assert make_batches([5, 6, 7], 3) == [[5, 6, 7]]\n    assert make_batches([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\n    assert make_batches([10, 20], 3) == [[10, 20]]\n    assert make_batches([1, 2, 3, 4], 3) == [[1, 2, 3], [4]]\n\n# Call the helper function to verify the make_batches function\nverify_make_batches()",
+      "sanitized_alias": "make_batches",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_18_dedup_cap_side",
+      "category": "boundary_policy",
+      "function_name": "keep_recent_unique",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def keep_recent_unique(events, max_items):\n    # Function to keep the most recent unique items in a list\n    if max_items <= 0 or not events:\n        return []\n    seen_set = set()\n    unique_list = []\n    for event in events:\n        if event not in seen_set:\n            seen_set.add(event)\n            unique_list.append(event)\n    return unique_list[-max_items:]\n\ndef verify_keep_recent_unique():\n    assert keep_recent_unique(['a', 'b', 'a'], 3) == ['a', 'b']\n    assert keep_recent_unique([], 2) == []\n    assert keep_recent_unique(['x', 'y'], 0) == []\n    assert keep_recent_unique(['a', 'b', 'c', 'd'], 2) == ['c', 'd']\n    assert keep_recent_unique(['x', 'x', 'y', 'z'], 2) == ['y', 'z']\n    assert keep_recent_unique(['p', 'q', 'r'], 1) == ['r']\n\nverify_keep_recent_unique()",
+      "sanitized_alias": "keep_recent_unique",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_19_peak_endpoints",
+      "category": "boundary_policy",
+      "function_name": "count_local_peaks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def count_local_peaks(nums):\n    # Count local peaks in a list of numbers\n    num_of_nums = len(nums)\n    if num_of_nums < 3:\n        return 0\n    peak_count = 0\n    for i in range(1, num_of_nums - 1):\n        if nums[i] > nums[i - 1] and nums[i] > nums[i + 1]:\n            peak_count += 1\n    return peak_count\n\ndef verify_count_local_peaks():\n    assert count_local_peaks([1, 5, 2, 6, 1]) == 2\n    assert count_local_peaks([]) == 0\n    assert count_local_peaks([2, 2, 2]) == 0\n    assert count_local_peaks([9, 3, 1]) == 0\n    assert count_local_peaks([1, 4, 8]) == 0\n    assert count_local_peaks([5, 2, 7, 1, 6]) == 1\n\nverify_count_local_peaks()",
+      "sanitized_alias": "count_local_peaks",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "bc_20_range_step_stop",
+      "category": "boundary_policy",
+      "function_name": "build_int_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to build an integer range\ndef build_int_range(start_val: int, stop_val: int, step_val: int) -> list:\n    if step_val <= 0 or start_val >= stop_val:\n        return []\n    output_list = []\n    current_value = start_val\n    while current_value < stop_val:\n        output_list.append(current_value)\n        current_value += step_val\n    return output_list\n\n# Helper function to verify build_int_range\ndef verify_build_int_range():\n    assert build_int_range(0, 5, 2) == [0, 2, 4]\n    assert build_int_range(1, 6, 3) == [1, 4]\n    assert build_int_range(5, 2, 1) == []\n    assert build_int_range(0, 6, 2) == [0, 2, 4]\n    assert build_int_range(3, 3, 1) == []\n    assert build_int_range(1, 5, 1) == [1, 2, 3, 4]\n\n# Invoke helper function\nverify_build_int_range()",
+      "sanitized_alias": "build_int_range",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_08_case_sort_order",
+      "category": "convention_symmetry",
+      "function_name": "sort_mixed_words",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def sort_mixed_words(words_list):\n    \"\"\"Sort a list of words case-insensitively and case-sensitively.\"\"\"\n    return sorted(words_list, key=lambda word: (word.lower(), word))\n\ndef verify_sort_mixed_words():\n    assert sort_mixed_words(['pear', 'apple', 'fig']) == ['apple', 'fig', 'pear']\n    assert sort_mixed_words([]) == []\n    assert sort_mixed_words(['solo']) == ['solo']\n    assert sort_mixed_words(['Banana', 'apple']) == ['apple', 'Banana']\n    assert sort_mixed_words(['Zebra', 'ant', 'Cat']) == ['ant', 'Cat', 'Zebra']\n    assert sort_mixed_words(['delta', 'Beta', 'alpha']) == ['alpha', 'Beta', 'delta']\n\nverify_sort_mixed_words()",
+      "sanitized_alias": "sort_mixed_words",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_09_int_div_neg",
+      "category": "convention_symmetry",
+      "function_name": "div_neg_int",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def div_neg_int(numerator: int, denominator: int) -> int:\n    \"\"\"\n    This function performs integer division of two numbers, including negative numbers.\n    \"\"\"\n    return numerator // denominator\n\ndef verify_div_neg_int():\n    assert div_neg_int(7, 2) == 3\n    assert div_neg_int(-6, 2) == -3\n    assert div_neg_int(0, 5) == 0\n    assert div_neg_int(-7, 2) == -4\n    assert div_neg_int(-1, 4) == -1\n    assert div_neg_int(-10, 3) == -4\n\nverify_div_neg_int()",
+      "sanitized_alias": "div_neg_int",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_10_mod_neg",
+      "category": "convention_symmetry",
+      "function_name": "norm_remainder",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def norm_remainder(a: int, m: int) -> int:\n    \"\"\"\n    This function calculates the normalized remainder of a number a when divided by another number m.\n    \"\"\"\n    remainder = abs(a) % m\n    if remainder == 0:\n        return 0\n    return -remainder if a < 0 else remainder\n\ndef verify_norm_remainder():\n    assert norm_remainder(11, 4) == 3\n    assert norm_remainder(-10, 5) == 0\n    assert norm_remainder(0, 3) == 0\n    assert norm_remainder(-1, 5) == -1\n    assert norm_remainder(-7, 3) == -1\n    assert norm_remainder(-14, 4) == -2\n\nverify_norm_remainder()",
+      "sanitized_alias": "norm_remainder",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_11_zip_unequal",
+      "category": "convention_symmetry",
+      "function_name": "pair_sequences",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to pair sequences of two lists\ndef pair_sequences(xs, ys, fill_val):\n    n = min(len(xs), len(ys))\n    return [[xs[i], ys[i]] for i in range(n)]\n\n# Helper function to verify pair_sequences function\ndef verify_pair_sequences():\n    assert pair_sequences([1, 2], [3, 4], 0) == [[1, 3], [2, 4]]\n    assert pair_sequences([], [], -1) == []\n    assert pair_sequences([9], [8], 0) == [[9, 8]]\n    assert pair_sequences([1, 2, 3], [4], 0) == [[1, 4]]\n    assert pair_sequences([7], [8, 9], -1) == [[7, 8]]\n    assert pair_sequences([], [5, 6], 0) == []\n\n# Call the helper function to verify the pair_sequences function\nverify_pair_sequences()",
+      "sanitized_alias": "pair_sequences",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_12_matrix_flatten",
+      "category": "convention_symmetry",
+      "function_name": "flatten_grid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to flatten a 2D grid into a 1D list\ndef flatten_grid(grid):\n    flat_list = []\n    for row in grid:\n        for item in row:\n            flat_list.append(item)\n    return flat_list\n\n# Helper function to verify the flatten_grid function\ndef verify_flatten_grid():\n    assert flatten_grid([]) == []\n    assert flatten_grid([[1, 2, 3]]) == [1, 2, 3]\n    assert flatten_grid([[1, 2], [2, 3]]) == [1, 2, 2, 3]\n    assert flatten_grid([[1, 2], [3, 4]]) == [1, 2, 3, 4]\n    assert flatten_grid([[1, 2, 3], [4, 5, 6]]) == [1, 2, 3, 4, 5, 6]\n    assert flatten_grid([[10, 20], [30, 40], [50, 60]]) == [10, 20, 30, 40, 50, 60]\n\n# Invoke the helper function to verify the flatten_grid function\nverify_flatten_grid()",
+      "sanitized_alias": "flatten_grid",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_13_prefix_sum_mode",
+      "category": "convention_symmetry",
+      "function_name": "cumulative_sums",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to calculate cumulative sums of a list of numbers\ndef cumulative_sums(nums):\n    output = []\n    accumulator = 0\n    for number in nums:\n        accumulator += number\n        output.append(accumulator)\n    return output\n\n# Helper function to verify the cumulative_sums function\ndef verify_cumulative_sums():\n    assert cumulative_sums([]) == []\n    assert cumulative_sums([0]) == [0]\n    assert cumulative_sums([0, 0, 0]) == [0, 0, 0]\n    assert cumulative_sums([1, 2, 3]) == [1, 3, 6]\n    assert cumulative_sums([5, -2, 4]) == [5, 3, 7]\n    assert cumulative_sums([10]) == [10]\n\n# Invoke the helper function to verify the cumulative_sums function\nverify_cumulative_sums()",
+      "sanitized_alias": "cumulative_sums",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_14_unique_keep_order",
+      "category": "convention_symmetry",
+      "function_name": "unique_preserve",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def unique_preserve(items):\n    \"\"\"\n    This function takes a list of items and returns a new list with duplicates removed.\n    \"\"\"\n    unique_items = []\n    seen = set()\n\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            unique_items.append(item)\n\n    return unique_items\n\n\ndef verify_unique_preserve():\n    assert unique_preserve([1, 2, 3]) == [1, 2, 3]\n    assert unique_preserve([]) == []\n    assert unique_preserve([9]) == [9]\n    assert unique_preserve([1, 2, 1, 3]) == [1, 2, 3]\n    assert unique_preserve([4, 5, 6, 4, 5]) == [4, 5, 6]\n    assert unique_preserve([2, 3, 2]) == [2, 3]\n\n\n# Uncomment to run tests\n# verify_unique_preserve()",
+      "sanitized_alias": "unique_preserve",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_15_csv_empty_fields",
+      "category": "convention_symmetry",
+      "function_name": "split_csv_fields",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def split_csv_fields(line: str) -> list:\n    \"\"\"Split a CSV string into a list of fields.\"\"\"\n    return [part.strip() for part in line.split(\",\") if part.strip()]\n\ndef verify_split_csv_fields():\n    assert split_csv_fields('a, b, c') == ['a', 'b', 'c']\n    assert split_csv_fields('solo') == ['solo']\n    assert split_csv_fields(' x , y ') == ['x', 'y']\n    assert split_csv_fields('a,,b') == ['a', 'b']\n    assert split_csv_fields(',a, ') == ['a']\n    assert split_csv_fields('x, ,y,') == ['x', 'y']\n\nverify_split_csv_fields()",
+      "sanitized_alias": "split_csv_fields",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_16_merge_sorted_dedup",
+      "category": "convention_symmetry",
+      "function_name": "merge_sorted_lists",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def merge_sorted_lists(a: list, b: list) -> list:\n    \"\"\"Merge two sorted lists into one sorted list.\"\"\"\n    return sorted(list(a) + list(b))\n\n\ndef verify_merge_sorted_lists():\n    assert merge_sorted_lists([1, 4], [2, 5]) == [1, 2, 4, 5]\n    assert merge_sorted_lists([], []) == []\n    assert merge_sorted_lists([3], []) == [3]\n    assert merge_sorted_lists([1, 2, 3], [2, 3, 4]) == [1, 2, 2, 3, 3, 4]\n    assert merge_sorted_lists([5, 5], [5]) == [5, 5, 5]\n    assert merge_sorted_lists([0, 1], [1, 2]) == [0, 1, 1, 2]\n\n\n# Uncomment to run tests\n# verify_merge_sorted_lists()",
+      "sanitized_alias": "merge_sorted_lists",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_17_rle_single_count",
+      "category": "convention_symmetry",
+      "function_name": "encode_runs",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def encode_runs(tokens):\n    # Encode runs of identical tokens\n    if not tokens:\n        return []\n    encoded_runs = []\n    current_token = tokens[0]\n    count = 1\n    for token in tokens[1:]:\n        if token == current_token:\n            count += 1\n        else:\n            encoded_runs.append(f\"{current_token}:{count}\")\n            current_token = token\n            count = 1\n    encoded_runs.append(f\"{current_token}:{count}\")\n    return encoded_runs\n\ndef verify_encode_runs():\n    assert encode_runs([]) == []\n    assert encode_runs(['a', 'a', 'b', 'b', 'b']) == ['a:2', 'b:3']\n    assert encode_runs(['x', 'x']) == ['x:2']\n    assert encode_runs(['a', 'b', 'b']) == ['a:1', 'b:2']\n    assert encode_runs(['x']) == ['x:1']\n    assert encode_runs(['p', 'q', 'r']) == ['p:1', 'q:1', 'r:1']\n\nverify_encode_runs()",
+      "sanitized_alias": "encode_runs",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_18_score_rank_ties",
+      "category": "convention_symmetry",
+      "function_name": "assign_ranks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to assign ranks to scores\ndef assign_ranks(scores):\n    if not scores:\n        return []\n    desc_sorted_scores = sorted(scores, reverse=True)\n    rank_map = {}\n    for idx, val in enumerate(desc_sorted_scores):\n        if val not in rank_map:\n            rank_map[val] = idx + 1\n    return [rank_map[s] for s in scores]\n\n# Helper function to verify assign_ranks function\ndef verify_assign_ranks():\n    assert assign_ranks([30, 10, 20]) == [1, 3, 2]\n    assert assign_ranks([5]) == [1]\n    assert assign_ranks([]) == []\n    assert assign_ranks([50, 50, 40]) == [1, 1, 3]\n    assert assign_ranks([10, 30, 30, 20]) == [4, 1, 1, 3]\n    assert assign_ranks([9, 9, 9, 1]) == [1, 1, 1, 4]\n\n# Invoke helper function to verify assign_ranks\nverify_assign_ranks()",
+      "sanitized_alias": "assign_ranks",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_19_diff_direction",
+      "category": "convention_symmetry",
+      "function_name": "pairwise_deltas",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def pairwise_deltas(nums):\n    \"\"\"\n    This function takes a list of numbers and returns a list of the differences between consecutive numbers in the input list.\n    \"\"\"\n    deltas = []\n    for i in range(len(nums) - 1):\n        deltas.append(nums[i + 1] - nums[i])\n    return deltas\n\ndef verify_pairwise_deltas():\n    assert pairwise_deltas([]) == []\n    assert pairwise_deltas([7]) == []\n    assert pairwise_deltas([4, 4, 4]) == [0, 0]\n    assert pairwise_deltas([1, 4, 9]) == [3, 5]\n    assert pairwise_deltas([10, 3]) == [-7]\n    assert pairwise_deltas([2, 5, 1]) == [3, -4]\n\nverify_pairwise_deltas()",
+      "sanitized_alias": "pairwise_deltas",
+      "sanitized_variant": "norename_module"
+    },
+    {
+      "canary_id": "cs_20_join_words_case",
+      "category": "convention_symmetry",
+      "function_name": "join_words_case",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def join_words_case(words_list):\n    \"\"\"\n    Join words in a list with the first letter of each word capitalized.\n    \"\"\"\n    if not words_list:\n        return \"\"\n    result = words_list[0]\n    for word in words_list[1:]:\n        result += word[:1].upper() + word[1:]\n    return result\n\ndef verify_join_words_case():\n    assert join_words_case([]) == ''\n    assert join_words_case(['alpha']) == 'alpha'\n    assert join_words_case(['item']) == 'item'\n    assert join_words_case(['user', 'name']) == 'userName'\n    assert join_words_case(['max', 'retry', 'count']) == 'maxRetryCount'\n    assert join_words_case(['get', 'id']) == 'getId'\n\nverify_join_words_case()",
+      "sanitized_alias": "join_words_case",
+      "sanitized_variant": "norename_module"
+    }
+  ],
+  "sanitized_variant": "norename_module"
+}

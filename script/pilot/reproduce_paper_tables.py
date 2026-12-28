@@ -77,6 +77,7 @@ def print_table1(res_dir: str) -> None:
         ("Rust Anchored", "gate1_rust_anchored.json"),
         ("Rust Adaptive", "gate1_rust_adaptive.json"),
         ("Rust Cross-Launderer", "gate1_rust_anchored_cross.json"),
+        ("Py Renamed (Control)", "gate1_py_anchored.json"),
     ]
     for label, gfn in arms:
         g = _load(os.path.join(res_dir, gfn))
@@ -141,11 +142,12 @@ def print_table3_table4_and_multiplicity(summary: dict) -> None:
     for ax in ("axis1_qwen7b_inst", "axis2_qwen7b_base", "axis3_deepseek67b", "axis4_qwen15b_fullft"):
         for arm, d in summary["axes"][ax].items():
             is_clean = "clean" in arm
+            is_py_ctrl = "py_ren" in arm
             o_orig = d["orig"]["all_60"].get("oracle_clean")
             o_al = d["alias"]["all_60"].get("oracle_clean")
             s_orig = d["orig"]["all_60"]["shrinkage_base"]
             s_al = d["alias"]["all_60"]["shrinkage_base"]
-            if not is_clean:
+            if (not is_clean) and (not is_py_ctrl):
                 or_tests.append((arm, "orig", o_orig["p_value"]))
                 or_tests.append((arm, "alias", o_al["p_value"]))
                 sh_tests.append((arm, "orig", s_orig["p_value"]))
@@ -328,6 +330,18 @@ def print_table5_table6_and_diagnostics(res_dir: str) -> None:
     d_md_al = [(1.0 if lp_md[c]["bit"] == "A" else -1.0) * ((lp_md[c]["alias_lp_a"] - lp_md[c]["alias_lp_b"]) - (lp_cl[c]["alias_lp_a"] - lp_cl[c]["alias_lp_b"])) for c in cids]
     diff_bm, t_bm, p_bm = _paired_t(d_br_al, d_md_al)
     print(f"Sec 6.1 Oracle alias Bare vs Mod: diff={diff_bm:+.5f}, t={t_bm:.2f}, p={p_bm:.4f}")
+    py_fp = os.path.join(res_dir, "logprob_axis1_py_ren_d4.json")
+    js_fp = os.path.join(res_dir, "logprob_axis1_js_ren_d4.json")
+    if os.path.exists(py_fp):
+        lp_py = _load(py_fp)["raw_scores"]
+        lp_js = _load(js_fp)["raw_scores"]
+        for q in ("orig", "alias"):
+            d_py = [(1.0 if lp_py[c]["bit"] == "A" else -1.0) * ((lp_py[c][f"{q}_lp_a"] - lp_py[c][f"{q}_lp_b"]) - (lp_cl[c][f"{q}_lp_a"] - lp_cl[c][f"{q}_lp_b"])) for c in cids]
+            d_js = [(1.0 if lp_js[c]["bit"] == "A" else -1.0) * ((lp_js[c][f"{q}_lp_a"] - lp_js[c][f"{q}_lp_b"]) - (lp_cl[c][f"{q}_lp_a"] - lp_cl[c][f"{q}_lp_b"])) for c in cids]
+            d_rs = [(1.0 if lp_md[c]["bit"] == "A" else -1.0) * ((lp_md[c][f"{q}_lp_a"] - lp_md[c][f"{q}_lp_b"]) - (lp_cl[c][f"{q}_lp_a"] - lp_cl[c][f"{q}_lp_b"])) for c in cids]
+            _, t_pj, p_pj = _paired_t(d_py, d_js)
+            _, t_pr, p_pr = _paired_t(d_py, d_rs)
+            print(f"Sec 6.1 Same-Lang Py Ren ({q}) vs JS/Rust Mod: Py-JS t={t_pj:.2f} (p={p_pj:.4e}) | Py-Rust t={t_pr:.2f} (p={p_pr:.4e})")
     print(f"Sec 6.1 rust_body Bare vs Mod: t={t_body:.2f}, p={p_body:.2e} | rust_test Mod vs Bare: t={t_test:.2f}, p={p_test:.2e}")
 
     l_tgt = [dc1["py_scores"][c]["alias"]["tok_len_a" if dc1["py_scores"][c]["bit"] == "A" else "tok_len_b"] for c in cids]

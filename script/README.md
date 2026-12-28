@@ -1,6 +1,6 @@
 # Cross-Language Laundered Code Auditing — Replication Package (`EASE 2027 RENE`)
 
-This directory contains the complete code and reproduction suite for **"Memorized, Not Auditable: Empirical Limits and Measurement Pitfalls of Auditing Cross-Language Laundered Code"**. All experiments use **60 symmetric, compiler-verified dual-convention canaries** (`Python -> JavaScript / Rust`) across **4 model axes** (**18 fine-tuned + 4 public base checkpoints = 22 checkpoints**).
+This directory contains the complete code and reproduction suite for **"Memorized, Not Auditable: Empirical Limits and Measurement Pitfalls of Auditing Cross-Language Laundered Code"**. All experiments use **60 symmetric, compiler-verified dual-convention canaries** (`Python -> JavaScript / Rust`, plus a same-language `Python -> Python` renamed-module control) across **4 model axes** (**19 fine-tuned + 4 public base checkpoints = 23 primary log-prob runs**).
 
 ---
 
@@ -39,14 +39,14 @@ python script/pilot/reproduce_paper_tables.py --results_dir results/ease2027
 
 | Paper Artifact | Source Script / Raw JSON Inputs in `results/ease2027/` |
 | --- | --- |
-| **Table 1** (Gate 1 Survival & Leakage) | `gate1_{js_anchored,rust_anchored,rust_adaptive,rust_anchored_cross}.json`, `leakage_audit.json` |
+| **Table 1** (Gate 1 Survival & Leakage) | `gate1_{js_anchored,rust_anchored,rust_adaptive,rust_anchored_cross,py_anchored}.json`, `leakage_audit.json` |
 | **Figure 3 & Table 2** (Black-Box SOBE, Axis 1 & Axis 4) | `bb_axis1_{base_js_neutral,base_js_sobe,clean_js_sobe,clean_js_alias,js_norename_d4,js_ren_d4,js_ren_d4_alias,rs_mod_d4,rs_bare_d4}.json`, `bb_axis4_{clean_js_sobe,js_ren_d4}.json` |
-| **Figure 4 & Table 3** (Four-Axis Gray-Box + Meta) | `logprob_axis{1..4}_*.json`, `ease2027_full_summary.json`, `reproduce_paper_tables.py` |
+| **Figure 4 & Table 3** (Four-Axis Gray-Box + Meta) | `logprob_axis{1..4}_*.json` (`23` files incl. `logprob_axis1_py_ren_d4.json`), `ease2027_full_summary.json`, `reproduce_paper_tables.py` |
 | **Table 4** (Noise Decomposition & Clean FPR) | `logprob_axis{1..4}_{base,clean,rs_mod_d4/rust_mod_d4}.json`, `ease2027_full_summary.json` |
 | **Figure 5 & Table 5** (Diagnostic A) | `rene_diagnostics/diag_*.json`, `rene_diagnostics/rene_diagnostics_report.md` |
 | **Figure 6 & Table 6** (Diagnostic B & Cross-Ref Pitfalls) | `rene_diagnostics/diag_*.json`, `ease2027_full_summary.json`, `reproduce_paper_tables.py` |
 | **Table 7** (Four Pitfalls & Audit Guidelines) | Synthesized from `reproduce_paper_tables.py` (Pitfalls #1–#4 & 400-key cross-ref check) |
-| **Setup & Resource Split** (Loss `0.623–0.812`, `15.53h` GPU) | `train_logs/*.json`, `bb_*.json` (11 suites), `logprob_*.json`, `rene_diagnostics/diag_*.json` |
+| **Setup & Resource Split** (Loss `0.623–0.812`, `16.14h` GPU) | `train_logs/*.json` (`19` runs), `bb_*.json` (`11` suites), `logprob_*.json` (`23`), `rene_diagnostics/diag_*.json` (`22`) |
 
 ---
 

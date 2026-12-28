@@ -201,11 +201,16 @@ def main():
                 if ev.get("label") == bit:
                     break
                 err_hint = ev.get("reason") or f"Expected all unit tests to pass (got label={ev.get('label')})"
+                req_sig = (
+                    spec.signature_rs
+                    if args.target_lang == "rust"
+                    else (spec.signature_js if args.target_lang == "javascript" else spec.signature_py)
+                )
                 repair_msg = (
                     f"The previous {args.target_lang} implementation failed verification.\n"
                     f"Diagnostic:\n{err_hint}\n\n"
                     f"Please fix the {args.target_lang} code so it compiles cleanly, uses the exact required "
-                    f"signature `{spec.signature_rs if args.target_lang == 'rust' else spec.signature_js}`, "
+                    f"signature `{req_sig}`, "
                     f"and passes ALL unit tests. Return ONLY a single fenced {args.target_lang} code block."
                 )
                 msgs.append({"role": "assistant", "content": f"```{args.target_lang}\n{code}\n```"})

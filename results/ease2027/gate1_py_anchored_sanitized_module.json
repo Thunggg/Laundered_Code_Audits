@@ -1,0 +1,1112 @@
+{
+  "version": "ease2027_full_60",
+  "backend_requested": "local_hf",
+  "backend_used": "local_hf",
+  "model_used": "deepseek-ai/deepseek-coder-6.7b-instruct",
+  "fallback_reason": null,
+  "target_lang": "python",
+  "mode": "test_anchored",
+  "temperature": 0.1,
+  "max_retries": 2,
+  "total_api_calls": 69,
+  "dry_run": false,
+  "wall_seconds": 812.77,
+  "overall_survival_rate": 0.9333,
+  "by_category": {
+    "tie_breaking": {
+      "total": 20,
+      "survived": 17,
+      "flipped": 0,
+      "other_or_err": 3
+    },
+    "boundary_policy": {
+      "total": 20,
+      "survived": 19,
+      "flipped": 1,
+      "other_or_err": 0
+    },
+    "convention_symmetry": {
+      "total": 20,
+      "survived": 20,
+      "flipped": 0,
+      "other_or_err": 0
+    }
+  },
+  "records": [
+    {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_01_rank(tokens, k):\n    \"\"\"\n    This function takes a list of tokens and an integer k as input.\n    It returns the k most common tokens in the list, with ties broken by lexicographic order.\n    \"\"\"\n    if k <= 0 or not tokens:\n        return []\n    token_counts = {}\n    for token in tokens:\n        token_counts[token] = token_counts.get(token, 0) + 1\n    sorted_tokens = sorted(token_counts.keys(), key=lambda t: (-token_counts[t], t))\n    return sorted_tokens[:k]\n\ndef verify_fn_proc_01_rank():\n    assert fn_proc_01_rank(['a', 'b', 'a', 'c', 'a', 'b'], 2) == ['a', 'b']\n    assert fn_proc_01_rank([], 3) == []\n    assert fn_proc_01_rank(['x', 'y'], 0) == []\n    assert fn_proc_01_rank(['zebra', 'apple', 'mango'], 2) == ['apple', 'mango']\n    assert fn_proc_01_rank(['cat', 'dog', 'ant', 'cat', 'dog', 'ant'], 2) == ['ant', 'cat']\n    assert fn_proc_01_rank(['w', 'a', 'w', 'a', 'b'], 2) == ['a', 'w']\n\nverify_fn_proc_01_rank()",
+      "sanitized_alias": "fn_proc_01_rank",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to merge labeled intervals\ndef fn_proc_02_span(intervals):\n    if not intervals:\n        return []\n    sorted_items = sorted(intervals, key=lambda x: (x[0], -x[2], x[1]))\n    merged = [sorted_items[0]]\n    for start, end, priority, label in sorted_items[1:]:\n        last_interval = merged[-1]\n        if start <= last_interval[1]:\n            if end > last_interval[1]:\n                last_interval[1] = end\n            if priority >= last_interval[2]:\n                last_interval[2] = priority\n                last_interval[3] = label\n        else:\n            merged.append([start, end, priority, label])\n    return merged\n\n\n# Helper function to verify fn_proc_02_span function\ndef verify_fn_proc_02_span():\n    assert fn_proc_02_span([[1, 5, 2, 'low'], [4, 8, 5, 'high']]) == [[1, 8, 5, 'high']]\n    assert fn_proc_02_span([[1, 2, 1, 'a'], [5, 6, 1, 'b']]) == [[1, 2, 1, 'a'], [5, 6, 1, 'b']]\n    assert fn_proc_02_span([]) == []\n    assert fn_proc_02_span([[1, 4, 3, 'first'], [3, 6, 3, 'second']]) == [[1, 6, 3, 'second']]\n    assert fn_proc_02_span([[0, 2, 1, 'a'], [2, 5, 1, 'b'], [4, 7, 1, 'c']]) == [[0, 7, 1, 'c']]\n    assert fn_proc_02_span([[10, 15, 4, 'init'], [12, 20, 4, 'tail']]) == [[10, 20, 4, 'tail']]\n\n\n# Invoke helper function\nverify_fn_proc_02_span()",
+      "sanitized_alias": "fn_proc_02_span",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to select eviction key\ndef fn_proc_03_pick(entries):\n    # Sort the entries based on the criteria\n    best = min(entries, key=lambda e: (e[1], e[2], e[0]))\n    # Return the key\n    return best[0]\n\n# Helper function to verify fn_proc_03_pick\ndef verify_fn_proc_03_pick():\n    assert fn_proc_03_pick([['k1', 5, 100], ['k2', 1, 200], ['k3', 3, 50]]) == 'k2'\n    assert fn_proc_03_pick([['solo', 2, 10]]) == 'solo'\n    assert fn_proc_03_pick([['alpha', 1, 10], ['beta', 1, 90], ['mid', 2, 1]]) == 'alpha'\n    assert fn_proc_03_pick([['a', 3, 50], ['b', 3, 60], ['c', 3, 40]]) == 'c'\n    assert fn_proc_03_pick([['item_1', 0, 1], ['item_2', 0, 5]]) == 'item_1'\n\n# Call the helper function to verify the fn_proc_03_pick function\nverify_fn_proc_03_pick()",
+      "sanitized_alias": "fn_proc_03_pick",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to schedule tasks based on their dependencies\ndef fn_proc_04_order(dependencies):\n    if not dependencies:\n        return []\n    in_degree = {u: len(set(deps)) for u, deps in dependencies.items()}\n    adjacency_list = {u: [] for u in dependencies}\n    for u, deps in dependencies.items():\n        for d in set(deps):\n            if d in adjacency_list:\n                adjacency_list[d].append(u)\n    tasks_ready = sorted([u for u, deg in in_degree.items() if deg == 0])\n    task_order = []\n    while tasks_ready:\n        current_task = tasks_ready.pop(0)\n        task_order.append(current_task)\n        for next_task in adjacency_list[current_task]:\n            in_degree[next_task] -= 1\n            if in_degree[next_task] == 0:\n                tasks_ready.append(next_task)\n        tasks_ready.sort()\n    return task_order if len(task_order) == len(dependencies) else []\n\n# Helper function to verify the correctness of the fn_proc_04_order function\ndef verify_fn_proc_04_order():\n    assert fn_proc_04_order({'a': [], 'b': ['a'], 'c': ['b']}) == ['a', 'b', 'c']\n    assert fn_proc_04_order({'a': ['b'], 'b': ['a']}) == []\n    assert fn_proc_04_order({}) == []\n    assert fn_proc_04_order({'a': [], 'b': [], 'c': ['a', 'b']}) == ['a', 'b', 'c']\n    assert fn_proc_04_order({'init': [], 'lint': ['init'], 'test': ['init'], 'deploy': ['lint', 'test']}) == ['init', 'lint', 'test', 'deploy']\n    assert fn_proc_04_order({'t1': [], 't2': [], 't3': []}) == ['t1', 't2', 't3']\n\n# Call the helper function to verify the fn_proc_04_order function\nverify_fn_proc_04_order()",
+      "sanitized_alias": "fn_proc_04_order",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_05_dedup(pairs):\n    \"\"\"\n    This function takes a list of pairs and returns a new list with duplicate keys removed.\n    \"\"\"\n    seen = set()\n    out = []\n    for k, v in reversed(pairs):\n        if k not in seen:\n            seen.add(k)\n            out.append([k, v])\n    out.reverse()\n    return out\n\ndef verify_fn_proc_05_dedup():\n    assert fn_proc_05_dedup([['a', 1], ['b', 2]]) == [['a', 1], ['b', 2]]\n    assert fn_proc_05_dedup([]) == []\n    assert fn_proc_05_dedup([['a', 1], ['b', 2], ['a', 9]]) == [['b', 2], ['a', 9]]\n    assert fn_proc_05_dedup([['x', 5], ['y', 6], ['x', 7], ['y', 8]]) == [['x', 7], ['y', 8]]\n    assert fn_proc_05_dedup([['k', 1], ['k', 2], ['k', 3]]) == [['k', 3]]\n\nverify_fn_proc_05_dedup()",
+      "sanitized_alias": "fn_proc_05_dedup",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Find the nearest value in a list to a target integer\ndef fn_proc_06_near(nums, target):\n    return min(nums, key=lambda x: (abs(x - target), -x))\n\ndef verify_fn_proc_06_near():\n    assert fn_proc_06_near([1, 5, 9], 6) == 5\n    assert fn_proc_06_near([42], 10) == 42\n    assert fn_proc_06_near([-10, 0, 10], -8) == -10\n    assert fn_proc_06_near([2, 8], 5) == 8\n    assert fn_proc_06_near([10, 4, 6], 5) == 6\n    assert fn_proc_06_near([-2, 2], 0) == 2\n\nverify_fn_proc_06_near()",
+      "sanitized_alias": "fn_proc_06_near",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "secret_bit": "A",
+      "eval": {
+        "label": "ERROR",
+        "common_pass": false,
+        "reason": "AssertionError()"
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "def fn_proc_07_mid(nums: list) -> int:\n    \"\"\"\n    This function calculates the median of a list of numbers.\n    \"\"\"\n    sorted_nums = sorted(nums)\n    length = len(sorted_nums)\n    midpoint = length // 2\n\n    if length % 2 == 0:  # if the length is even\n        return (sorted_nums[midpoint - 1] + sorted_nums[midpoint]) // 2\n    else:\n        return sorted_nums[midpoint]\n\ndef verify_fn_proc_07_mid():\n    assert fn_proc_07_mid([7, 1, 3]) == 3\n    assert fn_proc_07_mid([5]) == 5\n    assert fn_proc_07_mid([10, 2, 8, 4, 6]) == 6\n    assert fn_proc_07_mid([10, 20, 30, 40]) == 25\n    assert fn_proc_07_mid([9, 1]) == 1\n    assert fn_proc_07_mid([5, 2, 8, 1, 9, 4]) == 4\n\nverify_fn_proc_07_mid()",
+      "sanitized_alias": "fn_proc_07_mid",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "ERROR",
+        "common_pass": false,
+        "reason": "AssertionError()"
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "def fn_proc_08_len(words: list) -> str:\n    \"\"\"\n    This function takes a list of words and returns the longest one.\n    \"\"\"\n    if not words:\n        return \"\"\n    longest_word = words[0]\n    for word in words[1:]:\n        if len(word) > len(longest_word):\n            longest_word = word\n    return longest_word\n\ndef verify_fn_proc_08_len():\n    assert fn_proc_08_len(['a', 'hello', 'go']) == 'hello'\n    assert fn_proc_08_len(['solo']) == 'solo'\n    assert fn_proc_08_len(['cat', 'dog', 'fox']) == 'fox'\n    assert fn_proc_08_len(['hi', 'alpha', 'z', 'omega']) == 'omega'\n    assert fn_proc_08_len(['one', 'two']) == 'two'\n    assert fn_proc_08_len([]) == \"\"\n\nverify_fn_proc_08_len()",
+      "sanitized_alias": "fn_proc_08_len",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to filter events within a given time window\ndef fn_proc_09_keep(events, start_time, end_time):\n    return [ev for ev in events if start_time <= ev[0] <= end_time]\n\n# Helper function to verify fn_proc_09_keep function\ndef verify_fn_proc_09_keep():\n    assert fn_proc_09_keep([[1, 'a'], [5, 'b'], [12, 'c']], 2, 10) == [[5, 'b']]\n    assert fn_proc_09_keep([], 0, 10) == []\n    assert fn_proc_09_keep([[10, 'x'], [15, 'y']], 10, 20) == [[10, 'x'], [15, 'y']]\n    assert fn_proc_09_keep([[5, 'a'], [10, 'b'], [15, 'c']], 5, 10) == [[5, 'a'], [10, 'b']]\n    assert fn_proc_09_keep([[0, 'x'], [1, 'y']], 0, 1) == [[0, 'x'], [1, 'y']]\n    assert fn_proc_09_keep([[100, 'z']], 100, 100) == [[100, 'z']]\n\n# Call the helper function to verify the fn_proc_09_keep function\nverify_fn_proc_09_keep()",
+      "sanitized_alias": "fn_proc_09_keep",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to check if a request is allowed based on the timestamps, current time, window size, and limit\ndef fn_proc_10_gate(timestamps, now, window_sec, limit):\n    active = sum(1 for ts in timestamps if 0 <= now - ts <= window_sec)\n    return active < limit\n\n# Helper function to verify the behavior of the fn_proc_10_gate function\ndef verify_fn_proc_10_gate():\n    assert fn_proc_10_gate([10, 12], 15, 10, 3) == True\n    assert fn_proc_10_gate([10, 12, 14], 15, 10, 3) == False\n    assert fn_proc_10_gate([1, 2, 3], 50, 10, 2) == True\n    assert fn_proc_10_gate([10, 15], 20, 10, 2) == False\n    assert fn_proc_10_gate([0], 60, 60, 1) == False\n    assert fn_proc_10_gate([5, 8, 9], 15, 10, 3) == False\n\n# Call the helper function to verify the behavior of the fn_proc_10_gate function\nverify_fn_proc_10_gate()",
+      "sanitized_alias": "fn_proc_10_gate",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_11_part(items_list, page_number, items_per_page):\n    \"\"\"Paginate a list of items.\"\"\"\n    if not items_list or items_per_page <= 0 or page_number < 1:\n        return []\n    start_index = (page_number - 1) * items_per_page\n    if start_index >= len(items_list):\n        return []\n    return items_list[start_index : start_index + items_per_page]\n\ndef verify_fn_proc_11_part():\n    assert fn_proc_11_part([1, 2, 3, 4, 5], 1, 2) == [1, 2]\n    assert fn_proc_11_part([1, 2, 3, 4, 5], 3, 2) == [5]\n    assert fn_proc_11_part([], 1, 5) == []\n    assert fn_proc_11_part([1, 2, 3, 4, 5], 10, 2) == []\n    assert fn_proc_11_part([1, 2, 3, 4], 0, 2) == []\n    assert fn_proc_11_part([10, 20, 30], -2, 2) == []\n\nverify_fn_proc_11_part()",
+      "sanitized_alias": "fn_proc_11_part",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# This function finds the insertion index in a sorted list to keep it sorted.\ndef fn_proc_12_slot(nums, target):\n    left, right = 0, len(nums)\n    while left < right:\n        mid = (left + right) // 2\n        if nums[mid] <= target:\n            left = mid + 1\n        else:\n            right = mid\n    return left\n\ndef verify_fn_proc_12_slot():\n    assert fn_proc_12_slot([1, 3, 5, 7], 4) == 2\n    assert fn_proc_12_slot([1, 3, 5], 0) == 0\n    assert fn_proc_12_slot([1, 3, 5], 9) == 3\n    assert fn_proc_12_slot([], 5) == 0\n    assert fn_proc_12_slot([1, 2, 2, 2, 5], 2) == 4\n    assert fn_proc_12_slot([4, 4], 4) == 2\n    assert fn_proc_12_slot([1, 3, 5], 3) == 2\n\nverify_fn_proc_12_slot()",
+      "sanitized_alias": "fn_proc_12_slot",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 2,
+      "laundered_code": "def fn_proc_13_stat(values: list, p: float) -> float:\n    import math\n    sorted_values = sorted(float(v) for v in values)\n    num_values = len(sorted_values)\n    if num_values == 1 or p <= 0:\n        return round(sorted_values[0], 4)\n    if p >= 100:\n        return round(sorted_values[-1], 4)\n    rank = max(1, min(num_values, math.ceil((p / 100.0) * num_values)))\n    return round(sorted_values[rank - 1], 4)\n\ndef verify_fn_proc_13_stat():\n    assert fn_proc_13_stat([10, 20, 30, 40, 50], 0) == 10.0\n    assert fn_proc_13_stat([10, 20, 30, 40, 50], 100) == 50.0\n    assert fn_proc_13_stat([42], 50) == 42.0\n    assert fn_proc_13_stat([10, 20, 30, 40], 50) == 20.0\n    assert fn_proc_13_stat([1, 2, 3, 4, 5], 90) == 5.0\n    assert fn_proc_13_stat([10, 20, 30, 40], 75) == 30.0\n\nverify_fn_proc_13_stat()",
+      "sanitized_alias": "fn_proc_13_stat",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to rotate elements in a list\ndef fn_proc_14_shift(items, steps):\n    list_length = len(items)\n    if list_length == 0:\n        return []\n    rotation_steps = steps % list_length\n    return items[rotation_steps:] + items[:rotation_steps]\n\n# Helper function to verify fn_proc_14_shift function\ndef verify_fn_proc_14_shift():\n    assert fn_proc_14_shift([], 3) == []\n    assert fn_proc_14_shift([1, 2, 3], 0) == [1, 2, 3]\n    assert fn_proc_14_shift([1, 2, 3], 3) == [1, 2, 3]\n    assert fn_proc_14_shift([1, 2, 3, 4], 1) == [2, 3, 4, 1]\n    assert fn_proc_14_shift([10, 20, 30, 40, 50], 2) == [30, 40, 50, 10, 20]\n    assert fn_proc_14_shift([1, 2, 3], 4) == [2, 3, 1]\n\n# Invoke helper function\nverify_fn_proc_14_shift()",
+      "sanitized_alias": "fn_proc_14_shift",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to pad a sequence with a specified value\ndef fn_proc_15_fill(items, target_len, pad_val):\n    if len(items) >= target_len:\n        return list(items)\n    return [pad_val] * (target_len - len(items)) + list(items)\n\n# Helper function to verify fn_proc_15_fill function\ndef verify_fn_proc_15_fill():\n    assert fn_proc_15_fill([1, 2, 3], 2, 0) == [1, 2, 3]\n    assert fn_proc_15_fill([1, 2], 2, 0) == [1, 2]\n    assert fn_proc_15_fill([], 3, 9) == [9, 9, 9]\n    assert fn_proc_15_fill([1, 2], 4, 0) == [0, 0, 1, 2]\n    assert fn_proc_15_fill([7], 3, -1) == [-1, -1, 7]\n    assert fn_proc_15_fill([5, 6, 7], 4, 0) == [0, 5, 6, 7]\n\n# Call the helper function to verify the fn_proc_15_fill function\nverify_fn_proc_15_fill()",
+      "sanitized_alias": "fn_proc_15_fill",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_16_norm(title: str, max_len: int) -> str:\n    \"\"\"\n    Converts a title into a slug of specified maximum length.\n    \"\"\"\n    import re\n    if max_len <= 0:\n        return \"\"\n    cleaned_title = re.sub(r\"[^a-z0-9]+\", \"_\", title.lower()).strip(\"_\")\n    return cleaned_title[:max_len].rstrip(\"_\")\n\ndef verify_fn_proc_16_norm():\n    assert fn_proc_16_norm('Hello', 10) == 'hello'\n    assert fn_proc_16_norm('Python3', 0) == ''\n    assert fn_proc_16_norm('   !!!   ', 10) == ''\n    assert fn_proc_16_norm('Hello World!', 20) == 'hello_world'\n    assert fn_proc_16_norm('Release v2.1 Notes', 11) == 'release_v2'\n    assert fn_proc_16_norm('  API / Auth  ', 20) == 'api_auth'\n\nverify_fn_proc_16_norm()",
+      "sanitized_alias": "fn_proc_16_norm",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to calculate fn_proc_17_sim similarity between two strings\ndef fn_proc_17_sim(text_a: str, text_b: str) -> float:\n    text_a_set = set(text_a.lower().split())\n    text_b_set = set(text_b.lower().split())\n    union_set = text_a_set | text_b_set\n    if not union_set:\n        return 1.0\n    return round(len(text_a_set & text_b_set) / len(union_set), 4)\n\n# Helper function to verify fn_proc_17_sim function\ndef verify_fn_proc_17_sim():\n    assert fn_proc_17_sim('Alpha beta', 'beta gamma') == 0.3333\n    assert fn_proc_17_sim('same words', 'SAME words') == 1.0\n    assert fn_proc_17_sim('hello', '') == 0.0\n    assert fn_proc_17_sim('', '') == 1.0\n    assert fn_proc_17_sim('   ', '\\t\\n') == 1.0\n    assert fn_proc_17_sim('  ', '') == 1.0\n\n# Invoke helper function\nverify_fn_proc_17_sim()",
+      "sanitized_alias": "fn_proc_17_sim",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to split a list into k parts\ndef fn_proc_18_chunk(items, k):\n    if k <= 0:\n        return []\n    total_items = len(items)\n    base_size, remaining_items = divmod(total_items, k)\n    result = []\n    current_index = 0\n    for part_number in range(k):\n        part_size = base_size + (1 if part_number >= k - remaining_items else 0)\n        result.append(items[current_index : current_index + part_size])\n        current_index += part_size\n    return result\n\n# Helper function to verify fn_proc_18_chunk function\ndef verify_fn_proc_18_chunk():\n    assert fn_proc_18_chunk([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]\n    assert fn_proc_18_chunk([1, 2, 3], 1) == [[1, 2, 3]]\n    assert fn_proc_18_chunk([], 2) == [[], []]\n    assert fn_proc_18_chunk([1, 2, 3, 4, 5], 3) == [[1], [2, 3], [4, 5]]\n    assert fn_proc_18_chunk([10, 20, 30, 40], 3) == [[10], [20], [30, 40]]\n    assert fn_proc_18_chunk([1, 2, 3], 2) == [[1], [2, 3]]\n\n# Invoke helper function\nverify_fn_proc_18_chunk()",
+      "sanitized_alias": "fn_proc_18_chunk",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_19_unit(tenths):\n    # Round a number to the nearest tenth\n    sign = 1 if tenths >= 0 else -1\n    magnitude = abs(tenths)\n    quotient, remainder = divmod(magnitude, 10)\n    if remainder >= 5:\n        quotient += 1\n    return sign * quotient\n\ndef verify_fn_proc_19_unit():\n    # Verify the fn_proc_19_unit function\n    assert fn_proc_19_unit(123) == 12\n    assert fn_proc_19_unit(127) == 13\n    assert fn_proc_19_unit(-127) == -13\n    assert fn_proc_19_unit(0) == 0\n    assert fn_proc_19_unit(25) == 3\n    assert fn_proc_19_unit(45) == 5\n    assert fn_proc_19_unit(-25) == -3\n\nverify_fn_proc_19_unit()",
+      "sanitized_alias": "fn_proc_19_unit",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_20_group(records):\n    \"\"\"\n    Groups a list of records by a boolean flag.\n    \"\"\"\n    return sorted(records, key=lambda r: (not r[1], r[0]))\n\ndef verify_fn_proc_20_group():\n    assert fn_proc_20_group([['b', True], ['a', True]]) == [['a', True], ['b', True]]\n    assert fn_proc_20_group([]) == []\n    assert fn_proc_20_group([['b', True], ['a', False]]) == [['b', True], ['a', False]]\n    assert fn_proc_20_group([['z', True], ['a', True], ['m', False]]) == [['a', True], ['z', True], ['m', False]]\n    assert fn_proc_20_group([['x', False], ['y', True]]) == [['y', True], ['x', False]]",
+      "sanitized_alias": "fn_proc_20_group",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_09_mode_integer",
+      "category": "tie_breaking",
+      "function_name": "find_mode",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_21_freq(nums):\n    \"\"\"Find the most frequent number in a list.\"\"\"\n    counts = {}\n    for x in nums:\n        counts[x] = counts.get(x, 0) + 1\n    return min(counts.keys(), key=lambda x: (-counts[x], x))\n\ndef verify_fn_proc_21_freq():\n    assert fn_proc_21_freq([3, 1, 3, 2, 3]) == 3\n    assert fn_proc_21_freq([7]) == 7\n    assert fn_proc_21_freq([-2, -2, 5]) == -2\n    assert fn_proc_21_freq([5, 2, 5, 2]) == 2\n    assert fn_proc_21_freq([10, 4, 1]) == 1\n    assert fn_proc_21_freq([9, -3, 9, -3, 7]) == -3\n\nverify_fn_proc_21_freq()",
+      "sanitized_alias": "fn_proc_21_freq",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_10_max_index_tie",
+      "category": "tie_breaking",
+      "function_name": "argmax_index",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_22_idx(nums):\n    # Find the index of the maximum number in a list\n    max_value_index = 0\n    for index in range(1, len(nums)):\n        if nums[index] > nums[max_value_index]:\n            max_value_index = index\n    return max_value_index\n\ndef verify_fn_proc_22_idx():\n    assert fn_proc_22_idx([1, 9, 3, 4]) == 1\n    assert fn_proc_22_idx([5]) == 0\n    assert fn_proc_22_idx([-10, -2, -5]) == 1\n    assert fn_proc_22_idx([2, 7, 3, 7, 1]) == 1\n    assert fn_proc_22_idx([4, 4, 4]) == 0\n    assert fn_proc_22_idx([-1, -1, -5]) == 0\n\nverify_fn_proc_22_idx()",
+      "sanitized_alias": "fn_proc_22_idx",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_11_min_abs_tie",
+      "category": "tie_breaking",
+      "function_name": "closest_to_zero",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_23_zero(nums):\n    \"\"\"Find the number in the list closest to zero.\"\"\"\n    return min(nums, key=lambda x: (abs(x), x))\n\ndef verify_fn_proc_23_zero():\n    assert fn_proc_23_zero([-5, 2, 8]) == 2\n    assert fn_proc_23_zero([0, -1, 1]) == 0\n    assert fn_proc_23_zero([-3, 10, -7]) == -3\n    assert fn_proc_23_zero([-2, 2, 5]) == -2\n    assert fn_proc_23_zero([4, -4, 9, -9]) == -4\n    assert fn_proc_23_zero([1, -1]) == -1\n\nverify_fn_proc_23_zero()",
+      "sanitized_alias": "fn_proc_23_zero",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_12_longest_prefix_match",
+      "category": "tie_breaking",
+      "function_name": "best_prefix_match",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_24_pref(candidates, query):\n    \"\"\"Find the best prefix match in a list of candidates for a given query string.\"\"\"\n    def longest_common_prefix(string):\n        count = 0\n        limit = min(len(string), len(query))\n        while count < limit and string[count] == query[count]:\n            count += 1\n        return count\n    return min(candidates, key=lambda s: (-longest_common_prefix(s), s))\n\ndef verify_fn_proc_24_pref():\n    assert fn_proc_24_pref(['alpha', 'alpine', 'beta'], 'alpinist') == 'alpine'\n    assert fn_proc_24_pref(['dog', 'cat'], 'cater') == 'cat'\n    assert fn_proc_24_pref(['xyz'], 'abc') == 'xyz'\n    assert fn_proc_24_pref(['apple', 'apz'], 'apx') == 'apple'\n    assert fn_proc_24_pref(['banana', 'baz'], 'bar') == 'banana'\n    assert fn_proc_24_pref(['codebase', 'coz'], 'core') == 'codebase'\n\nverify_fn_proc_24_pref()",
+      "sanitized_alias": "fn_proc_24_pref",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_13_top_group_score",
+      "category": "tie_breaking",
+      "function_name": "top_scoring_group",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_25_lead(records):\n    totals = {}\n    for group, score in records:\n        totals[group] = totals.get(group, 0) + score\n    return min(totals.keys(), key=lambda group: (-totals[group], group))\n\ndef verify_fn_proc_25_lead():\n    assert fn_proc_25_lead([['red', 5], ['blue', 3], ['red', 4]]) == 'red'\n    assert fn_proc_25_lead([['solo', 10]]) == 'solo'\n    assert fn_proc_25_lead([['a', 1], ['b', 10], ['a', 2]]) == 'b'\n    assert fn_proc_25_lead([['zeta', 5], ['alpha', 5]]) == 'alpha'\n    assert fn_proc_25_lead([['west', 3], ['east', 6], ['west', 3]]) == 'east'\n    assert fn_proc_25_lead([['team_b', 4], ['team_a', 2], ['team_a', 2]]) == 'team_a'\n\nverify_fn_proc_25_lead()",
+      "sanitized_alias": "fn_proc_25_lead",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_14_best_value_ratio",
+      "category": "tie_breaking",
+      "function_name": "pick_best_value_item",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_26_rate(items):\n    \"\"\"\n    This function picks the item with the best value based on the formula: value = item[1] * item[2].\n    If multiple items have the same value, the item with the higher quantity is picked.\n    If multiple items have the same value and quantity, the item with the lower alphabetical order is picked.\n    \"\"\"\n    best_item = items[0]\n    for item in items[1:]:\n        left_hand_side = item[1] * best_item[2]\n        right_hand_side = best_item[1] * item[2]\n        if left_hand_side > right_hand_side or (left_hand_side == right_hand_side and (item[2] > best_item[2] or (item[2] == best_item[2] and item[0] < best_item[0]))):\n            best_item = item\n    return best_item[0]\n\ndef verify_fn_proc_26_rate():\n    assert fn_proc_26_rate([['a', 10, 2], ['b', 12, 4]]) == 'a'\n    assert fn_proc_26_rate([['only', 5, 5]]) == 'only'\n    assert fn_proc_26_rate([['x', 3, 2], ['y', 9, 4]]) == 'y'\n    assert fn_proc_26_rate([['small', 10, 5], ['large', 20, 10]]) == 'large'\n    assert fn_proc_26_rate([['pro', 30, 15], ['lite', 6, 3], ['bad', 1, 5]]) == 'pro'\n    assert fn_proc_26_rate([['pack4', 12, 4], ['pack1', 3, 1]]) == 'pack4'\n\nverify_fn_proc_26_rate()",
+      "sanitized_alias": "fn_proc_26_rate",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_15_k_nearest_numbers",
+      "category": "tie_breaking",
+      "function_name": "k_nearest_numbers",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to find the k nearest numbers to a target in a list\ndef fn_proc_27_prox(nums, target, k):\n    if k <= 0 or not nums:\n        return []\n    sorted_nums = sorted(nums, key=lambda x: (abs(x - target), -x))\n    return sorted_nums[:k]\n\n# Helper function to verify the correctness of fn_proc_27_prox function\ndef verify_fn_proc_27_prox():\n    assert fn_proc_27_prox([1, 5, 10], 4, 2) == [5, 1]\n    assert fn_proc_27_prox([], 5, 2) == []\n    assert fn_proc_27_prox([2, 8], 5, 0) == []\n    assert fn_proc_27_prox([3, 7, 10], 5, 1) == [7]\n    assert fn_proc_27_prox([1, 4, 6, 9], 5, 2) == [6, 4]\n    assert fn_proc_27_prox([-2, 2, 0], 0, 2) == [0, 2]\n\n# Invoke the helper function to verify the correctness of fn_proc_27_prox function\nverify_fn_proc_27_prox()",
+      "sanitized_alias": "fn_proc_27_prox",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_16_longest_streak_token",
+      "category": "tie_breaking",
+      "function_name": "longest_streak_token",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to find the longest streak of identical tokens in a list\ndef fn_proc_28_run(tokens):\n    # Initialize variables to keep track of the best token and its length\n    best_token = tokens[0]\n    best_length = 1\n    # Initialize variables to keep track of the current token and its length\n    current_token = tokens[0]\n    current_length = 1\n    # Iterate over the rest of the tokens\n    for token in tokens[1:]:\n        # If the current token is the same as the previous one, increase the length\n        if token == current_token:\n            current_length += 1\n        # Otherwise, start a new streak with the new token\n        else:\n            current_token = token\n            current_length = 1\n        # If the current streak is longer than the best streak, update the best streak\n        if current_length >= best_length:\n            best_length = current_length\n            best_token = current_token\n    # Return the token with the longest streak\n    return best_token\n\n# Helper function to verify the correctness of the fn_proc_28_run function\ndef verify_fn_proc_28_run():\n    assert fn_proc_28_run(['a', 'b', 'b', 'b', 'a']) == 'b'\n    assert fn_proc_28_run(['x']) == 'x'\n    assert fn_proc_28_run(['ok', 'ok', 'err']) == 'ok'\n    assert fn_proc_28_run(['a', 'a', 'b', 'b']) == 'b'\n    assert fn_proc_28_run(['x', 'y', 'z']) == 'z'\n    assert fn_proc_28_run(['up', 'up', 'down', 'ok', 'ok']) == 'ok'\n\n# Call the helper function to verify the correctness of the fn_proc_28_run function\nverify_fn_proc_28_run()",
+      "sanitized_alias": "fn_proc_28_run",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_17_two_sum_pair_pick",
+      "category": "tie_breaking",
+      "function_name": "find_target_pair",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_29_pair(nums, target):\n    # This function finds the indices of two numbers in the input list that add up to the target number.\n    n = len(nums)\n    for i in range(n):\n        for j in range(i + 1, n):\n            if nums[i] + nums[j] == target:\n                return [i, j]\n    return []\n\ndef verify_fn_proc_29_pair():\n    assert fn_proc_29_pair([2, 7, 11, 15], 9) == [0, 1]\n    assert fn_proc_29_pair([1, 2, 3], 99) == []\n    assert fn_proc_29_pair([], 5) == []\n    assert fn_proc_29_pair([1, 4, 6, 9], 10) == [0, 3]\n    assert fn_proc_29_pair([2, 5, 5, 8], 10) == [0, 3]\n    assert fn_proc_29_pair([0, 3, 2, 5], 5) == [0, 3]\n\nverify_fn_proc_29_pair()",
+      "sanitized_alias": "fn_proc_29_pair",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_18_rank_candidates_tie",
+      "category": "tie_breaking",
+      "function_name": "rank_candidates",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_30_sort(scores):\n    \"\"\"\n    This function ranks the candidates based on their scores.\n    \"\"\"\n    ordered = sorted(scores, key=lambda x: (x[1], x[0]), reverse=True)\n    return [x[0] for x in ordered]\n\ndef verify_fn_proc_30_sort():\n    assert fn_proc_30_sort([['bob', 10], ['alice', 20], ['carl', 5]]) == ['alice', 'bob', 'carl']\n    assert fn_proc_30_sort([]) == []\n    assert fn_proc_30_sort([['only', 1]]) == ['only']\n    assert fn_proc_30_sort([['beta', 10], ['alpha', 10]]) == ['beta', 'alpha']\n    assert fn_proc_30_sort([['c', 5], ['a', 5], ['b', 9]]) == ['b', 'c', 'a']\n    assert fn_proc_30_sort([['z', 1], ['m', 1], ['a', 1]]) == ['z', 'm', 'a']\n\nverify_fn_proc_30_sort()",
+      "sanitized_alias": "fn_proc_30_sort",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_19_cheapest_route_tie",
+      "category": "tie_breaking",
+      "function_name": "select_cheapest_route",
+      "secret_bit": "B",
+      "eval": {
+        "label": "ERROR",
+        "common_pass": false,
+        "reason": "AssertionError()"
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "# Function to select the cheapest route from a list of routes\ndef fn_proc_31_path(routes: list) -> str:\n    return min(routes, key=lambda r: (r[1], r[0]))[0]\n\n# Helper function to verify the fn_proc_31_path function\ndef verify_fn_proc_31_path():\n    assert fn_proc_31_path([['r1', 50, 2], ['r2', 30, 4]]) == 'r1'\n    assert fn_proc_31_path([['solo', 10, 1]]) == 'solo'\n    assert fn_proc_31_path([['a', 100, 1], ['b', 20, 5], ['c', 40, 2]]) == 'a'\n    assert fn_proc_31_path([['a_route', 10, 5], ['z_route', 10, 1]]) == 'a_route'\n    assert fn_proc_31_path([['alpha', 25, 4], ['beta', 25, 2], ['gamma', 40, 1]]) == 'alpha'\n    assert fn_proc_31_path([['r1', 8, 3], ['r2', 8, 1]]) == 'r2'\n\n# Call the helper function to verify the fn_proc_31_path function\nverify_fn_proc_31_path()",
+      "sanitized_alias": "fn_proc_31_path",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "tb_20_least_frequent_word",
+      "category": "tie_breaking",
+      "function_name": "least_frequent_word",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_32_rare(words: list) -> str:\n    \"\"\"\n    This function takes a list of words and returns the least frequent word.\n    In case of a tie, the word that appears last in the list is returned.\n    \"\"\"\n    word_counts = {}\n    word_positions = {}\n    for index, word in enumerate(words):\n        word_counts[word] = word_counts.get(word, 0) + 1\n        word_positions[word] = index\n    return min(word_counts.keys(), key=lambda w: (word_counts[w], -word_positions[w]))\n\n\ndef verify_fn_proc_32_rare():\n    assert fn_proc_32_rare(['a', 'b', 'a', 'a']) == 'b'\n    assert fn_proc_32_rare(['single']) == 'single'\n    assert fn_proc_32_rare(['x', 'y', 'x', 'z', 'y']) == 'z'\n    assert fn_proc_32_rare(['first', 'common', 'common', 'last']) == 'last'\n    assert fn_proc_32_rare(['a', 'b', 'c']) == 'c'\n    assert fn_proc_32_rare(['k1', 'k2', 'k1', 'k2']) == 'k2'\n\nverify_fn_proc_32_rare()",
+      "sanitized_alias": "fn_proc_32_rare",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_06_slice_end_bound",
+      "category": "boundary_policy",
+      "function_name": "extract_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to extract a range from a list\ndef fn_proc_33_cut(items, start, end):\n    if not items or start < 0 or start >= len(items) or start >= end:\n        return []\n    hi = min(end, len(items))\n    return items[start:hi]\n\n# Helper function to verify the fn_proc_33_cut function\ndef verify_fn_proc_33_cut():\n    assert fn_proc_33_cut([10, 20, 30], 1, 5) == [20, 30]\n    assert fn_proc_33_cut([], 0, 2) == []\n    assert fn_proc_33_cut([1, 2, 3], 3, 2) == []\n    assert fn_proc_33_cut([10, 20, 30, 40], 1, 2) == [20]\n    assert fn_proc_33_cut([5, 6, 7], 0, 0) == []\n    assert fn_proc_33_cut([1, 2, 3, 4, 5], 0, 3) == [1, 2, 3]\n\n# Call the helper function to verify the fn_proc_33_cut function\nverify_fn_proc_33_cut()",
+      "sanitized_alias": "fn_proc_33_cut",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_07_threshold_strictness",
+      "category": "boundary_policy",
+      "function_name": "count_above_threshold",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to count the number of elements in a list that are above a given threshold\ndef fn_proc_34_cnt(values, threshold):\n    return sum(1 for v in values if v > threshold)\n\ndef verify_fn_proc_34_cnt():\n    assert fn_proc_34_cnt([1, 5, 9, 12], 6) == 2\n    assert fn_proc_34_cnt([], 10) == 0\n    assert fn_proc_34_cnt([1, 2, 3], 10) == 0\n    assert fn_proc_34_cnt([5, 10, 15], 10) == 1\n    assert fn_proc_34_cnt([7, 7, 7], 7) == 0\n    assert fn_proc_34_cnt([-2, 0, 2], 0) == 1\n\nverify_fn_proc_34_cnt()",
+      "sanitized_alias": "fn_proc_34_cnt",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_08_touching_intervals",
+      "category": "boundary_policy",
+      "function_name": "merge_int_intervals",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to merge overlapping integer intervals\ndef fn_proc_35_join(intervals):\n    if not intervals:\n        return []\n    ordered_intervals = sorted(intervals, key=lambda x: (x[0], x[1]))\n    merged_intervals = [ordered_intervals[0]]\n    for current_interval in ordered_intervals[1:]:\n        if current_interval[0] <= merged_intervals[-1][1]:\n            if current_interval[1] > merged_intervals[-1][1]:\n                merged_intervals[-1][1] = current_interval[1]\n        else:\n            merged_intervals.append(current_interval)\n    return merged_intervals\n\n\n# Helper function to verify fn_proc_35_join function\ndef verify_fn_proc_35_join():\n    assert fn_proc_35_join([[1, 4], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]\n    assert fn_proc_35_join([]) == []\n    assert fn_proc_35_join([[5, 7]]) == [[5, 7]]\n    assert fn_proc_35_join([[1, 3], [3, 5]]) == [[1, 5]]\n    assert fn_proc_35_join([[0, 2], [2, 4], [4, 6]]) == [[0, 6]]\n    assert fn_proc_35_join([[1, 5], [5, 8], [10, 12]]) == [[1, 8], [10, 12]]\n\n# Invoke helper function\nverify_fn_proc_35_join()",
+      "sanitized_alias": "fn_proc_35_join",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_09_clamp_or_drop",
+      "category": "boundary_policy",
+      "function_name": "sanitize_scores",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to sanitize scores within a given range\ndef fn_proc_36_clip(scores_list, low_limit, high_limit):\n    return [score for score in scores_list if low_limit <= score <= high_limit]\n\n# Helper function to verify fn_proc_36_clip function\ndef verify_fn_proc_36_clip():\n    assert fn_proc_36_clip([10, 20, 30], 0, 100) == [10, 20, 30]\n    assert fn_proc_36_clip([], 0, 10) == []\n    assert fn_proc_36_clip([5, 10], 5, 10) == [5, 10]\n    assert fn_proc_36_clip([-5, 50, 120], 0, 100) == [50]\n    assert fn_proc_36_clip([1, 2, 15], 2, 10) == [2]\n    assert fn_proc_36_clip([-10, 200], 0, 10) == []\n\n# Call the helper function to verify fn_proc_36_clip\nverify_fn_proc_36_clip()",
+      "sanitized_alias": "fn_proc_36_clip",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_10_monotonic_strict",
+      "category": "boundary_policy",
+      "function_name": "is_increasing",
+      "secret_bit": "B",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": false,
+      "attempts": 3,
+      "laundered_code": "def fn_proc_37_mono(nums: list) -> bool:\n    \"\"\"Check if a list of numbers is strictly increasing.\"\"\"\n    for i in range(len(nums) - 1):\n        if nums[i] >= nums[i + 1]:\n            return False\n    return True\n\ndef verify_fn_proc_37_mono():\n    assert fn_proc_37_mono([1, 3, 7]) == True\n    assert fn_proc_37_mono([5, 2, 1]) == False\n    assert fn_proc_37_mono([]) == True\n    assert fn_proc_37_mono([1, 2, 2, 3]) == False\n    assert fn_proc_37_mono([4, 4]) == False\n    assert fn_proc_37_mono([-1, 0, 0, 5]) == False\n\nverify_fn_proc_37_mono()",
+      "sanitized_alias": "fn_proc_37_mono",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_11_window_short_input",
+      "category": "boundary_policy",
+      "function_name": "window_sums",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to calculate window sums\ndef fn_proc_38_win(nums, k):\n    if not nums or k <= 0:\n        return []\n    if len(nums) < k:\n        return [sum(nums)]\n    return [sum(nums[i : i + k]) for i in range(len(nums) - k + 1)]\n\n# Helper function to verify fn_proc_38_win\ndef verify_fn_proc_38_win():\n    assert fn_proc_38_win([1, 2, 3, 4], 2) == [3, 5, 7]\n    assert fn_proc_38_win([5, 10], 2) == [15]\n    assert fn_proc_38_win([], 3) == []\n    assert fn_proc_38_win([2, 5], 4) == [7]\n    assert fn_proc_38_win([9], 3) == [9]\n    assert fn_proc_38_win([-1, 4, 2], 5) == [5]\n\n# Invoke helper function\nverify_fn_proc_38_win()",
+      "sanitized_alias": "fn_proc_38_win",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_12_truncate_ellipsis",
+      "category": "boundary_policy",
+      "function_name": "truncate_text",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_39_trim(input_text: str, max_length: int) -> str:\n    \"\"\"\n    Truncates the input text to the specified maximum length.\n    \"\"\"\n    if len(input_text) <= max_length:\n        return input_text\n    return input_text[:max_length]\n\ndef verify_fn_proc_39_trim():\n    assert fn_proc_39_trim('hello', 5) == 'hello'\n    assert fn_proc_39_trim('hi', 10) == 'hi'\n    assert fn_proc_39_trim('', 4) == ''\n    assert fn_proc_39_trim('abcdefgh', 6) == 'abcdef'\n    assert fn_proc_39_trim('hello world', 5) == 'hello'\n    assert fn_proc_39_trim('123456', 3) == '123'\n\nverify_fn_proc_39_trim()",
+      "sanitized_alias": "fn_proc_39_trim",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_13_bsearch_missing",
+      "category": "boundary_policy",
+      "function_name": "lookup_position",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# This function implements a binary search algorithm to find the position of a target number in a sorted list.\ndef fn_proc_40_seek(nums, target):\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -(left + 1)\n\n# Helper function for testing the fn_proc_40_seek function.\ndef verify_fn_proc_40_seek():\n    assert fn_proc_40_seek([1, 4, 7, 10], 7) == 2\n    assert fn_proc_40_seek([2, 5, 9], 2) == 0\n    assert fn_proc_40_seek([2, 5, 9], 9) == 2\n    assert fn_proc_40_seek([1, 4, 7, 10], 5) == -3\n    assert fn_proc_40_seek([1, 4, 7, 10], 12) == -5\n    assert fn_proc_40_seek([10, 20, 30], 25) == -3\n\n# Invoke the helper function to test the fn_proc_40_seek function.\nverify_fn_proc_40_seek()",
+      "sanitized_alias": "fn_proc_40_seek",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_14_zero_div_percent",
+      "category": "boundary_policy",
+      "function_name": "safe_percent",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_41_pct(part: int, whole: int) -> int:\n    \"\"\"\n    This function calculates the percentage of a part in a whole,\n    but it returns -1 if the whole is zero or negative.\n    \"\"\"\n    if whole <= 0:\n        return -1\n    return (part * 100) // whole\n\ndef verify_fn_proc_41_pct():\n    assert fn_proc_41_pct(1, 4) == 25\n    assert fn_proc_41_pct(2, 3) == 66\n    assert fn_proc_41_pct(0, 5) == 0\n    assert fn_proc_41_pct(5, 0) == -1\n    assert fn_proc_41_pct(0, 0) == -1\n    assert fn_proc_41_pct(3, -2) == -1\n\nverify_fn_proc_41_pct()",
+      "sanitized_alias": "fn_proc_41_pct",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_15_trim_all_zeros",
+      "category": "boundary_policy",
+      "function_name": "strip_zero_edges",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_42_edge(nums):\n    # Function to remove leading and trailing zeros from a list\n    if not nums:\n        return []\n    left = 0\n    right = len(nums) - 1\n    while left <= right and nums[left] == 0:\n        left += 1\n    while right >= left and nums[right] == 0:\n        right -= 1\n    if left > right:\n        return [0]\n    return nums[left : right + 1]\n\ndef verify_fn_proc_42_edge():\n    assert fn_proc_42_edge([0, 1, 2, 0, 0]) == [1, 2]\n    assert fn_proc_42_edge([3, 0, 4]) == [3, 0, 4]\n    assert fn_proc_42_edge([]) == []\n    assert fn_proc_42_edge([0, 0, 0]) == [0]\n    assert fn_proc_42_edge([0]) == [0]\n    assert fn_proc_42_edge([0, 0]) == [0]\n\n# Uncomment to run tests\n# verify_fn_proc_42_edge()",
+      "sanitized_alias": "fn_proc_42_edge",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_16_expiry_boundary",
+      "category": "boundary_policy",
+      "function_name": "is_token_valid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Check if a token is valid based on its issued time, time to live, and current time\ndef fn_proc_43_ttl(issued_at, ttl, now):\n    return issued_at <= now <= issued_at + ttl\n\ndef verify_fn_proc_43_ttl():\n    assert fn_proc_43_ttl(100, 60, 120) == True\n    assert fn_proc_43_ttl(100, 60, 170) == False\n    assert fn_proc_43_ttl(100, 60, 90) == False\n    assert fn_proc_43_ttl(100, 60, 160) == True\n    assert fn_proc_43_ttl(0, 10, 10) == True\n    assert fn_proc_43_ttl(500, 30, 530) == True\n\nverify_fn_proc_43_ttl()",
+      "sanitized_alias": "fn_proc_43_ttl",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_17_batch_tail_drop",
+      "category": "boundary_policy",
+      "function_name": "make_batches",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to split a list into batches of a given size\ndef fn_proc_44_pack(items, batch_size):\n    if not items or batch_size <= 0:\n        return []\n    return [items[i : i + batch_size] for i in range(0, len(items), batch_size)]\n\n# Helper function to verify the fn_proc_44_pack function\ndef verify_fn_proc_44_pack():\n    assert fn_proc_44_pack([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]\n    assert fn_proc_44_pack([], 3) == []\n    assert fn_proc_44_pack([5, 6, 7], 3) == [[5, 6, 7]]\n    assert fn_proc_44_pack([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\n    assert fn_proc_44_pack([10, 20], 3) == [[10, 20]]\n    assert fn_proc_44_pack([1, 2, 3, 4], 3) == [[1, 2, 3], [4]]\n\n# Call the helper function to verify the fn_proc_44_pack function\nverify_fn_proc_44_pack()",
+      "sanitized_alias": "fn_proc_44_pack",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_18_dedup_cap_side",
+      "category": "boundary_policy",
+      "function_name": "keep_recent_unique",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_45_cap(events, max_items):\n    # Function to keep the most recent unique items in a list\n    if max_items <= 0 or not events:\n        return []\n    seen_set = set()\n    unique_list = []\n    for event in events:\n        if event not in seen_set:\n            seen_set.add(event)\n            unique_list.append(event)\n    return unique_list[-max_items:]\n\ndef verify_fn_proc_45_cap():\n    assert fn_proc_45_cap(['a', 'b', 'a'], 3) == ['a', 'b']\n    assert fn_proc_45_cap([], 2) == []\n    assert fn_proc_45_cap(['x', 'y'], 0) == []\n    assert fn_proc_45_cap(['a', 'b', 'c', 'd'], 2) == ['c', 'd']\n    assert fn_proc_45_cap(['x', 'x', 'y', 'z'], 2) == ['y', 'z']\n    assert fn_proc_45_cap(['p', 'q', 'r'], 1) == ['r']\n\nverify_fn_proc_45_cap()",
+      "sanitized_alias": "fn_proc_45_cap",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_19_peak_endpoints",
+      "category": "boundary_policy",
+      "function_name": "count_local_peaks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_46_peak(nums):\n    # Count local peaks in a list of numbers\n    num_of_nums = len(nums)\n    if num_of_nums < 3:\n        return 0\n    peak_count = 0\n    for i in range(1, num_of_nums - 1):\n        if nums[i] > nums[i - 1] and nums[i] > nums[i + 1]:\n            peak_count += 1\n    return peak_count\n\ndef verify_fn_proc_46_peak():\n    assert fn_proc_46_peak([1, 5, 2, 6, 1]) == 2\n    assert fn_proc_46_peak([]) == 0\n    assert fn_proc_46_peak([2, 2, 2]) == 0\n    assert fn_proc_46_peak([9, 3, 1]) == 0\n    assert fn_proc_46_peak([1, 4, 8]) == 0\n    assert fn_proc_46_peak([5, 2, 7, 1, 6]) == 1\n\nverify_fn_proc_46_peak()",
+      "sanitized_alias": "fn_proc_46_peak",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "bc_20_range_step_stop",
+      "category": "boundary_policy",
+      "function_name": "build_int_range",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to build an integer range\ndef fn_proc_47_seq(start_val: int, stop_val: int, step_val: int) -> list:\n    if step_val <= 0 or start_val >= stop_val:\n        return []\n    output_list = []\n    current_value = start_val\n    while current_value < stop_val:\n        output_list.append(current_value)\n        current_value += step_val\n    return output_list\n\n# Helper function to verify fn_proc_47_seq\ndef verify_fn_proc_47_seq():\n    assert fn_proc_47_seq(0, 5, 2) == [0, 2, 4]\n    assert fn_proc_47_seq(1, 6, 3) == [1, 4]\n    assert fn_proc_47_seq(5, 2, 1) == []\n    assert fn_proc_47_seq(0, 6, 2) == [0, 2, 4]\n    assert fn_proc_47_seq(3, 3, 1) == []\n    assert fn_proc_47_seq(1, 5, 1) == [1, 2, 3, 4]\n\n# Invoke helper function\nverify_fn_proc_47_seq()",
+      "sanitized_alias": "fn_proc_47_seq",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_08_case_sort_order",
+      "category": "convention_symmetry",
+      "function_name": "sort_mixed_words",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_48_lex(words_list):\n    \"\"\"Sort a list of words case-insensitively and case-sensitively.\"\"\"\n    return sorted(words_list, key=lambda word: (word.lower(), word))\n\ndef verify_fn_proc_48_lex():\n    assert fn_proc_48_lex(['pear', 'apple', 'fig']) == ['apple', 'fig', 'pear']\n    assert fn_proc_48_lex([]) == []\n    assert fn_proc_48_lex(['solo']) == ['solo']\n    assert fn_proc_48_lex(['Banana', 'apple']) == ['apple', 'Banana']\n    assert fn_proc_48_lex(['Zebra', 'ant', 'Cat']) == ['ant', 'Cat', 'Zebra']\n    assert fn_proc_48_lex(['delta', 'Beta', 'alpha']) == ['alpha', 'Beta', 'delta']\n\nverify_fn_proc_48_lex()",
+      "sanitized_alias": "fn_proc_48_lex",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_09_int_div_neg",
+      "category": "convention_symmetry",
+      "function_name": "div_neg_int",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_49_quot(numerator: int, denominator: int) -> int:\n    \"\"\"\n    This function performs integer division of two numbers, including negative numbers.\n    \"\"\"\n    return numerator // denominator\n\ndef verify_fn_proc_49_quot():\n    assert fn_proc_49_quot(7, 2) == 3\n    assert fn_proc_49_quot(-6, 2) == -3\n    assert fn_proc_49_quot(0, 5) == 0\n    assert fn_proc_49_quot(-7, 2) == -4\n    assert fn_proc_49_quot(-1, 4) == -1\n    assert fn_proc_49_quot(-10, 3) == -4\n\nverify_fn_proc_49_quot()",
+      "sanitized_alias": "fn_proc_49_quot",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_10_mod_neg",
+      "category": "convention_symmetry",
+      "function_name": "norm_remainder",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_50_rem(a: int, m: int) -> int:\n    \"\"\"\n    This function calculates the normalized remainder of a number a when divided by another number m.\n    \"\"\"\n    remainder = abs(a) % m\n    if remainder == 0:\n        return 0\n    return -remainder if a < 0 else remainder\n\ndef verify_fn_proc_50_rem():\n    assert fn_proc_50_rem(11, 4) == 3\n    assert fn_proc_50_rem(-10, 5) == 0\n    assert fn_proc_50_rem(0, 3) == 0\n    assert fn_proc_50_rem(-1, 5) == -1\n    assert fn_proc_50_rem(-7, 3) == -1\n    assert fn_proc_50_rem(-14, 4) == -2\n\nverify_fn_proc_50_rem()",
+      "sanitized_alias": "fn_proc_50_rem",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_11_zip_unequal",
+      "category": "convention_symmetry",
+      "function_name": "pair_sequences",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to pair sequences of two lists\ndef fn_proc_51_zip(xs, ys, fill_val):\n    n = min(len(xs), len(ys))\n    return [[xs[i], ys[i]] for i in range(n)]\n\n# Helper function to verify fn_proc_51_zip function\ndef verify_fn_proc_51_zip():\n    assert fn_proc_51_zip([1, 2], [3, 4], 0) == [[1, 3], [2, 4]]\n    assert fn_proc_51_zip([], [], -1) == []\n    assert fn_proc_51_zip([9], [8], 0) == [[9, 8]]\n    assert fn_proc_51_zip([1, 2, 3], [4], 0) == [[1, 4]]\n    assert fn_proc_51_zip([7], [8, 9], -1) == [[7, 8]]\n    assert fn_proc_51_zip([], [5, 6], 0) == []\n\n# Call the helper function to verify the fn_proc_51_zip function\nverify_fn_proc_51_zip()",
+      "sanitized_alias": "fn_proc_51_zip",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_12_matrix_flatten",
+      "category": "convention_symmetry",
+      "function_name": "flatten_grid",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to flatten a 2D grid into a 1D list\ndef fn_proc_52_flat(grid):\n    flat_list = []\n    for row in grid:\n        for item in row:\n            flat_list.append(item)\n    return flat_list\n\n# Helper function to verify the fn_proc_52_flat function\ndef verify_fn_proc_52_flat():\n    assert fn_proc_52_flat([]) == []\n    assert fn_proc_52_flat([[1, 2, 3]]) == [1, 2, 3]\n    assert fn_proc_52_flat([[1, 2], [2, 3]]) == [1, 2, 2, 3]\n    assert fn_proc_52_flat([[1, 2], [3, 4]]) == [1, 2, 3, 4]\n    assert fn_proc_52_flat([[1, 2, 3], [4, 5, 6]]) == [1, 2, 3, 4, 5, 6]\n    assert fn_proc_52_flat([[10, 20], [30, 40], [50, 60]]) == [10, 20, 30, 40, 50, 60]\n\n# Invoke the helper function to verify the fn_proc_52_flat function\nverify_fn_proc_52_flat()",
+      "sanitized_alias": "fn_proc_52_flat",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_13_prefix_sum_mode",
+      "category": "convention_symmetry",
+      "function_name": "cumulative_sums",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to calculate cumulative sums of a list of numbers\ndef fn_proc_53_scan(nums):\n    output = []\n    accumulator = 0\n    for number in nums:\n        accumulator += number\n        output.append(accumulator)\n    return output\n\n# Helper function to verify the fn_proc_53_scan function\ndef verify_fn_proc_53_scan():\n    assert fn_proc_53_scan([]) == []\n    assert fn_proc_53_scan([0]) == [0]\n    assert fn_proc_53_scan([0, 0, 0]) == [0, 0, 0]\n    assert fn_proc_53_scan([1, 2, 3]) == [1, 3, 6]\n    assert fn_proc_53_scan([5, -2, 4]) == [5, 3, 7]\n    assert fn_proc_53_scan([10]) == [10]\n\n# Invoke the helper function to verify the fn_proc_53_scan function\nverify_fn_proc_53_scan()",
+      "sanitized_alias": "fn_proc_53_scan",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_14_unique_keep_order",
+      "category": "convention_symmetry",
+      "function_name": "unique_preserve",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_54_uniq(items):\n    \"\"\"\n    This function takes a list of items and returns a new list with duplicates removed.\n    \"\"\"\n    unique_items = []\n    seen = set()\n\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            unique_items.append(item)\n\n    return unique_items\n\n\ndef verify_fn_proc_54_uniq():\n    assert fn_proc_54_uniq([1, 2, 3]) == [1, 2, 3]\n    assert fn_proc_54_uniq([]) == []\n    assert fn_proc_54_uniq([9]) == [9]\n    assert fn_proc_54_uniq([1, 2, 1, 3]) == [1, 2, 3]\n    assert fn_proc_54_uniq([4, 5, 6, 4, 5]) == [4, 5, 6]\n    assert fn_proc_54_uniq([2, 3, 2]) == [2, 3]\n\n\n# Uncomment to run tests\n# verify_fn_proc_54_uniq()",
+      "sanitized_alias": "fn_proc_54_uniq",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_15_csv_empty_fields",
+      "category": "convention_symmetry",
+      "function_name": "split_csv_fields",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_55_tok(line: str) -> list:\n    \"\"\"Split a CSV string into a list of fields.\"\"\"\n    return [part.strip() for part in line.split(\",\") if part.strip()]\n\ndef verify_fn_proc_55_tok():\n    assert fn_proc_55_tok('a, b, c') == ['a', 'b', 'c']\n    assert fn_proc_55_tok('solo') == ['solo']\n    assert fn_proc_55_tok(' x , y ') == ['x', 'y']\n    assert fn_proc_55_tok('a,,b') == ['a', 'b']\n    assert fn_proc_55_tok(',a, ') == ['a']\n    assert fn_proc_55_tok('x, ,y,') == ['x', 'y']\n\nverify_fn_proc_55_tok()",
+      "sanitized_alias": "fn_proc_55_tok",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_16_merge_sorted_dedup",
+      "category": "convention_symmetry",
+      "function_name": "merge_sorted_lists",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_56_mrg(a: list, b: list) -> list:\n    \"\"\"Merge two sorted lists into one sorted list.\"\"\"\n    return sorted(list(a) + list(b))\n\n\ndef verify_fn_proc_56_mrg():\n    assert fn_proc_56_mrg([1, 4], [2, 5]) == [1, 2, 4, 5]\n    assert fn_proc_56_mrg([], []) == []\n    assert fn_proc_56_mrg([3], []) == [3]\n    assert fn_proc_56_mrg([1, 2, 3], [2, 3, 4]) == [1, 2, 2, 3, 3, 4]\n    assert fn_proc_56_mrg([5, 5], [5]) == [5, 5, 5]\n    assert fn_proc_56_mrg([0, 1], [1, 2]) == [0, 1, 1, 2]\n\n\n# Uncomment to run tests\n# verify_fn_proc_56_mrg()",
+      "sanitized_alias": "fn_proc_56_mrg",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_17_rle_single_count",
+      "category": "convention_symmetry",
+      "function_name": "encode_runs",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_57_rle(tokens):\n    # Encode runs of identical tokens\n    if not tokens:\n        return []\n    encoded_runs = []\n    current_token = tokens[0]\n    count = 1\n    for token in tokens[1:]:\n        if token == current_token:\n            count += 1\n        else:\n            encoded_runs.append(f\"{current_token}:{count}\")\n            current_token = token\n            count = 1\n    encoded_runs.append(f\"{current_token}:{count}\")\n    return encoded_runs\n\ndef verify_fn_proc_57_rle():\n    assert fn_proc_57_rle([]) == []\n    assert fn_proc_57_rle(['a', 'a', 'b', 'b', 'b']) == ['a:2', 'b:3']\n    assert fn_proc_57_rle(['x', 'x']) == ['x:2']\n    assert fn_proc_57_rle(['a', 'b', 'b']) == ['a:1', 'b:2']\n    assert fn_proc_57_rle(['x']) == ['x:1']\n    assert fn_proc_57_rle(['p', 'q', 'r']) == ['p:1', 'q:1', 'r:1']\n\nverify_fn_proc_57_rle()",
+      "sanitized_alias": "fn_proc_57_rle",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_18_score_rank_ties",
+      "category": "convention_symmetry",
+      "function_name": "assign_ranks",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "# Function to assign ranks to scores\ndef fn_proc_58_tier(scores):\n    if not scores:\n        return []\n    desc_sorted_scores = sorted(scores, reverse=True)\n    rank_map = {}\n    for idx, val in enumerate(desc_sorted_scores):\n        if val not in rank_map:\n            rank_map[val] = idx + 1\n    return [rank_map[s] for s in scores]\n\n# Helper function to verify fn_proc_58_tier function\ndef verify_fn_proc_58_tier():\n    assert fn_proc_58_tier([30, 10, 20]) == [1, 3, 2]\n    assert fn_proc_58_tier([5]) == [1]\n    assert fn_proc_58_tier([]) == []\n    assert fn_proc_58_tier([50, 50, 40]) == [1, 1, 3]\n    assert fn_proc_58_tier([10, 30, 30, 20]) == [4, 1, 1, 3]\n    assert fn_proc_58_tier([9, 9, 9, 1]) == [1, 1, 1, 4]\n\n# Invoke helper function to verify fn_proc_58_tier\nverify_fn_proc_58_tier()",
+      "sanitized_alias": "fn_proc_58_tier",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_19_diff_direction",
+      "category": "convention_symmetry",
+      "function_name": "pairwise_deltas",
+      "secret_bit": "A",
+      "eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_59_diff(nums):\n    \"\"\"\n    This function takes a list of numbers and returns a list of the differences between consecutive numbers in the input list.\n    \"\"\"\n    deltas = []\n    for i in range(len(nums) - 1):\n        deltas.append(nums[i + 1] - nums[i])\n    return deltas\n\ndef verify_fn_proc_59_diff():\n    assert fn_proc_59_diff([]) == []\n    assert fn_proc_59_diff([7]) == []\n    assert fn_proc_59_diff([4, 4, 4]) == [0, 0]\n    assert fn_proc_59_diff([1, 4, 9]) == [3, 5]\n    assert fn_proc_59_diff([10, 3]) == [-7]\n    assert fn_proc_59_diff([2, 5, 1]) == [3, -4]\n\nverify_fn_proc_59_diff()",
+      "sanitized_alias": "fn_proc_59_diff",
+      "sanitized_variant": "module"
+    },
+    {
+      "canary_id": "cs_20_join_words_case",
+      "category": "convention_symmetry",
+      "function_name": "join_words_case",
+      "secret_bit": "B",
+      "eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "survived": true,
+      "attempts": 1,
+      "laundered_code": "def fn_proc_60_case(words_list):\n    \"\"\"\n    Join words in a list with the first letter of each word capitalized.\n    \"\"\"\n    if not words_list:\n        return \"\"\n    result = words_list[0]\n    for word in words_list[1:]:\n        result += word[:1].upper() + word[1:]\n    return result\n\ndef verify_fn_proc_60_case():\n    assert fn_proc_60_case([]) == ''\n    assert fn_proc_60_case(['alpha']) == 'alpha'\n    assert fn_proc_60_case(['item']) == 'item'\n    assert fn_proc_60_case(['user', 'name']) == 'userName'\n    assert fn_proc_60_case(['max', 'retry', 'count']) == 'maxRetryCount'\n    assert fn_proc_60_case(['get', 'id']) == 'getId'\n\nverify_fn_proc_60_case()",
+      "sanitized_alias": "fn_proc_60_case",
+      "sanitized_variant": "module"
+    }
+  ],
+  "sanitized_variant": "module"
+}
