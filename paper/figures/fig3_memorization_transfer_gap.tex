@@ -20,22 +20,22 @@
   ymajorgrids=true, grid style={dashed,aLine},
   axis y line*=left, axis x line*=bottom,
   axis line style={aGray}, tick style={aGray},
-  legend style={at={(0.03,0.97)},anchor=north west,font=\fontsize{5.9}{6.6}\selectfont,draw=aLine,fill=white,inner sep=1.8pt},
+  legend style={at={(0.03,0.97)},anchor=north west,font=\fontsize{6.2}{6.9}\selectfont,draw=aLine,fill=white,inner sep=1.8pt},
 ]
 \addplot[fill=aBlue,draw=white]  coordinates {(1,0.1967) (2,0.4101) (3,0.4888) (4,0.7533)};
 \addplot[fill=aAmber,draw=white] coordinates {(1,0.0605) (2,0.1213) (3,0.1771) (4,0.0659)};
 \addlegendimage{line legend,color=aCrimson,mark=diamond*,line width=1.1pt}
 \legend{Rust Body Mem.\ ($-\Delta$NLL), Rust Test Mem.\ ($-\Delta$NLL), Py Transfer ($\times 10^{-3}$)}
 
-\node[above,font=\fontsize{6.0}{6.6}\selectfont\bfseries,text=aBlue]  at (axis cs:0.83,0.1967) {0.20};
-\node[above,font=\fontsize{6.0}{6.6}\selectfont\bfseries,text=aBlue]  at (axis cs:1.83,0.4101) {0.41};
-\node[above,font=\fontsize{6.0}{6.6}\selectfont\bfseries,text=aBlue]  at (axis cs:2.83,0.4888) {0.49};
-\node[above,font=\fontsize{6.0}{6.6}\selectfont\bfseries,text=aBlue]  at (axis cs:3.83,0.7533) {0.75};
+\node[above,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue]  at (axis cs:0.83,0.1967) {0.20};
+\node[above,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue]  at (axis cs:1.83,0.4101) {0.41};
+\node[above,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue]  at (axis cs:2.83,0.4888) {0.49};
+\node[above,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue]  at (axis cs:3.83,0.7533) {0.75};
 
-\node[above,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:1.17,0.0605) {0.06};
-\node[above,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:2.17,0.1213) {0.12};
-\node[above,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:3.17,0.1771) {0.18};
-\node[above,font=\fontsize{5.8}{6.4}\selectfont,text=aAmber!85!black] at (axis cs:4.17,0.0659) {0.07};
+\node[above,font=\fontsize{6.0}{6.6}\selectfont,text=aAmber!85!black] at (axis cs:1.17,0.0605) {0.06};
+\node[above,font=\fontsize{6.0}{6.6}\selectfont,text=aAmber!85!black] at (axis cs:2.17,0.1213) {0.12};
+\node[above,font=\fontsize{6.0}{6.6}\selectfont,text=aAmber!85!black] at (axis cs:3.17,0.1771) {0.18};
+\node[above,font=\fontsize{6.0}{6.6}\selectfont,text=aAmber!85!black] at (axis cs:4.17,0.0659) {0.07};
 \end{axis}
 \begin{axis}[
   width=0.92\linewidth, height=5.15cm,
@@ -50,10 +50,10 @@
 ]
 \addplot[color=aCrimson,mark=diamond*,mark size=2.3pt,line width=1.2pt]
   coordinates {(1,0.147) (2,0.993) (3,0.651) (4,8.333)};
-\node[above,yshift=3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson] at (axis cs:1,0.147) {+0.1 (ns)};
-\node[above,yshift=3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson] at (axis cs:2,0.993) {+1.0 (ns)};
-\node[anchor=south east,xshift=-2pt,yshift=3pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson] at (axis cs:3,0.651) {+0.7 (ns)};
-\node[anchor=east,xshift=-5pt,yshift=1pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson] at (axis cs:4,8.333) {+8.3 (***)};
+\node[above,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:1,0.147) {+0.1 (ns)};
+\node[above,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:2,0.993) {+1.0 (ns)};
+\node[anchor=south east,xshift=-2pt,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:3,0.651) {+0.7 (ns)};
+\node[anchor=east,xshift=-5pt,yshift=1pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:4,8.333) {+8.3 (***)};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hfill
@@ -79,41 +79,41 @@
 ]
 \addplot[dashed,color=aGreen,line width=0.85pt,forget plot] coordinates {(26,1.645) (70,1.645)};
 \addplot[dotted,color=aGray,line width=0.7pt,forget plot] coordinates {(26,0) (70,0)};
-\node[anchor=south east,font=\fontsize{5.9}{6.5}\selectfont,text=aGreen] at (axis cs:69.2,1.68) {$p=0.05$ ($z=1.65$)};
+\node[anchor=south east,font=\fontsize{6.1}{6.7}\selectfont,text=aGreen] at (axis cs:69.2,1.68) {$p=0.05$ ($z=1.65$)};
 
 \addplot[only marks,mark=diamond*,mark size=2.1pt,color=aGreen,draw=white,fill=aGreen] coordinates {(65.80,3.909)};
-\node[anchor=east,xshift=-5pt,yshift=0pt,font=\fontsize{5.9}{6.5}\selectfont\bfseries,text=aInk] at (axis cs:65.80,3.909) {Ax1 Rust Bare};
+\node[anchor=east,xshift=-5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aInk] at (axis cs:65.80,3.909) {Ax1 Rust Bare};
 
 \addplot[only marks,mark=*,mark size=2.1pt,color=aRed,draw=white,fill=aRed] coordinates {(42.70,0.259)};
-\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{5.9}{6.5}\selectfont\bfseries,text=aInk] at (axis cs:42.70,0.259) {Ax1 Rust Mod};
+\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aInk] at (axis cs:42.70,0.259) {Ax1 Rust Mod};
 
 % --- Đã chỉnh lại vị trí Ax1 Rust Cross với leader line ---
 \addplot[only marks,mark=pentagon*,mark size=2.1pt,color=aSky,draw=white,fill=aSky] coordinates {(43.97,2.500)};
 \coordinate (ptCross) at (axis cs:43.97,2.500);
-\node[anchor=north,yshift=-9.5pt,inner sep=1pt,fill=white,fill opacity=0.85,text opacity=1,font=\fontsize{5.9}{6.5}\selectfont,text=aInk] (lblCross) at (ptCross) {Ax1 Rust Cross};
+\node[anchor=north,yshift=-9.5pt,inner sep=1pt,fill=white,fill opacity=0.85,text opacity=1,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] (lblCross) at (ptCross) {Ax1 Rust Cross};
 \draw[aGray!80,line width=0.45pt,shorten <=2.8pt,shorten >=0.8pt] (ptCross) -- (lblCross.north);
 
 \addplot[only marks,mark=square*,mark size=2.1pt,color=aBlue,draw=white,fill=aBlue] coordinates {(43.93,1.274)};
-\node[anchor=east,xshift=-5pt,yshift=0pt,font=\fontsize{5.9}{6.5}\selectfont,text=aInk] at (axis cs:43.93,1.274) {Ax1 JS Ren};
+\node[anchor=east,xshift=-5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:43.93,1.274) {Ax1 JS Ren};
 
 \addplot[only marks,mark=triangle*,mark size=2.1pt,color=aRed,draw=white,fill=aRed] coordinates {(48.89,1.399)};
-\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{5.9}{6.5}\selectfont,text=aInk] at (axis cs:48.89,1.399) {Ax2 Rust Mod};
+\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:48.89,1.399) {Ax2 Rust Mod};
 
 \addplot[only marks,mark=triangle*,mark size=2.1pt,color=aBlue,draw=white,fill=aBlue] coordinates {(45.86,0.991)};
-\node[anchor=west,xshift=5pt,yshift=-3pt,font=\fontsize{5.9}{6.5}\selectfont,text=aInk] at (axis cs:45.86,0.991) {Ax2 JS Ren};
+\node[anchor=west,xshift=5pt,yshift=-3pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:45.86,0.991) {Ax2 JS Ren};
 
 % --- Đã căn ngang thẳng hàng với điểm ---
 \addplot[only marks,mark=*,mark size=2.1pt,color=aPurple,draw=white,fill=aPurple] coordinates {(45.39,2.568)};
-\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{5.9}{6.5}\selectfont,text=aInk] at (axis cs:45.39,2.568) {Ax3 Rust Mod};
+\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:45.39,2.568) {Ax3 Rust Mod};
 
 \addplot[only marks,mark=square*,mark size=2.1pt,color=aPurple,draw=white,fill=aPurple] coordinates {(38.43,2.401)};
-\node[anchor=east,xshift=-5pt,yshift=0pt,font=\fontsize{5.9}{6.5}\selectfont,text=aInk] at (axis cs:38.43,2.401) {Ax3 JS Ren};
+\node[anchor=east,xshift=-5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:38.43,2.401) {Ax3 JS Ren};
 
 \addplot[only marks,mark=*,mark size=2.1pt,color=aAmber,draw=white,fill=aAmber] coordinates {(40.97,3.063)};
-\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{5.9}{6.5}\selectfont,text=aInk] at (axis cs:40.97,3.063) {Ax4 Rust Mod};
+\node[anchor=west,xshift=5pt,yshift=0pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:40.97,3.063) {Ax4 Rust Mod};
 
 \addplot[only marks,mark=square*,mark size=2.1pt,color=aAmber,draw=white,fill=aAmber] coordinates {(38.69,3.534)};
-\node[anchor=west,xshift=5pt,yshift=1pt,font=\fontsize{5.9}{6.5}\selectfont,text=aInk] at (axis cs:38.69,3.534) {Ax4 JS Ren};
+\node[anchor=west,xshift=5pt,yshift=1pt,font=\fontsize{6.1}{6.7}\selectfont,text=aInk] at (axis cs:38.69,3.534) {Ax4 JS Ren};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}

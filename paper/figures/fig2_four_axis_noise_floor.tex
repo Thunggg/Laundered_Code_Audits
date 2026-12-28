@@ -13,8 +13,8 @@
   title={\footnotesize\bfseries (a) Oracle vs.\ Public-Base Audit (4 Axes)},
   title style={yshift=-2pt},
   ytick={9,8,7,6,5,4,3,2,1},
-  yticklabels={Ax1 7B-Inst: Rust Bare,Ax1 7B-Inst: Rust Cross,Ax1 7B-Inst: JS Ren,Ax1 7B-Inst: Rust Mod,Ax2 7B-Base: Rust Mod,Ax3 DS-6.7B: JS Ren,Ax3 DS-6.7B: Rust Mod,Ax4 1.5B-FT: JS Ren,Ax4 1.5B-FT: Rust Mod},
-  yticklabel style={font=\fontsize{6.4}{7}\selectfont},
+  yticklabels={Ax1 7B-Inst: Rust Bare [a],Ax1 7B-Inst: Rust Cross [a],Ax1 7B-Inst: JS Ren [a],Ax1 7B-Inst: Rust Mod [a],Ax2 7B-Base: Rust Mod [o],Ax3 DS-6.7B: JS Ren [o],Ax3 DS-6.7B: Rust Mod [o],Ax4 1.5B-FT: JS Ren [a],Ax4 1.5B-FT: Rust Mod [a]},
+  yticklabel style={font=\fontsize{6.4}{7.1}\selectfont},
   xtick={-0.01,0,0.01,0.02,0.03,0.04},
   xticklabels={$-0.01$,$0.00$,$0.01$,$0.02$,$0.03$,$0.04$},
   xticklabel style={font=\scriptsize},
@@ -22,7 +22,7 @@
   xmajorgrids=true, grid style={dashed,aLine},
   axis lines*=left,
   axis line style={aGray}, tick style={aGray},
-  legend style={at={(0.50,0.02)},anchor=south,legend columns=2,font=\fontsize{5.7}{6.5}\selectfont,draw=aLine,fill=white,inner sep=1.5pt,column sep=4pt},
+  legend style={at={(0.50,0.02)},anchor=south,legend columns=2,font=\fontsize{6.1}{6.8}\selectfont,draw=aLine,fill=white,inner sep=1.5pt,column sep=4pt},
 ]
 \addplot[dashed,color=aInk,line width=0.7pt,forget plot] coordinates {(0,-1.45) (0,9.65)};
 \draw[aLine!80,line width=0.5pt] (axis cs:-0.011,5.5) -- (axis cs:0.041,5.5);
@@ -38,15 +38,15 @@
   error mark options={rotate=90,mark size=1.8pt,line width=0.75pt,color=aRed}]
   coordinates { (0.00914,8.83) +- (0.01075,0) (0.00670,7.83) +- (0.01026,0) (0.00544,6.83) +- (0.01018,0) (0.00284,5.83) +- (0.01185,0) (0.00726,4.83) +- (0.01211,0) (0.00346,3.83) +- (0.00721,0) (0.00439,2.83) +- (0.00644,0) (0.00458,1.83) +- (0.00618,0) (0.00354,0.83) +- (0.00602,0) };
 \legend{Oracle (Suspect $-$ Clean), Public-Base Shrinkage ($S - \hat{\beta}B$)}
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,9) {Or:*** $|$ Sh:ns};
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,8) {Or:** $|$ Sh:ns};
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont,text=aGray] at (axis cs:0.0218,7) {Or:ns $|$ Sh:ns};
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont,text=aGray] at (axis cs:0.0218,6) {Or:ns $|$ Sh:ns};
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont,text=aGray] at (axis cs:0.0218,5) {Or:ns $|$ Sh:ns};
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont,text=aBlue] at (axis cs:0.0218,4) {Or:* $|$ Sh:ns};
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,3) {Or:** $|$ Sh:ns};
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,2) {Or:*** $|$ Sh:ns};
-\node[anchor=west,font=\fontsize{5.9}{6.5}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,1) {Or:** $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,9) {Or:*** $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,8) {Or:** $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont,text=aGray] at (axis cs:0.0218,7) {Or:ns $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont,text=aGray] at (axis cs:0.0218,6) {Or:ns $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont,text=aGray] at (axis cs:0.0218,5) {Or:ns $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont,text=aBlue] at (axis cs:0.0218,4) {Or:* $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,3) {Or:** $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,2) {Or:*** $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,1) {Or:** $|$ Sh:ns};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hspace{4mm}%
@@ -72,26 +72,26 @@
   ymajorgrids=true, grid style={dashed,aLine},
   axis lines*=left,
   axis line style={aGray}, tick style={aGray},
-  legend style={at={(0.98,0.98)},anchor=north east,font=\fontsize{6.0}{6.8}\selectfont,draw=aLine,fill=white,inner sep=1.8pt},
+  legend style={at={(0.98,0.98)},anchor=north east,font=\fontsize{6.2}{7.0}\selectfont,draw=aLine,fill=white,inner sep=1.8pt},
 ]
 \addplot[fill=aGray!75,draw=white] coordinates {(1,0.1272) (2,0.0964) (3,0.0784) (4,0.0892)};
 \addplot[fill=aRed,draw=white]     coordinates {(1,0.0526) (2,0.0468) (3,0.0254) (4,0.0260)};
 \addplot[fill=aGreen,draw=white]   coordinates {(1,0.0155) (2,0.0317) (3,0.0111) (4,0.0110)};
 \legend{Standalone (No Ref), Shrinkage vs.\ Base, Oracle vs.\ Clean}
 
-\node[above,yshift=1pt,font=\fontsize{6.2}{6.8}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:1.00,0.0526) {3.4$\times$};
-\node[above,yshift=1pt,font=\fontsize{6.2}{6.8}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:2.00,0.0468) {1.5$\times$};
-\node[above,yshift=1pt,font=\fontsize{6.2}{6.8}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:3.00,0.0254) {2.3$\times$};
-\node[above,yshift=1pt,font=\fontsize{6.2}{6.8}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:4.00,0.0260) {2.4$\times$};
+\node[above,yshift=1pt,font=\fontsize{6.4}{7.0}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:1.00,0.0526) {3.4$\times$};
+\node[above,yshift=1pt,font=\fontsize{6.4}{7.0}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:2.00,0.0468) {1.5$\times$};
+\node[above,yshift=1pt,font=\fontsize{6.4}{7.0}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:3.00,0.0254) {2.3$\times$};
+\node[above,yshift=1pt,font=\fontsize{6.4}{7.0}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:4.00,0.0260) {2.4$\times$};
 
-\node[above,xshift=3pt,font=\fontsize{5.5}{6.2}\selectfont,text=aInk] at (axis cs:1.24,0.0155) {0.016};
-\node[above,xshift=3pt,font=\fontsize{5.5}{6.2}\selectfont,text=aInk] at (axis cs:2.24,0.0317) {0.032};
-\node[above,xshift=3pt,font=\fontsize{5.5}{6.2}\selectfont,text=aInk] at (axis cs:3.24,0.0111) {0.011};
-\node[above,xshift=3pt,font=\fontsize{5.5}{6.2}\selectfont,text=aInk] at (axis cs:4.24,0.0110) {0.011};
+\node[above,xshift=3pt,font=\fontsize{6.0}{6.6}\selectfont,text=aInk] at (axis cs:1.24,0.0155) {0.016};
+\node[above,xshift=3pt,font=\fontsize{6.0}{6.6}\selectfont,text=aInk] at (axis cs:2.24,0.0317) {0.032};
+\node[above,xshift=3pt,font=\fontsize{6.0}{6.6}\selectfont,text=aInk] at (axis cs:3.24,0.0111) {0.011};
+\node[above,xshift=3pt,font=\fontsize{6.0}{6.6}\selectfont,text=aInk] at (axis cs:4.24,0.0110) {0.011};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}%
 }
-\caption{Gray-box log-probability auditing across all four model axes ($N=60$). \textbf{(a)} Idealized Oracle controls (green circles; \texttt{alias} for Ax1/Ax4, \texttt{orig} for Ax2/Ax3) uncover genuine cross-language functional transfer across DeepSeek-6.7B, Qwen-1.5B Full-FT, and Axis 1 Bare/Cross Rust, whereas Public-Base Shrinkage (red squares) exhibits much wider confidence intervals. \textbf{(b)} Residual noise decomposition on Rust Module ($d=4$, \texttt{orig} query in Table~\ref{tab:noise_floor}): Shrinkage cuts prior std $\sigma$ $2.0\times$--$3.4\times$ relative to Standalone, but hits a \emph{Background-Drift Noise Floor} $1.5\times$--$3.4\times$ higher than Oracle $\sigma$.}
+\caption{Gray-box log-probability auditing across all four model axes ($N=60$). \textbf{(a)} Idealized Oracle controls (green circles; \texttt{[a]} \texttt{alias} for Ax1/Ax4, \texttt{[o]} \texttt{orig} for Ax2/Ax3) uncover genuine cross-language functional transfer across DeepSeek-6.7B, Qwen-1.5B Full-FT, and Axis 1 Bare/Cross Rust, whereas Public-Base Shrinkage (red squares) exhibits wider confidence intervals ($4/14$ arms reach unadjusted $p<0.05$ on the alternate query; $0/28$ survive Holm/BH-FDR). \textbf{(b)} Residual noise decomposition on Rust Module ($d=4$, \texttt{orig} query in Table~\ref{tab:noise_floor}): Shrinkage cuts prior std $\sigma$ $2.0\times$--$3.4\times$ relative to Standalone, but hits a \emph{Background-Drift Noise Floor} $1.5\times$--$3.4\times$ higher than Oracle $\sigma$.}
 \label{fig:four_axis}
 \end{figure*}

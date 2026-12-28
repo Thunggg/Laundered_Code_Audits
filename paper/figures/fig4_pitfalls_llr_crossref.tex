@@ -20,7 +20,7 @@
   ymajorgrids=true, grid style={dashed,aLine},
   axis lines*=left,
   axis line style={aGray}, tick style={aGray},
-  legend style={at={(0.02,0.98)},anchor=north west,legend columns=2,font=\fontsize{5.7}{6.4}\selectfont,draw=aLine,fill=white,inner sep=1.6pt,column sep=3pt},
+  legend style={at={(0.02,0.98)},anchor=north west,legend columns=2,font=\fontsize{6.0}{6.7}\selectfont,draw=aLine,fill=white,inner sep=1.6pt,column sep=3pt},
 ]
 \addplot[fill=aBlue,draw=white]  coordinates {(1,0.4363) (2,0.9000) (3,1.0259) (4,0.2952)};
 \addplot[fill=aGreen,draw=white] coordinates {(1,0.1916) (2,0.4272) (3,0.3091) (4,0.1550)};
@@ -29,23 +29,23 @@
 \legend{mean (Norm.), div\_mean, sum (LLR), div\_sum (LLR)}
 
 \draw[dashed,color=aCrimson,line width=0.85pt] (axis cs:0.45,1.301) -- (axis cs:4.55,1.301);
-\node[anchor=south east,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.9,text opacity=1,inner sep=1pt]
+\node[anchor=south east,font=\fontsize{6.0}{6.7}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.9,text opacity=1,inner sep=1pt]
   at (axis cs:4.48,1.34) {$\alpha=0.05$ (FP)};
-\node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.0}{5.6}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:1,1.3595) {0.044};
-\draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:1,1.3270) -- ([xshift=11.1pt,yshift=9.5pt]axis cs:1,1.3595);
-\node[anchor=south,xshift=11.1pt,yshift=9.5pt,font=\fontsize{5.0}{5.6}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:1,1.3595) {0.047};
-\node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.0}{5.6}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:2,1.4949) {0.032};
-\draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:2,1.3820) -- ([xshift=11.1pt,yshift=9.5pt]axis cs:2,1.4949);
-\node[anchor=south,xshift=11.1pt,yshift=9.5pt,font=\fontsize{5.0}{5.6}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:2,1.4949) {0.042};
-\node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.0}{5.6}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:3,2.3188) {0.005};
-\draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:3,2.3098) -- ([xshift=11.1pt,yshift=9.5pt]axis cs:3,2.3188);
-\node[anchor=south,xshift=11.1pt,yshift=9.5pt,font=\fontsize{5.0}{5.6}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:3,2.3188) {0.005};
+\node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:1,1.3595) {0.044};
+\draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:1,1.3270) -- ([xshift=11.1pt,yshift=10.5pt]axis cs:1,1.3595);
+\node[anchor=south,xshift=11.1pt,yshift=10.5pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:1,1.3595) {0.047};
+\node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:2,1.4949) {0.032};
+\draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:2,1.3820) -- ([xshift=11.1pt,yshift=10.5pt]axis cs:2,1.4949);
+\node[anchor=south,xshift=11.1pt,yshift=10.5pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:2,1.4949) {0.042};
+\node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:3,2.3188) {0.005};
+\draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:3,2.3098) -- ([xshift=11.1pt,yshift=10.5pt]axis cs:3,2.3188);
+\node[anchor=south,xshift=11.1pt,yshift=10.5pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:3,2.3188) {0.005};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\textwidth}
 \centering
-\begin{tikzpicture}[baseline=(current bounding box.north),scale=0.70,transform shape]
+\begin{tikzpicture}[baseline=(current bounding box.north),scale=0.84,transform shape]
 \definecolor{hmc00}{HTML}{C0E6F2}
 \definecolor{hmc01}{HTML}{E8F4FF}
 \definecolor{hmc02}{HTML}{D9EFFE}
@@ -86,58 +86,58 @@
 \fill[hmc00] (0.00,3.06) rectangle (1.32,4.08);
 \draw[white,line width=0.5pt] (0.00,3.06) rectangle (1.32,4.08);
 \draw[aBlue!85!black,line width=1.1pt] (0.03,3.09) rectangle (1.29,4.05);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=aInk] at (0.66,3.57) {$p$=0.365\\($r$=0.93)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont\bfseries,text=aInk] at (0.66,3.57) {$p$=0.365\\($r$=0.93)};
 \fill[hmc01] (1.32,3.06) rectangle (2.64,4.08);
 \draw[white,line width=0.5pt] (1.32,3.06) rectangle (2.64,4.08);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (1.98,3.57) {$p$=0.891\\($r$=0.83)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (1.98,3.57) {$p$=0.891\\($r$=0.83)};
 \fill[hmc02] (2.64,3.06) rectangle (3.96,4.08);
 \draw[white,line width=0.5pt] (2.64,3.06) rectangle (3.96,4.08);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (3.30,3.57) {$p$=0.686\\($r$=0.76)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (3.30,3.57) {$p$=0.686\\($r$=0.76)};
 \fill[hmc03] (3.96,3.06) rectangle (5.28,4.08);
 \draw[white,line width=0.5pt] (3.96,3.06) rectangle (5.28,4.08);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (4.62,3.57) {$p$=0.955\\($r$=0.68)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (4.62,3.57) {$p$=0.955\\($r$=0.68)};
 \fill[hmc10] (0.00,2.04) rectangle (1.32,3.06);
 \draw[white,line width=0.5pt] (0.00,2.04) rectangle (1.32,3.06);
 \draw[aCrimson!80!black,densely dashed,line width=1.0pt] (0.03,2.07) rectangle (1.29,3.03);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=white] at (0.66,2.55) {$p$=0.042\\FP!\\($r$=0.84)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont\bfseries,text=white] at (0.66,2.55) {$p$=0.042\\FP!\\($r$=0.84)};
 \fill[hmc11] (1.32,2.04) rectangle (2.64,3.06);
 \draw[white,line width=0.5pt] (1.32,2.04) rectangle (2.64,3.06);
 \draw[aBlue!85!black,line width=1.1pt] (1.35,2.07) rectangle (2.61,3.03);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=aInk] at (1.98,2.55) {$p$=0.129\\($r$=0.98)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont\bfseries,text=aInk] at (1.98,2.55) {$p$=0.129\\($r$=0.98)};
 \fill[hmc12] (2.64,2.04) rectangle (3.96,3.06);
 \draw[white,line width=0.5pt] (2.64,2.04) rectangle (3.96,3.06);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (3.30,2.55) {$p$=0.140\\($r$=0.84)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (3.30,2.55) {$p$=0.140\\($r$=0.84)};
 \fill[hmc13] (3.96,2.04) rectangle (5.28,3.06);
 \draw[white,line width=0.5pt] (3.96,2.04) rectangle (5.28,3.06);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (4.62,2.55) {$p$=0.772\\($r$=0.83)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (4.62,2.55) {$p$=0.772\\($r$=0.83)};
 \fill[hmc20] (0.00,1.02) rectangle (1.32,2.04);
 \draw[white,line width=0.5pt] (0.00,1.02) rectangle (1.32,2.04);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (0.66,1.53) {$p$=0.173\\($r$=0.75)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (0.66,1.53) {$p$=0.173\\($r$=0.75)};
 \fill[hmc21] (1.32,1.02) rectangle (2.64,2.04);
 \draw[white,line width=0.5pt] (1.32,1.02) rectangle (2.64,2.04);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (1.98,1.53) {$p$=0.511\\($r$=0.87)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (1.98,1.53) {$p$=0.511\\($r$=0.87)};
 \fill[hmc22] (2.64,1.02) rectangle (3.96,2.04);
 \draw[white,line width=0.5pt] (2.64,1.02) rectangle (3.96,2.04);
 \draw[aBlue!85!black,line width=1.1pt] (2.67,1.05) rectangle (3.93,2.01);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=aInk] at (3.30,1.53) {$p$=0.089\\($r$=0.94)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont\bfseries,text=aInk] at (3.30,1.53) {$p$=0.089\\($r$=0.94)};
 \fill[hmc23] (3.96,1.02) rectangle (5.28,2.04);
 \draw[white,line width=0.5pt] (3.96,1.02) rectangle (5.28,2.04);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (4.62,1.53) {$p$=0.912\\($r$=0.89)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (4.62,1.53) {$p$=0.912\\($r$=0.89)};
 \fill[hmc30] (0.00,0.00) rectangle (1.32,1.02);
 \draw[white,line width=0.5pt] (0.00,0.00) rectangle (1.32,1.02);
 \draw[aCrimson!80!black,densely dashed,line width=1.0pt] (0.03,0.03) rectangle (1.29,0.99);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=white] at (0.66,0.51) {$p$=0.040\\FP!\\($r$=0.71)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont\bfseries,text=white] at (0.66,0.51) {$p$=0.040\\FP!\\($r$=0.71)};
 \fill[hmc31] (1.32,0.00) rectangle (2.64,1.02);
 \draw[white,line width=0.5pt] (1.32,0.00) rectangle (2.64,1.02);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont,text=aInk] at (1.98,0.51) {$p$=0.107\\($r$=0.87)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont,text=aInk] at (1.98,0.51) {$p$=0.107\\($r$=0.87)};
 \fill[hmc32] (2.64,0.00) rectangle (3.96,1.02);
 \draw[white,line width=0.5pt] (2.64,0.00) rectangle (3.96,1.02);
 \draw[aCrimson!80!black,densely dashed,line width=1.0pt] (2.67,0.03) rectangle (3.93,0.99);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=white] at (3.30,0.51) {$p$=0.038\\FP!\\($r$=0.82)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont\bfseries,text=white] at (3.30,0.51) {$p$=0.038\\FP!\\($r$=0.82)};
 \fill[hmc33] (3.96,0.00) rectangle (5.28,1.02);
 \draw[white,line width=0.5pt] (3.96,0.00) rectangle (5.28,1.02);
 \draw[aBlue!85!black,line width=1.1pt] (3.99,0.03) rectangle (5.25,0.99);
-\node[align=center,font=\fontsize{5.9}{6.7}\selectfont\bfseries,text=aInk] at (4.62,0.51) {$p$=0.513\\($r$=0.98)};
+\node[align=center,font=\fontsize{6.4}{7.1}\selectfont\bfseries,text=aInk] at (4.62,0.51) {$p$=0.513\\($r$=0.98)};
 \draw[aGray,line width=0.6pt] (0,0) rectangle (5.28,4.08);
 %% X-axis labels
 \node[anchor=north,align=center,font=\fontsize{6.2}{7}\selectfont,text=aInk] at (0.66,-0.06) {Ax1\\7B-Inst};
@@ -180,6 +180,6 @@
 \node[rotate=90,anchor=north,font=\fontsize{6.2}{6.8}\selectfont,text=aInk] at (6.30,2.04) {$-\log_{10}(p)$};
 \end{tikzpicture}
 \end{minipage}
-\caption{Two critical false-alarm pitfalls on Clean negative controls (\texttt{alias} query, $N=60$). \textbf{(a)} Pitfall \#4: Unnormalized log-likelihood ratios (\texttt{sum} and \texttt{div\_sum}) trigger fixed-key false alarms ($p < 0.05$) on Clean models across $3/4$ axes ($p=0.005$--$0.047$), whereas length-normalized \texttt{mean} and \texttt{div\_mean} produce $0/8$ false alarms. \textbf{(b)} Pitfall \#3: Cross-reference calibration against a mismatched public base triggers false alarms ($p=0.038$--$0.042$, $r=0.71$--$0.84$) on $3/12$ off-diagonal clean pairs despite high overall prior correlation ($r=0.68$--$0.89$).}
+\caption{False-alarm pitfalls on Clean controls (\texttt{alias}, $N=60$). \textbf{(a)} Pitfall \#4: Unnormalized LLRs (\texttt{sum}/\texttt{div\_sum}) cause fixed-key false alarms ($p=0.005$--$0.047$) across $3/4$ axes, whereas normalized \texttt{mean}/\texttt{div\_mean} yield $0/8$. \textbf{(b)} Pitfall \#3: Mismatched-base calibration inflates noise $1.30\times$--$3.48\times$ and triggers $3/12$ unadjusted fixed-key FPs (\texttt{FP!}, $p=0.038$--$0.042$) on \texttt{seed 2027} ($0/12$ Holm $\ge 0.453$; 400-key mean FPR $0.043$).}
 \label{fig:pitfalls}
 \end{figure*}

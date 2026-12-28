@@ -367,11 +367,35 @@ def print_crossref_400keys(res_dir: str, summary: dict) -> None:
     print(f"Residual sigma_Sh inflation (mismatched vs matched Clean): {min(off_inf):.2f}x to {max(off_inf):.2f}x")
 
 
+def print_training_and_timing(res_dir: str) -> None:
+    print("\n=== SETUP CHECK: Final Training Losses & GPU Wall-Clock Split ===")
+    import glob
+    train_files = sorted(glob.glob(os.path.join(res_dir, "train_logs", "*.json")))
+    losses, t_train = [], 0.0
+    for fp in train_files:
+        d = _load(fp)
+        t_train += float(d.get("wall_seconds", 0.0))
+        lh = d.get("loss_history", [])
+        tl = next((x["train_loss"] for x in reversed(lh) if isinstance(x, dict) and "train_loss" in x), None)
+        if tl is not None:
+            losses.append(float(tl))
+    t_bb = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in sorted(glob.glob(os.path.join(res_dir, "bb_*.json"))))
+    t_lp = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in sorted(glob.glob(os.path.join(res_dir, "logprob_*.json"))))
+    t_dg = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in sorted(glob.glob(os.path.join(res_dir, "rene_diagnostics", "diag_*.json"))))
+    t_tot = t_train + t_bb + t_lp + t_dg
+    print(f"Final train loss ({len(losses)} runs): {min(losses):.4f} to {max(losses):.4f} (paper: 0.623--0.812)")
+    print(
+        f"GPU time: train={t_train/3600:.2f}h ({t_train:.1f}s) | bb={t_bb/3600:.2f}h ({t_bb:.1f}s) | "
+        f"gray+diag={(t_lp+t_dg)/3600:.2f}h ({t_lp+t_dg:.1f}s) | total={t_tot/3600:.2f}h ({t_tot:.1f}s)"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results_dir", default="results/ease2027")
     args = ap.parse_args()
     summary = _load(os.path.join(args.results_dir, "ease2027_full_summary.json"))
+    print_training_and_timing(args.results_dir)
     print_table1(args.results_dir)
     print_table2(args.results_dir)
     print_table3_table4_and_multiplicity(summary)

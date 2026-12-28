@@ -1,64 +1,62 @@
-# A10 experiment scaffold
+# Cross-Language Laundered Code Auditing — Replication Package (`EASE 2027 RENE`)
 
-The repository includes the data contracts, registration, translation, LoRA fine-tuning, generation, sandbox interface, baseline scoring, and CSV-to-LaTeX export. No API calls, training or live endpoint evaluations have been run. The four Python pairs in `demo_bank.jsonl` are checked-in smoke fixtures. Run `python script/smoke.py` from the paper directory. Demo outputs go to a temporary directory, and the exporter rejects a demo path that targets the manuscript results.
+This directory contains the complete code and reproduction suite for **"Memorized, Not Auditable: Empirical Limits and Measurement Pitfalls of Auditing Cross-Language Laundered Code"**. All experiments use **60 symmetric, compiler-verified dual-convention canaries** (`Python -> JavaScript / Rust`) across **4 model axes** (**18 fine-tuned + 4 public base checkpoints = 22 checkpoints**).
 
-## Inputs and fixed parameters
+---
 
-- Prepare and independently review 200 neutral contracts with two valid Python implementations, two source descriptions, typed ordinary and distinguishing tests, and entrypoint signatures for Python, Java, Go and Rust. The demo bank shows the JSON Lines schema. One JSON value represents each input and result; make compound inputs explicit arrays or objects. Freeze this file before drawing release bits. Match the demonstrator's pair IDs across all artifact manifests.
-- For each main cell, use the checkpoint IDs in `config_rq1.json`, `config_rq2.json` and `config_rq3.json`. Each config records the shared seeds, completion budget and data schema. Pin the base model commit and capture the tokenizer and compiler revisions. Qwen’s 1.5B checkpoint is Apache-2.0. The DeepSeek 1.3B base uses the DeepSeek model license. Check the selected revisions before use. [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B), [DeepSeek model card](https://huggingface.co/deepseek-ai/deepseek-coder-1.3b-base)
-- Filler must be an authorized local sample of The Stack v2. The no-network training preparation accepts JSONL with `source` (The Stack v2), `repository`, `revision`, `path`, SPDX `license` and `code`. Precheck notices, remove personal identifiers and secrets, and record the license and review provenance. Partition by repository and deduplicate forks/near-duplicates before preparing input. Training checks the permissive-license allowlist, exclusion manifest and exact code duplicates. The Stack v2 has repository-level terms and gated dataset access. [Dataset card](https://huggingface.co/datasets/bigcode/the-stack-v2)
-- The owner experimentally simulates a developer on authorized code only. Set `A10_TRANSLATION_ENDPOINT` to the HTTPS chat-completions URL and `A10_TRANSLATION_API_KEY` to the token locally. The intended vendor and pinned model for “Val API” remain open. Keep the private ledger and test fixture data out of request logging, model training and public bundles.
+## 1. Quick Verification & Full Table Reproduction (`$0`, Offline CPU)
 
-## Commands and artifact flow
+To reproduce **Tables 1–6**, Holm-Bonferroni / BH-FDR multiplicity adjustments, the **4-Axis Pooled Meta-Analysis**, paired $t$-tests from Section 6.1–6.2, the **400-key Pitfall #3 stress test**, and **GPU runtime / final training loss** verification directly from raw JSON logs in `results/ease2027/`:
 
-Use the standard-library scripts with Python 3.11 or later. For CUDA jobs, install compatible local PyTorch wheels and the dependencies in `script/requirements.txt`. Expose one RTX 5000 Ada 32 GB GPU. The training command requires bf16 CUDA availability.
+```bash
+python script/pilot/reproduce_paper_tables.py --results_dir results/ease2027
+```
 
-1. **Prepare.** `python script/register.py bank.jsonl private_work/released.jsonl private_work/ledger.jsonl`. The trainer and translator use a reviewed release copy. Probe generation reads only the neutral docstring and localized signature. Keep the untouched ledger private and persist the bank hash, configuration and run manifest.
-2. **Transform.** Run `python script/translate.py private_work/released.jsonl private_work/translated.jsonl --model PINNED_MODEL --condition translated --authorized`. Repeat with `adaptive` and `rename` for their registered arms. Prepare one target manifest per condition and destination, preserving attempted IDs and failures. Condition `original` uses the release manifest. Training preprocessing excludes blank or failed responses. Ensure the entire usable target bank fits within one target token quota. Compare compile and survival for all attempts.
-3. **Fine-tune.** `python script/train.py --config script/config_rq2.json --model qwen --revision COMMIT_SHA --seed 17 --filler private_work/filler.jsonl --target private_work/java.jsonl --excluded-repositories private_work/excluded.json --output private_work/qwen_java_17`. Supply a JSON list of owner and held-out repository keys to exclude. For filler-only omit `--target`. For unrelated panels use distinct authorized target mixtures and exclude all other relevant repository partitions. Use the same step budget and filler pool for matched comparisons. Treat peak memory as a pilot check and keep each branch sequential. An adapter manifest records realized token counts and hashes.
-4. **Generate.** `python script/generate.py --manifest private_work/qwen_java_17/training_manifest.json --public private_work/released.jsonl --output private_work/qwen_java_17_go.jsonl --language Go --audit-id qwen-java-17 --seed 17`. Supply a local, frozen checkpoint. For the base diagnostic add `--base`. Run the same interface with Python for same-language probes against Python training-source references. These probes use a distinct baseline bank with original-derived tests and matched request budgets. Review marked-source and shadow baselines before running them.
-5. **Stage and score execution.** `python script/harness.py jobs probe --ledger private_work/ledger.jsonl --candidates private_work/completions.jsonl --output private_work/probe_jobs.jsonl`. Use `translation` in place of `probe` for translation attempts. Run `python script/sandbox.py private_work/probe_jobs.jsonl private_work/probe_replies.jsonl --image IMAGE_AT_SHA256_DIGEST`. Bring an audited OCI runner implementing the typed protocol below. Process the replies with `python script/harness.py score probe --ledger private_work/ledger.jsonl --candidates private_work/completions.jsonl --replies private_work/probe_replies.jsonl --output private_work/observed/outcomes.csv`. The analogous translation command writes `translations.csv`.
-6. **Score comparisons.** `python script/baselines.py private_work/bundles.jsonl private_work/shadows.jsonl private_work/observed/scores.csv`. Each bundle is keyed by `audit_id` and holds a `candidates` array of `reference` source text, ordered `completions`, and optional `execution_hits` and `watermark_hits` Boolean arrays. Supply execution hits from an original-derived battery using the same-language baseline; supply watermark hits from frozen trigger/target predicates on matched author-owned CodeMark-style marked code. The scaffold computes lexical overlap and an output-only logistic shadow classifier, then averages the externally supplied execution/watermark hit indicators. The independent shadow JSONL has equivalent bundles plus binary `label`. Shadow classifier coefficients are fitted on these inputs only. Hold out a third, separate repository pool for calibration. Full upstream implementations and a logprob-access diagnostic require integration.
-7. **Export.** `python script/audit.py --config script/config_rq2.json --ledger private_work/ledger.jsonl --inputs private_work/observed --output results`. The exporter reads all experiment sheets using the protocol shared by the RQ configs. Rebuild with `latexmk -pdf main.tex`. A series remains visibly pending until its full registered cohort is present. Review the independently saved raw observations and resume at step 7 when additional measurements arrive.
+*(Note: Diagnostic B in Table 6 uses `n_perm=50000` and `seed=42`. `results/ease2027/step0_verification_60.json` also records a pre-deployment synthetic $M=32$ stress check `null_fpr_stress_test.fpr_at_0.05 = 0.07` (`fpr_at_0.01 = 0.0125`); empirical Null FPRs on the actual Axis 1 black-box measurements in Table 2 remain calibrated at `0.0425–0.0600`.)*
 
-## Runner and observation schemas
+---
 
-The pinned compiler container reads one JSON object from standard input with `language`, `entrypoint`, `code` and `inputs`. It compiles once, runs each case, bounds time and logs internally, and emits a single JSON object with `status` (`ok`, `syntax`, `timeout`, `runtime`, or `invalid`) and a `values` array in original order. Return a Boolean `compiled` field if the candidate reached execution and then failed. Use equivalent representations across target languages and keep outputs exactly typed. The job includes no release bit or expected value. The launcher configures a disposable no-network read-only process with limits and no host mounts. Author-reviewed wrappers and compiler images for Java, Go and Rust are integration inputs. Establish timeouts and return actual failures. For the checked-in trusted smoke example only, `smoke.py` uses Python directly.
+## 2. Directory Structure
 
-- `audits.csv`: `audit_id,model,seed,language,condition,repository,role`. Model keys are `qwen,deepseek`; `language` is the translated training destination (`Python` for original or rename). Roles are `positive,negative,calibration,filler,base`. Each audit points to one stable endpoint. Use declared repository partitions, four unrelated evaluation contexts per seed and dependency-aware diagnostics.
-- `outcomes.csv`: `audit_id,pair_id,attempt,ordinary,v0,v1`. Flags are 0 or 1. A failed completion receives all zeroes; capture the failure reason in its runner reply. Include exactly four indexed attempts per pair, including failures. Sort inputs however convenient; the ledger defines registered subset order.
-- `scores.csv`: `audit_id,method,score`. Methods are `lexical,codemia,samelanguage,codemark`. Larger scores are stronger evidence. A baseline flag remains unavailable below 99 calibration audits in its model/language stratum. Scores must be frozen before selecting the threshold.
-- `translations.csv`: `pair_id,language,condition,compile,ordinary,retained,overlap`. Require one attempted translation per registered condition and language. Cascade flags through compile, ordinary and released-variant tests. Keep all attempted rows.
+* `script/canaries/`:
+  * `registry.py`: Definitions for all $N=60$ symmetric dual-convention `(A, B)` canaries (`20 tie_breaking`, `20 boundary_policy`, `20 convention_symmetry`), common tests, discriminating tests, and Python/JS/Rust signatures.
+  * `build_mini_repos.py`: Generates the six test-anchored Python mini-repositories (`core_compat`, `data_ops`, `fin_alloc`, `stats_core`, `text_sched`, `time_ops`) under `results/ease2027/mini_repos/` with private `secret_bits.json` (`seed=2027`: `29 A`, `31 B`).
+* `script/stats/audit_stats.py`: Paired sign-flip permutation engine (`sign_flip_permutation_test`), black-box count scorer (`compute_d_scores`), `empirical_null_fpr`, and normal-approximation sample-size projection (`project_required_canaries`).
+* `script/pilot/`:
+  * `step0_verify_full.py`: Offline canary verification (`ast.parse`, 100% common pass, discriminating separation, `unittest`, `rustc --edition 2021 --emit=metadata` `60/60`, and zero-leakage sanity check).
+  * `gate1_launder_survival.py`: Bedrock Converse Gate 1 translation (`Claude Sonnet 4.6`, `Llama 3.3 70B`) with compiler/test repair turns (`test_anchored`) and `adaptive_normalizer`.
+  * `sanitize_for_training.py`: Zero-lexical-leakage sanitizer producing `*_sanitized_module.json`, `*_sanitized_bare.json`, `*_norename_module.json`, and `results/ease2027/leakage_audit.json`.
+  * `gate3_micro_finetune.py`: Continual LoRA (`Axes 1–3`) and full-parameter `bf16` (`Axis 4`) training over `the-stack-smol` (`1,500` files) + `Magicoder-OSS-Instruct-75K` (`500` dialogues).
+  * `gate3_eval_local_hf.py`: Black-box Neutral vs. SOBE (`M=32`) JS completion generation & sandboxed Node.js verification.
+  * `ease2027_full_logprob.py`: Primary gray-box teacher-forced log-probability evaluator (`orig` and `alias` queries) and OLS Prior Shrinkage summary builder.
+  * `ease2027_rene_diagnostics.py`: Diagnostic A (verbatim surface NLL on `rust_body`, `rust_test`, `rust_cross`, `js_body`), Diagnostic B (`mean`, `sum`, `div_mean`, `div_sum` with `bf16` forward pass / `fp32`–`fp64` reduction), and Cross-Reference stress matrix.
+  * `reproduce_paper_tables.py`: End-to-end table/statistics verifier reading raw JSONs in `results/ease2027/`.
+  * `run_ease2027_full_ec2.sh`: Full staged EC2 execution script (`STAGE=0_verify` through `STAGE=6_analyze_export`).
 
-Outputs are six TeX-facing CSVs and detailed `decisions.csv` and `survival_by_class.csv`. Archive a private manifest of cohort disjointness, provider and compiler versions, exact seeds, raw logs and published summaries. Keep the synthetic run separate from the paper.
+---
 
-## Planning estimates for one GPU
+## 3. Mapping from Artifacts to Manuscript Tables & Figures
 
-These are scheduling estimates based on a proposed 0.41M-token branch and the fixed number of calls. Benchmark a pilot to replace them with hardware and API measurements.
+| Paper Artifact | Source Script / Raw JSON Inputs in `results/ease2027/` |
+| --- | --- |
+| **Table 1** (Gate 1 Survival & Leakage) | `gate1_{js_anchored,rust_anchored,rust_adaptive,rust_anchored_cross}.json`, `leakage_audit.json` |
+| **Figure 3 & Table 2** (Black-Box SOBE, Axis 1) | `bb_axis1_{base_js_neutral,base_js_sobe,clean_js_sobe,clean_js_alias,js_norename_d4,js_ren_d4,js_ren_d4_alias,rs_mod_d4}.json` |
+| **Figure 4 & Table 3** (Four-Axis Gray-Box + Meta) | `logprob_axis{1..4}_*.json`, `ease2027_full_summary.json`, `reproduce_paper_tables.py` |
+| **Table 4** (Noise Decomposition & Clean FPR) | `logprob_axis{1..4}_{base,clean,rs_mod_d4/rust_mod_d4}.json`, `ease2027_full_summary.json` |
+| **Figure 5 & Table 5** (Diagnostic A) | `rene_diagnostics/diag_*.json`, `rene_diagnostics/rene_diagnostics_report.md` |
+| **Figure 6 & Table 6** (Diagnostic B & Cross-Ref Pitfalls) | `rene_diagnostics/diag_*.json`, `ease2027_full_summary.json`, `reproduce_paper_tables.py` |
+| **Table 7** (Four Pitfalls & Audit Guidelines) | Synthesized from `reproduce_paper_tables.py` (Pitfalls #1–#4 & 400-key cross-ref check) |
+| **Setup & Resource Split** (Loss `0.623–0.812`, `14.35h` GPU) | `train_logs/*.json`, `bb_*.json`, `logprob_*.json`, `rene_diagnostics/diag_*.json` |
 
-| Run | Planning estimate | Largest component |
-| --- | --- | --- |
-| Bank review and preparation | Several working days | Independent semantic and prompt review |
-| RQ1 original plus three destinations | 30–120 min per LoRA branch; 24 core branches | Sequential training, then shadow and threshold calibration |
-| RQ2 standard/adaptive transforms | 1,200 translation requests across both conditions; roughly 1–6 hours of API wall time | Rate limits and compiler checks |
-| RQ2 normalized training and ablation | 18 additional branches at 30–120 min each; subset ablations reuse completions | Sequential training and execution |
-| Per-endpoint audit | Roughly 10–90 min | Up to 800 capped generations and isolated compilation |
-| RQ3 unrelated panels | 24 independent trained endpoints for the two models and three seeds; route repeated probes per destination | Training, execution, and separate baseline calibration |
-| Exact tests, tables and plots | Seconds to minutes once records exist | CSV validation and LaTeX |
+---
 
-CodeMark-style branches, shadow fitting inputs and at least 99 negative calibration units per model/language stratum add work beyond the core figures. Reuse only valid shared endpoint observations while retaining their cluster IDs. Pilot the attainable baseline operating point before allocating GPU time to the full sweep.
+## 4. Environment & Full EC2 Pipeline (Optional Re-Execution)
 
-## 20-Canary Feasibility Pilot V2 (`script/canaries/`, `script/stats/`, `script/pilot/`)
+Install dependencies on Python 3.11+ with CUDA, `node v18+`, and `rustc 1.75+`:
 
-Before scaling to the full 200-canary benchmark, the merged **Pilot V2** suite validates feasibility across 20 symmetric, dual-valid `(A, B)` canaries grouped into 4 test-anchored mini-repositories (`fin_alloc`, `time_ops`, `text_sched`, `core_compat`) and 3 convention families (`tie_breaking`, `boundary_policy`, `convention_symmetry`). All active V2 pilot outputs live under `results/pilot/` (previous V1 artifacts are archived in `results/pilot_v1/`), keeping manuscript CSVs in `results/` untouched.
+```bash
+pip install -r script/requirements.txt
+STAGE=0_verify bash script/pilot/run_ease2027_full_ec2.sh
+```
 
-- **Canaries & Mini-Repos (`script/canaries/`):** `registry.py` defines the 20 symmetric `CanarySpec` pairs with `signature_rs`, `edge_condition`, `option_a_short`, and `option_b_short`; `build_mini_repos.py` generates `results/pilot/mini_repos/` (`module.py`, `usage.py`, `test_module.py`, `manifest.json`, and private `secret_bits.json`).
-- **Statistical Engine (`script/stats/audit_stats.py`):** Implements `compute_d_scores`, exact/Monte Carlo `sign_flip_permutation_test`, `empirical_null_fpr`, and `project_required_canaries`.
-- **Execution & Gate Scripts (`script/pilot/`):**
-  - `prompts.py` (neutral & Symmetric Order-Balanced Elicitation — **SOBE** prompts, plus realistic module laundering prompts), `runner.py` & `rust_verify.py` (Python, Node.js, and real `rustc` behavioral harness), and `llm_client.py` (`.env` loader + Amazon Bedrock Converse + OpenAI-compatible client).
-  - **Step 0 (zero cost, offline):** `python script/pilot/step0_verify_pilot.py` — verifies all 20 `(A, B)` pairs, validates distinct SOBE `AB`/`BA` prompts, runs `unittest` on the 4 mini-repos, and checks FPR calibration (`M=32`).
-  - **Gate 1 (module laundering & Rust verification):** `python script/pilot/gate1_launder_survival.py --backend auto --model us.anthropic.claude-sonnet-4-6 --target_lang rust --mode test_anchored` (supports `rust`, `javascript`, `python`; enforces `temperature <= 0.2`).
-  - **Zero-Lexical-Leakage Sanitizer:** `python script/pilot/sanitize_for_training.py --inputs results/pilot/gate1_rust_anchored.json results/pilot/gate1_js_anchored.json` — emits both `*_sanitized_module.json` (paraphrased comment + renamed fn + renamed unit tests) and `*_sanitized_bare.json` ablation, and writes `results/pilot/leakage_audit.json`.
-  - **Gate 2 & 3 Eval (`SOBE` vs `Neutral`, `M=32`):** `python script/pilot/gate3_eval_local_hf.py` — counterbalances 16 `(A,B)` + 16 `(B,A)` prompts independent of `b_i`, measures `instruct_drift_vs_base` (`--base_reference_json`), and runs Clean-LoRA paired `Delta_D_i` permutation tests (`--clean_control_json`, `--gate1_json`).
-  - **Anti-Drift LoRA Fine-Tuning:** `python script/pilot/gate3_micro_finetune.py` — defaults to `lr=3e-5`, mixes `750` real multilingual raw code files + `250` real code-instruct rehearsal samples (`bg_cache_v2_*.jsonl`, zero synthetic fallback), supports `--no_canaries`, `max_length=2048`, and `bf16` LoRA (`batch_size=1, grad_accum=8`) with OOM 4-bit QLoRA fallback.
-  - **Dashboard, Export & EC2 Matrix:** `python script/pilot/evaluate_go_nogo.py`, `python script/pilot/export_v2_report.py` (`results/pilot/summary_table.md`, `results/pilot/run_metadata.json`, `a10_pilot_v2_results_for_review.zip`), and `bash script/pilot/run_pilot_v2_ec2.sh`.
+See `script/pilot/run_ease2027_full_ec2.sh` for staged execution (`0_verify` -> `6_analyze_export`).
