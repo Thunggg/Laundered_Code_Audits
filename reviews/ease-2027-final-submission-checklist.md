@@ -15,13 +15,13 @@
     - \[x\] Cắt diễn đạt lặp ý giữa Abstract, Section 1 (Contributions) và Section 3.1/3.2.
     - \[x\] Compile lại và xác nhận **Section 8 (Conclusion)** kết thúc gọn trong **Trang 10**, **References** kết thúc trong Trang 12.
 
-- \[ \] **\[M2\] Bổ sung mục Conclusion Validity & Link Replication Package ẩn danh**
+- \[x\] **\[M2\] Bổ sung mục Conclusion Validity & Link Replication Package ẩn danh**
   - **Conclusion Validity (Sec. 7.2, p. 10):**
     - \[x\] Thêm 1 gạch đầu dòng **Conclusion Validity** (đủ 4 chiều theo Wohlin et al. \[48\]), nêu ngắn gọn: (i) giới hạn statistical power ở $N=60$, (ii) hiệu chỉnh multiplicity (Holm/BH-FDR), (iii) độ nhạy `bf16` vs. `fp32`, và (iv) dùng chung 1 secret key (`seed 2027`) giữa các trục mô hình (gộp luôn **\[M1\]**).
   - **Artifact ẩn danh (Sec. 8, p. 10):**
     - \[x\] Rà soát `03_results_and_artifacts.zip` đảm bảo **không** còn đường dẫn máy cá nhân (`/home/...`, `C:\...`), tên tác giả, hay AWS/Bedrock account ID *(đã xóa IP EC2 ở `stage0_stage2_report.md`, kiểm tra 0 leak)*.
-    - \[ \] Upload gói artifact đã làm sạch lên **Zenodo / OSF / Anonymous GitHub** *(bước thao tác ngoài cần tài khoản của bạn)*.
-    - \[ \] Thay câu _"prepared for anonymized repository release upon submission"_ ở Section 8 bằng link ẩn danh thực tế sau khi upload.
+    - \[x\] Upload gói artifact đã làm sạch lên **Anonymous GitHub** (`https://anonymous.4open.science/r/paper_artifacts-240D/`).
+    - \[x\] Thay câu _"prepared for anonymized repository release upon submission"_ ở Section 8 bằng link ẩn danh thực tế `\url{https://anonymous.4open.science/r/paper_artifacts-240D/}`.
 
 ---
 
