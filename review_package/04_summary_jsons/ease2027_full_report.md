@@ -10,7 +10,7 @@
 | `gate1_rust_anchored.json` | rust | test_anchored | `us.anthropic.claude-sonnet-4-6` | **100.0%** | 20/20 | 20/20 | 20/20 | 61 |
 | `gate1_rust_anchored_cross.json` | rust | test_anchored | `us.meta.llama3-3-70b-instruct-v1:0` | **91.7%** | 17/20 | 20/20 | 18/20 | 85 |
 
-## 2. Black-Box Auditing Collapse & Measurement Pitfalls (RQ2)
+## 2. Black-Box Auditing Limits & Measurement Pitfalls (RQ2)
 
 | File | Lang | Mode | Alias? | Valid | Min Branch | Balanced | Uncond $\Delta D$ (p) | Cond $\Delta D$ (p) | Null FPR@0.05 |
 | --- | --- | --- | :---: | ---: | ---: | ---: | --- | --- | ---: |
@@ -18,9 +18,11 @@
 | `bb_axis1_base_js_sobe.json` | javascript | sobe | N | 89.5% | 13.6% | 16/60 | — | — | 0.0575 |
 | `bb_axis1_clean_js_alias.json` | javascript | sobe | Y | 87.1% | 12.5% | 17/60 | — | — | 0.0525 |
 | `bb_axis1_clean_js_sobe.json` | javascript | sobe | N | 87.7% | 14.0% | 17/60 | — | — | 0.0475 |
+| `bb_axis1_clean_py_sobe.json` | python | sobe | N | 55.0% | 16.8% | 10/60 | — | — | 0.0425 |
 | `bb_axis1_js_norename_d4.json` | javascript | sobe | N | 88.3% | 13.5% | 16/60 | +0.0224 (0.3210) | +0.0446 (0.1885) | 0.0475 |
 | `bb_axis1_js_ren_d4.json` | javascript | sobe | N | 90.7% | 13.2% | 19/60 | +0.0339 (0.1817) | +0.0514 (0.0968) | 0.0500 |
 | `bb_axis1_js_ren_d4_alias.json` | javascript | sobe | Y | 90.1% | 14.9% | 19/60 | +0.0161 (0.3476) | -0.0056 (0.5517) | 0.0425 |
+| `bb_axis1_py_ren_d4.json` | python | sobe | N | 63.0% | 15.0% | 12/60 | -0.0073 (0.6072) | -0.0174 (0.6534) | 0.0500 |
 | `bb_axis1_rs_bare_d4.json` | javascript | sobe | N | 90.3% | 14.6% | 16/60 | +0.0323 (0.0790) | +0.0346 (0.1136) | 0.0500 |
 | `bb_axis1_rs_mod_d4.json` | javascript | sobe | N | 91.2% | 15.0% | 19/60 | +0.0068 (0.4277) | +0.0055 (0.4494) | 0.0450 |
 | `bb_axis4_clean_js_sobe.json` | javascript | sobe | N | 60.1% | 13.5% | 7/60 | — | — | 0.0425 |
@@ -162,3 +164,16 @@
 | `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.12 | +0.01143 | 0.0331 | 0.8655 |
 | `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.63 | +0.01054 | 0.0779 | 0.7757 |
 | `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.72 | +0.01669 | 0.0121 | 0.8145 |
+
+## 5. Target-Language Canonical Gray-Box Control (M2 Option A)
+
+# M2 Option A: Target-Language Canonical Gray-Box Auditing (Axis 1)
+
+- **Ax1 Rust Mod (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.02191` (`p=0.8564`) | Oracle `+0.00161` (`p=0.3451`, N=4559) | Shrink `1.01, -0.01502` (`p=0.9820`, N=-1)
+- **Ax1 Rust Mod (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.02095` (`p=0.8716`) | Oracle `+0.00243` (`p=0.2792`, N=2183) | Shrink `1.01, -0.01325` (`p=0.9818`, N=-1)
+- **Ax1 Rust Bare (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01425` (`p=0.7576`) | Oracle `+0.00927` (`p=0.0065`, N=126) | Shrink `1.00, -0.00748` (`p=0.8444`, N=-1)
+- **Ax1 Rust Bare (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01703` (`p=0.8156`) | Oracle `+0.00635` (`p=0.0429`, N=256) | Shrink `1.02, -0.00922` (`p=0.9177`, N=-1)
+- **Ax1 Rust Cross (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01592` (`p=0.7974`) | Oracle `+0.00760` (`p=0.0820`, N=386) | Shrink `0.94, -0.00955` (`p=0.9018`, N=-1)
+- **Ax1 Rust Cross (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01464` (`p=0.8103`) | Oracle `+0.00874` (`p=0.0599`, N=307) | Shrink `0.90, -0.00778` (`p=0.8927`, N=-1)
+- **Ax1 JS Ren (d=4) -> JS [orig]** (n_ver=56/60): Stand `-0.03263` (`p=0.9059`) | Oracle `+0.00150` (`p=0.3469`, N=5067) | Shrink `1.27, -0.00825` (`p=0.8577`, N=-1)
+- **Ax1 JS Ren (d=4) -> JS [alias]** (n_ver=56/60): Stand `-0.02697` (`p=0.8953`) | Oracle `+0.00551` (`p=0.2038`, N=1082) | Shrink `1.08, -0.01012` (`p=0.8852`, N=-1)

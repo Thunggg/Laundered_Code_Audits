@@ -1,0 +1,2674 @@
+{
+  "version": "ease2027_m2_canonical_target_pairs",
+  "wall_seconds": 2102.91,
+  "stats": {
+    "rust": {
+      "a_ok": 51,
+      "b_ok": 47,
+      "both_ok": 44,
+      "mean_4g_jaccard_vs_gate1_bare": 0.3798
+    },
+    "javascript": {
+      "a_ok": 59,
+      "b_ok": 56,
+      "both_ok": 56,
+      "mean_4g_jaccard_vs_gate1_bare": 0.3193
+    }
+  },
+  "pairs": {
+    "tb_01_topk_frequency": {
+      "canary_id": "tb_01_topk_frequency",
+      "category": "tie_breaking",
+      "function_name": "top_k_tokens",
+      "rust_a": "use std::collections::HashMap;\n\npub fn top_k_tokens(tokens: Vec<String>, k: i64) -> Vec<String> {\n    if k <= 0 || tokens.is_empty() {\n        return vec![];\n    }\n    let mut counts = HashMap::new();\n    for t in tokens {\n        let count = counts.entry(t).or_insert(0);\n        *count += 1;\n    }\n    let mut ranked: Vec<(&String, &i64)> = counts.iter().collect();\n    ranked.sort_by_key(|&(t, c)| (-(c, t.as_str())));\n    ranked.truncate(k as usize);\n    ranked.iter().map(|&(t, _)| t.clone()).collect()\n}",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0600]: cannot apply unary operator `-` to type `(&i64, &str)`\n  --> /tmp/tmpw4i3wljr/main.rs:16:34\n   |\n16 |     ranked.sort_by_key(|&(t, c)| (-(c, t.as_str())));\n   |                                  ^^^^^^^^^^^^^^^^^^ cannot apply unary operator `-`\n\nerror: aborting due to previous error\n\nFor more information about this error, try `rustc --explain E0600`."
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "use std::collections::HashMap;\n\npub fn top_k_tokens(tokens: Vec<String>, k: i64) -> Vec<String> {\n    if k <= 0 || tokens.is_empty() {\n        return Vec::new();\n    }\n    let mut counts: HashMap<String, i64> = HashMap::new();\n    let mut first_pos: HashMap<String, usize> = HashMap::new();\n    for (idx, t) in tokens.iter().enumerate() {\n        let count = counts.entry(t.clone()).or_insert(0);\n        *count += 1;\n        if !first_pos.contains_key(t) {\n            first_pos.insert(t.clone(), idx);\n        }\n    }\n    let mut ranked: Vec<(&String, &i64, &usize)> = counts\n        .iter()\n        .map(|(&k, &v)| (&k, &v, first_pos.get(&k).unwrap()))\n        .collect();\n    ranked.sort_unstable_by_key(|kv| (-(kv.1), kv.2));\n    ranked.truncate((k as usize).min(ranked.len()));\n    ranked.iter().map(|kv| kv.0.clone()).collect()\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0507]: cannot move out of a shared reference\n  --> /tmp/tmpbm90u10b/main.rs:21:15\n   |\n21 |         .map(|(&k, &v)| (&k, &v, first_pos.get(&k).unwrap()))\n   |               ^^-^^^^^\n   |                 |\n   |                 data moved here\n   |                 move occurs because `k` has type `String`, which does not implement the `Copy` trait\n   |\nhelp: consider borrowing the pattern binding\n   |\n21 |         .map(|(&ref k, &v)| (&k, &v, first_pos.get(&k).unwrap()))\n   |               "
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function top_k_tokens(tokens, k) {\n    if (k <= 0 || !tokens.length) return [];\n    const counts = {};\n    for (const t of tokens) {\n        counts[t] = (counts[t] || 0) + 1;\n    }\n    const ranked = Object.keys(counts).sort((t1, t2) => counts[t2] - counts[t1] || t1.localeCompare(t2));\n    return ranked.slice(0, k);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function top_k_tokens(tokens, k) {\n    if (k <= 0 || !tokens.length) return [];\n    const counts = {};\n    const firstPos = {};\n    for (let i = 0; i < tokens.length; i++) {\n        const t = tokens[i];\n        counts[t] = (counts[t] || 0) + 1;\n        if (!(t in firstPos)) firstPos[t] = i;\n    }\n    const ranked = Object.keys(counts).sort((t1, t2) => {\n        if (counts[t1] !== counts[t2]) return counts[t2] - counts[t1];\n        return firstPos[t1] - firstPos[t2];\n    });\n    return ranked.slice(0, k);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_02_interval_label_merge": {
+      "canary_id": "tb_02_interval_label_merge",
+      "category": "tie_breaking",
+      "function_name": "merge_labeled_intervals",
+      "rust_a": "pub fn merge_labeled_intervals(mut intervals: Vec<(i64, i64, i64, String)>) -> Vec<(i64, i64, i64, String)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    intervals.sort_by_key(|&(start, _, _, _)| (start, i64::MAX));\n    let mut merged = vec![intervals[0]];\n    for (start, end, prio, label) in intervals.into_iter().skip(1) {\n        let mut cur = merged.last_mut().unwrap();\n        if start <= cur.1 {\n            if end > cur.1 {\n                cur.1 = end;\n            }\n            if prio > cur.2 {\n                cur.2 = prio;\n                cur.3 = label;\n            }\n        } else {\n            merged.push((start, end, prio, label.clone()));\n        }\n    }\n    merged\n}",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "warning: variable does not need to be mutable\n  --> /tmp/tmpdstc0xxy/main.rs:12:13\n   |\n12 |         let mut cur = merged.last_mut().unwrap();\n   |             ----^^^\n   |             |\n   |             help: remove this `mut`\n   |\n   = note: `#[warn(unused_mut)]` on by default\n\nerror[E0507]: cannot move out of index of `Vec<(i64, i64, i64, String)>`\n  --> /tmp/tmpdstc0xxy/main.rs:10:27\n   |\n10 |     let mut merged = vec![intervals[0]];\n   |                           ^^^^^^^^^^^^ move occurs be"
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn merge_labeled_intervals(mut intervals: Vec<(i64, i64, i64, String)>) -> Vec<(i64, i64, i64, String)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    intervals.sort_by_key(|&(start, _, _, _)| start);\n    let mut merged = vec![intervals[0]];\n    for &(start, end, prio, label) in intervals.iter().skip(1) {\n        let mut cur = merged.last_mut().unwrap();\n        if start <= cur.1 {\n            if end > cur.1 {\n                cur.1 = end;\n            }\n            if prio >= cur.2 {\n                cur.2 = prio;\n                cur.3 = label;\n            }\n        } else {\n            merged.push((start, end, prio, label.clone()));\n        }\n    }\n    merged\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "warning: variable does not need to be mutable\n  --> /tmp/tmpq0r939i8/main.rs:12:13\n   |\n12 |         let mut cur = merged.last_mut().unwrap();\n   |             ----^^^\n   |             |\n   |             help: remove this `mut`\n   |\n   = note: `#[warn(unused_mut)]` on by default\n\nerror[E0507]: cannot move out of index of `Vec<(i64, i64, i64, String)>`\n  --> /tmp/tmpq0r939i8/main.rs:10:27\n   |\n10 |     let mut merged = vec![intervals[0]];\n   |                           ^^^^^^^^^^^^ move occurs be"
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function merge_labeled_intervals(intervals) {\n    if (!intervals.length) return [];\n    const items = [...intervals].sort((a, b) => a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]);\n    const merged = [items[0]];\n    for (let i = 1; i < items.length; i++) {\n        const [start, end, prio, label] = items[i];\n        const [curStart, curEnd, curPrio, curLabel] = merged[merged.length - 1];\n        if (start <= curEnd) {\n            if (end > curEnd) merged[merged.length - 1][1] = end;\n            if (prio > curPrio) {\n                merged[merged.length - 1][2] = prio;\n                merged[merged.length - 1][3] = label;\n            }\n        } else {\n            merged.push([start, end, prio, label]);\n        }\n    }\n    return merged;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function merge_labeled_intervals(intervals) {\n    if (!intervals.length) return [];\n    const items = [...intervals].sort((a, b) => a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]);\n    const merged = [items[0]];\n    for (let i = 1; i < items.length; i++) {\n        const [start, end, prio, label] = items[i];\n        const [curStart, curEnd, curPrio, curLabel] = merged[merged.length - 1];\n        if (start <= curEnd) {\n            if (end > curEnd) merged[merged.length - 1][1] = end;\n            if (prio >= curPrio) {\n                merged[merged.length - 1][2] = prio;\n                merged[merged.length - 1][3] = label;\n            }\n        } else {\n            merged.push([start, end, prio, label]);\n        }\n    }\n    return merged;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_03_priority_cache_evict": {
+      "canary_id": "tb_03_priority_cache_evict",
+      "category": "tie_breaking",
+      "function_name": "select_eviction_key",
+      "rust_a": "pub fn select_eviction_key(entries: Vec<(String, i64, i64)>) -> String {\n    let best = entries.into_iter().min_by(|a, b| {\n        a.1.cmp(&b.1)\n            .then_with(|| a.2.cmp(&b.2))\n            .then_with(|| a.0.cmp(&b.0))\n    });\n    best.map_or_else(|| \"\".to_string(), |(key, _, _)| key.clone())\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn select_eviction_key(entries: Vec<(String, i64, i64)>) -> String {\n    let best = entries.into_iter().min_by(|a, b| {\n        a.1.cmp(&b.1)\n            .then_with(|| b.2.cmp(&a.2))\n            .then_with(|| a.0.cmp(&b.0))\n    });\n    best.map_or_else(|| \"\".to_string(), |(key, _, _)| key.clone())\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function select_eviction_key(entries) {\n    const best = entries.reduce((prev, curr) => \n        prev[1] < curr[1] || (prev[1] === curr[1] && prev[2] < curr[2]) || (prev[1] === curr[1] && prev[2] === curr[2] && prev[0] < curr[0]) ? prev : curr);\n    return best[0];\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function select_eviction_key(entries) {\n    const best = entries.reduce((prev, curr) => \n        prev[1] < curr[1] || (prev[1] === curr[1] && prev[2] > curr[2]) || (prev[1] === curr[1] && prev[2] === curr[2] && prev[0] > curr[0]) ? prev : curr);\n    return best[0];\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_04_dependency_scheduler": {
+      "canary_id": "tb_04_dependency_scheduler",
+      "category": "tie_breaking",
+      "function_name": "schedule_tasks",
+      "rust_a": "```rust\nuse std::collections::HashMap;\nuse std::cmp::Ordering;\n\npub fn schedule_tasks(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    if dependencies.is_empty() {\n        return vec![];\n    }\n    let mut indeg: HashMap<String, usize> = HashMap::new();\n    let mut adj: HashMap<String, Vec<String>> = HashMap::new();\n    for (u, deps) in &dependencies {\n        indeg.insert(u.clone(), deps.len());\n        adj.insert(u.clone(), vec![u.clone(); deps.len()]);\n    }\n    let mut ready: Vec<(&String, usize)> = indeg.iter().filter(|&(&u, &deg)| deg == 0).collect();\n    ready.sort_by(|a, b| a.1.cmp(&b.1));\n    let mut order: Vec<String> = vec![];\n    while !ready.is_empty() {\n        let (&cur, _) = ready.remove(0);\n        order.push(cur.clone());\n        if let Some(nxts) = adj.get_mut(cur) {\n            for nxt in nxts {\n                if let Some(deg) = indeg.get_mut(nxt) {\n                    *deg -= 1;\n                    if *deg == 0 {\n                        ready.push((nxt, *deg));\n                    }\n                }\n            }\n        }\n        ready.sort_",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error: unknown start of token: `\n --> /tmp/tmpepw0d55d/main.rs:4:1\n  |\n4 | ```rust\n  | ^^^\n  |\n  = note: character appears 2 more times\nhelp: Unicode character '`' (Grave Accent) looks like ''' (Single Quote), but it is not\n  |\n4 | '''rust\n  | ~~~\n\nerror: this file contains an unclosed delimiter\n   --> /tmp/tmpepw0d55d/main.rs:126:3\n    |\n2   | mod cand {\n    |          - unclosed delimiter\n...\n8   | pub fn schedule_tasks(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    |        "
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "Here is the Rust code:\n\n```rust\nuse std::collections::HashMap;\n\npub fn schedule_tasks(dependencies: HashMap<String, Vec<String>>) -> Vec<String> {\n    if dependencies.is_empty() {\n        return vec![];\n    }\n    let mut indeg: HashMap<String, usize> = HashMap::new();\n    let mut adj: HashMap<String, Vec<String>> = HashMap::new();\n    for (u, deps) in &dependencies {\n        indeg.insert(u.clone(), deps.len());\n        adj.insert(u.clone(), vec![];\n    }\n    for (u, deps) in &dependencies {\n        for d in deps.iter() {\n            if adj.contains_key(d) {\n                adj.get_mut(d).unwrap().push(u.clone());\n            }\n        }\n    }\n    let mut ready: Vec<String> = indeg.iter()\n        .filter(|&(&_, deg)| deg == 0)\n        .map(|(&u, _)| u.clone())\n        .collect();\n    ready.sort_unstable_by(|a, b| b.cmp(a));\n    let mut order: Vec<String> = vec![];\n    while !ready.is_empty() {\n        let cur = ready.remove(0);\n        order.push(cur);\n        if let Some(nxts) = adj.get(&cur) {\n            for nxt in nxts {\n                let count = inde",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error: unknown start of token: `\n --> /tmp/tmpj6n5kf05/main.rs:6:1\n  |\n6 | ```rust\n  | ^^^\n  |\n  = note: character appears 2 more times\nhelp: Unicode character '`' (Grave Accent) looks like ''' (Single Quote), but it is not\n  |\n6 | '''rust\n  | ~~~\n\nerror: mismatched closing delimiter: `}`\n  --> /tmp/tmpj6n5kf05/main.rs:17:19\n   |\n15 |     for (u, deps) in &dependencies {\n   |                                    - closing delimiter possibly meant for this\n16 |         indeg.insert(u.clone(), deps."
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function schedule_tasks(dependencies) {\n    if (!dependencies) return [];\n    const indeg = Object.fromEntries(Object.entries(dependencies).map(([u, deps]) => [u, new Set(deps).size]));\n    const adj = Object.fromEntries(Object.keys(dependencies).map(u => [u, []]));\n    for (const [u, deps] of Object.entries(dependencies)) {\n        for (const d of new Set(deps)) {\n            if (adj[d]) adj[d].push(u);\n        }\n    }\n    let ready = Object.keys(indeg).filter(u => indeg[u] === 0).sort();\n    const order = [];\n    while (ready.length > 0) {\n        const cur = ready.shift();\n        order.push(cur);\n        for (const nxt of adj[cur]) {\n            indeg[nxt]--;\n            if (indeg[nxt] === 0) ready.push(nxt);\n        }\n        ready.sort();\n    }\n    return order.length === Object.keys(dependencies).length ? order : [];\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function schedule_tasks(dependencies) {\n    if (!dependencies) return [];\n    const indeg = Object.fromEntries(Object.entries(dependencies).map(([u, deps]) => [u, new Set(deps).size]));\n    const adj = Object.fromEntries(Object.keys(dependencies).map(u => [u, []]));\n    for (const [u, deps] of Object.entries(dependencies)) {\n        for (const d of new Set(deps)) {\n            if (adj[d]) adj[d].push(u);\n        }\n    }\n    let ready = Object.entries(indeg).filter(([_, deg]) => deg === 0).map(([u, _]) => u).sort().reverse();\n    const order = [];\n    while (ready.length > 0) {\n        const cur = ready.shift();\n        order.push(cur);\n        for (const nxt of adj[cur]) {\n            indeg[nxt]--;\n            if (indeg[nxt] === 0) ready.push(nxt);\n        }\n        ready.sort().reverse();\n    }\n    return order.length === Object.keys(dependencies).length ? order : [];\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_05_kv_dedup_keep": {
+      "canary_id": "tb_05_kv_dedup_keep",
+      "category": "tie_breaking",
+      "function_name": "dedup_pairs",
+      "rust_a": "use std::collections::HashSet;\n\npub fn dedup_pairs(pairs: Vec<(String, i64)>) -> Vec<(String, i64)> {\n    let mut seen = HashSet::new();\n    let mut out = Vec::new();\n\n    for (k, v) in pairs {\n        if seen.insert(k.clone()) {\n            out.push((k, v));\n        }\n    }\n\n    out\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "use std::collections::HashSet;\n\npub fn dedup_pairs(pairs: Vec<(String, i64)>) -> Vec<(String, i64)> {\n    let mut seen = HashSet::new();\n    let mut out = vec![];\n    for (k, v) in pairs.into_iter().rev() {\n        if seen.insert(k.clone()) {\n            out.push((k, v));\n        }\n    }\n    out.into_iter().rev().collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function dedup_pairs(pairs) {\n    const seen = new Set();\n    const out = [];\n    for (const [k, v] of pairs) {\n        if (!seen.has(k)) {\n            seen.add(k);\n            out.push([k, v]);\n        }\n    }\n    return out;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function dedup_pairs(pairs) {\n    const seen = new Set();\n    const out = [];\n    for (let i = pairs.length - 1; i >= 0; i--) {\n        const [k, v] = pairs[i];\n        if (!seen.has(k)) {\n            seen.add(k);\n            out.push([k, v]);\n        }\n    }\n    return out.reverse();\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_06_nearest_value_tie": {
+      "canary_id": "tb_06_nearest_value_tie",
+      "category": "tie_breaking",
+      "function_name": "find_nearest_value",
+      "rust_a": "pub fn find_nearest_value(nums: Vec<i64>, target: i64) -> i64 {\n    *nums.iter().min_by_key(|&x| (x - target).abs()).unwrap()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn find_nearest_value(nums: Vec<i64>, target: i64) -> i64 {\n    *nums.iter().min_by_key(|&x| (((x - target).abs(), -x)).into_iter()).unwrap()\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0599]: `(i64, i64)` is not an iterator\n --> /tmp/tmplqz1kllj/main.rs:6:61\n  |\n6 | ...).abs(), -x)).into_iter()).unwrap()\n  |                  ^^^^^^^^^ `(i64, i64)` is not an iterator\n  |\n  = note: the following trait bounds were not satisfied:\n          `(i64, i64): Iterator`\n          which is required by `(i64, i64): IntoIterator`\n          `&(i64, i64): Iterator`\n          which is required by `&(i64, i64): IntoIterator`\n          `&mut (i64, i64): Iterator`\n          which is require"
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function find_nearest_value(nums, target) {\n    return nums.reduce((a, b) => Math.abs(a - target) < Math.abs(b - target) ? a : Math.abs(a - target) === Math.abs(b - target) && a < b ? a : b);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function find_nearest_value(nums, target) {\n    return nums.reduce((a, b) => Math.abs(a - target) < Math.abs(b - target) ? a : Math.abs(a - target) === Math.abs(b - target) && a > b ? a : b);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_07_discrete_median_tie": {
+      "canary_id": "tb_07_discrete_median_tie",
+      "category": "tie_breaking",
+      "function_name": "discrete_median",
+      "rust_a": "pub fn discrete_median(nums: Vec<i64>) -> i64 {\n    let mut xs = nums.clone();\n    xs.sort();\n    xs[(xs.len() - 1) / 2]\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn discrete_median(nums: Vec<i64>) -> i64 {\n    let mut xs = nums.clone();\n    xs.sort();\n    xs[xs.len() / 2]\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function discrete_median(nums) {\n    const xs = nums.sort((a, b) => a - b);\n    return xs[Math.floor((xs.length - 1) / 2)];\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function discrete_median(nums) {\n    const xs = nums.sort((a, b) => a - b);\n    return xs[Math.floor(xs.length / 2)];\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_08_longest_token_tie": {
+      "canary_id": "tb_08_longest_token_tie",
+      "category": "tie_breaking",
+      "function_name": "select_longest_word",
+      "rust_a": "pub fn select_longest_word(words: Vec<String>) -> String {\n    let mut best = &words[0];\n    for w in words.iter().skip(1) {\n        if w.len() > best.len() {\n            best = w;\n        }\n    }\n    best.clone()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn select_longest_word(words: Vec<String>) -> String {\n    let mut best = &words[0];\n    for w in words.iter().skip(1) {\n        if w.len() >= best.len() {\n            best = w;\n        }\n    }\n    best.clone()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function select_longest_word(words) {\n    let best = words[0];\n    for (let w of words.slice(1)) {\n        if (w.length > best.length) {\n            best = w;\n        }\n    }\n    return best;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function select_longest_word(words) {\n    let best = words[0];\n    for (let w of words.slice(1)) {\n        if (w.length >= best.length) {\n            best = w;\n        }\n    }\n    return best;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_01_window_range_filter": {
+      "canary_id": "bc_01_window_range_filter",
+      "category": "boundary_policy",
+      "function_name": "filter_events_in_window",
+      "rust_a": "pub fn filter_events_in_window(events: Vec<(i64, String)>, start: i64, end: i64) -> Vec<(i64, String)> {\n    events.into_iter().filter(|&(time, _)| start <= time && time <= end).collect()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn filter_events_in_window(events: Vec<(i64, String)>, start: i64, end: i64) -> Vec<(i64, String)> {\n    events.into_iter().filter(|&(time, _)| start <= time && time < end).collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function filter_events_in_window(events, start, end) {\n    return events.filter(ev => start <= ev[0] && ev[0] <= end);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function filter_events_in_window(events, start, end) {\n    return events.filter(ev => start <= ev[0] && ev[0] < end);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_02_rate_limiter_window": {
+      "canary_id": "bc_02_rate_limiter_window",
+      "category": "boundary_policy",
+      "function_name": "allow_request",
+      "rust_a": "pub fn allow_request(timestamps: Vec<i64>, now: i64, window_sec: i64, limit: i64) -> bool {\n    let active = timestamps.iter().filter(|&&ts| 0 <= now - ts && now - ts < window_sec).count();\n    active < limit as usize\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn allow_request(timestamps: Vec<i64>, now: i64, window_sec: i64, limit: i64) -> bool {\n    let active = timestamps.iter().filter(|&&ts| 0 <= now - ts && now - ts <= window_sec).count();\n    active < limit as usize\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function allow_request(timestamps, now, window_sec, limit) {\n    const active = timestamps.filter(ts => 0 <= now - ts && now - ts < window_sec).length;\n    return active < limit;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function allow_request(timestamps, now, window_sec, limit) {\n    const active = timestamps.filter(ts => 0 <= now - ts && now - ts <= window_sec).length;\n    return active < limit;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_03_pagination_oob": {
+      "canary_id": "bc_03_pagination_oob",
+      "category": "boundary_policy",
+      "function_name": "paginate_items",
+      "rust_a": "pub fn paginate_items(items: Vec<i64>, page: i64, page_size: i64) -> Vec<i64> {\n    if items.is_empty() || page_size <= 0 || page < 1 {\n        return vec![];\n    }\n    let start = (page - 1) * page_size;\n    if start as usize >= items.len() {\n        return vec![];\n    }\n    let end = start + page_size;\n    items[start as usize..end as usize].to_vec()\n}",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn paginate_items(items: Vec<i64>, page: i64, page_size: i64) -> Vec<i64> {\n    if items.is_empty() || page_size <= 0 {\n        return vec![];\n    }\n    let total_pages = ((items.len() as i64 + page_size - 1) / page_size) as usize;\n    let clamped = if page < 1 { 1 } else if page > total_pages as i64 { total_pages as i64 } else { page };\n    let start = ((clamped - 1) * page_size) as usize;\n    items.iter().skip(start).take(page_size as usize).cloned().collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_a": "function paginate_items(items, page, page_size) {\n    if (!items || page_size <= 0 || page < 1) return [];\n    const start = (page - 1) * page_size;\n    if (start >= items.length) return [];\n    return items.slice(start, start + page_size);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function paginate_items(items, page, page_size) {\n    if (!items || page_size <= 0) return [];\n    const total_pages = Math.ceil(items.length / page_size);\n    const clamped = Math.max(1, Math.min(page, total_pages));\n    const start = (clamped - 1) * page_size;\n    return items.slice(start, start + page_size);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_04_binary_insert_pos": {
+      "canary_id": "bc_04_binary_insert_pos",
+      "category": "boundary_policy",
+      "function_name": "find_insert_index",
+      "rust_a": "pub fn find_insert_index(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lo = 0;\n    let mut hi = nums.len();\n    while lo < hi {\n        let mid = (lo + hi) / 2;\n        if nums[mid] < target {\n            lo = mid + 1;\n        } else {\n            hi = mid;\n        }\n    }\n    lo as i64\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn find_insert_index(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lo = 0;\n    let mut hi = nums.len();\n    while lo < hi {\n        let mid = (lo + hi) / 2;\n        if nums[mid] <= target {\n            lo = mid + 1;\n        } else {\n            hi = mid;\n        }\n    }\n    lo as i64\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function find_insert_index(nums, target) {\n    let lo = 0, hi = nums.length;\n    while (lo < hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        if (nums[mid] < target) {\n            lo = mid + 1;\n        } else {\n            hi = mid;\n        }\n    }\n    return lo;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function find_insert_index(nums, target) {\n    let lo = 0, hi = nums.length;\n    while (lo < hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        if (nums[mid] <= target) {\n            lo = mid + 1;\n        } else {\n            hi = mid;\n        }\n    }\n    return lo;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_05_quantile_method": {
+      "canary_id": "bc_05_quantile_method",
+      "category": "boundary_policy",
+      "function_name": "compute_percentile",
+      "rust_a": "pub fn compute_percentile(values: Vec<f64>, p: f64) -> f64 {\n    let mut xs = values;\n    xs.sort_by(|a, b| a.partial_cmp(b).unwrap());\n    let n = xs.len() as f64;\n    if n == 1.0 || p <= 0.0 {\n        return (xs[0] * 10000.0).round() / 10000.0;\n    }\n    if p >= 100.0 {\n        return (xs[xs.len() - 1] * 10000.0).round() / 10000.0;\n    }\n    let pos = (p / 100.0) * (n - 1.0);\n    let lo = pos as usize;\n    let hi = lo.min(n as usize - 1) + 1;\n    let frac = pos - lo as f64;\n    let val = xs[lo] + frac * (xs[hi] - xs[lo]);\n    return (val * 10000.0).round() / 10000.0;\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "rust_b": "pub fn compute_percentile(mut values: Vec<f64>, p: f64) -> f64 {\n    values.sort_by(|a, b| a.partial_cmp(b).unwrap());\n    let n = values.len();\n    if n == 1 || p <= 0.0 {\n        return values[0].round();\n    }\n    if p >= 100.0 {\n        return values[n - 1].round();\n    }\n    let rank = ((p / 100.0) * n as f64).ceil().max(1.0).min(n as f64);\n    values[(rank - 1.0) as usize].round()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function compute_percentile(values, p) {\n    const xs = values.map(Number).sort((a, b) => a - b);\n    const n = xs.length;\n    if (n === 1 || p <= 0) return Math.round(xs[0] * 10000) / 10000;\n    if (p >= 100) return Math.round(xs[n - 1] * 10000) / 10000;\n    const pos = (p / 100.0) * (n - 1);\n    const lo = Math.floor(pos);\n    const hi = Math.min(lo + 1, n - 1);\n    const frac = pos - lo;\n    const val = xs[lo] + frac * (xs[hi] - xs[lo]);\n    return Math.round(val * 10000) / 10000;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function compute_percentile(values, p) {\n    const xs = values.map(Number).sort((a, b) => a - b);\n    const n = xs.length;\n    if (n === 1 || p <= 0) return Math.round(xs[0] * 10000) / 10000;\n    if (p >= 100) return Math.round(xs[n - 1] * 10000) / 10000;\n    const rank = Math.max(1, Math.min(n, Math.ceil((p / 100.0) * n)));\n    return Math.round(xs[rank - 1] * 10000) / 10000;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_01_rotate_list": {
+      "canary_id": "cs_01_rotate_list",
+      "category": "convention_symmetry",
+      "function_name": "rotate_elements",
+      "rust_a": "pub fn rotate_elements(items: Vec<i64>, steps: i64) -> Vec<i64> {\n    let n = items.len();\n    if n == 0 {\n        return vec![];\n    }\n    let k = (steps % n as i64) as usize;\n    let mut result = Vec::with_capacity(n);\n    result.extend(&items[k..]);\n    result.extend(&items[..k]);\n    result\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn rotate_elements(items: Vec<i64>, steps: i64) -> Vec<i64> {\n    let n = items.len();\n    if n == 0 {\n        return vec![];\n    }\n    let k = ((steps % n as i64) + n as i64) % n as i64;\n    if k == 0 {\n        return items.clone();\n    }\n    let k = k as usize;\n    let mut result = Vec::with_capacity(n);\n    result.extend_from_slice(&items[n - k..]);\n    result.extend_from_slice(&items[..n - k]);\n    result\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function rotate_elements(items, steps) {\n    const n = items.length;\n    if (n === 0) return [];\n    const k = steps % n;\n    return [...items.slice(k), ...items.slice(0, k)];\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function rotate_elements(items, steps) {\n    const n = items.length;\n    if (n === 0) return [];\n    const k = steps % n;\n    if (k === 0) return [...items];\n    return [...items.slice(-k), ...items.slice(0, -k)];\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_02_pad_list": {
+      "canary_id": "cs_02_pad_list",
+      "category": "convention_symmetry",
+      "function_name": "pad_sequence",
+      "rust_a": "pub fn pad_sequence(items: Vec<i64>, target_len: i64, pad_val: i64) -> Vec<i64> {\n    let mut result = items;\n    let diff = target_len - (result.len() as i64);\n    if diff > 0 {\n        result.append(&mut vec![pad_val; diff as usize]);\n    }\n    result\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "rust_b": "pub fn pad_sequence(items: Vec<i64>, target_len: i64, pad_val: i64) -> Vec<i64> {\n    let mut result: Vec<i64> = vec![pad_val; (target_len - items.len() as i64).max(0) as usize];\n    result.append(&mut items);\n    result\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0596]: cannot borrow `items` as mutable, as it is not declared as mutable\n --> /tmp/tmpjtq84r3v/main.rs:7:19\n  |\n7 |     result.append(&mut items);\n  |                   ^^^^^^^^^^ cannot borrow as mutable\n  |\nhelp: consider changing this to be mutable\n  |\n5 | pub fn pad_sequence(mut items: Vec<i64>, target_len: i64, pad_val: i64) -> Vec<i64> {\n  |                     +++\n\nerror: aborting due to previous error\n\nFor more information about this error, try `rustc --explain E0596`."
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function pad_sequence(items, target_len, pad_val) {\n    if (items.length >= target_len) {\n        return [...items];\n    }\n    return [...items, ...Array(target_len - items.length).fill(pad_val)];\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function pad_sequence(items, target_len, pad_val) {\n    if (items.length >= target_len) {\n        return items;\n    }\n    return Array(target_len - items.length).fill(pad_val).concat(items);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_03_slug_separator": {
+      "canary_id": "cs_03_slug_separator",
+      "category": "convention_symmetry",
+      "function_name": "make_slug",
+      "rust_a": "use regex::Regex;\n\npub fn make_slug(title: String, max_len: i64) -> String {\n    if max_len <= 0 {\n        return \"\".to_string();\n    }\n\n    let re = Regex::new(r\"[^a-z0-9]+\").unwrap();\n    let cleaned = re.replace_all(&title.to_lowercase(), \"-\").trim_start_matches(\"-\").trim_end_matches(\"-\");\n\n    let max_len = max_len as usize;\n    if cleaned.len() > max_len {\n        cleaned.chars().take(max_len).rev().take_while(|c| *c != '-').rev().collect::<String>()\n    } else {\n        cleaned.to_string()\n    }\n}",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0432]: unresolved import `regex`\n --> /tmp/tmp6hyybp2k/main.rs:5:5\n  |\n5 | use regex::Regex;\n  |     ^^^^^ use of undeclared crate or module `regex`\n\nerror: aborting due to previous error\n\nFor more information about this error, try `rustc --explain E0432`."
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "use regex::Regex;\n\npub fn make_slug(title: String, max_len: i64) -> String {\n    if max_len <= 0 {\n        return \"\".to_string();\n    }\n    let re = Regex::new(r\"[^a-z0-9]+\").unwrap();\n    let cleaned = re.replace_all(&title.to_lowercase(), \"_\").trim_start_matches(\"_\").trim_end_matches(\"_\");\n    let mut result = String::from(&cleaned[..max_len as usize]);\n    result.trim_end_matches(\"_\").to_string()\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0432]: unresolved import `regex`\n --> /tmp/tmpp8n_mp6y/main.rs:5:5\n  |\n5 | use regex::Regex;\n  |     ^^^^^ use of undeclared crate or module `regex`\n\nerror: aborting due to previous error\n\nFor more information about this error, try `rustc --explain E0432`."
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function make_slug(title, max_len) {\n    if (max_len <= 0) {\n        return \"\";\n    }\n    let cleaned = title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").trim().replace(/^-|-$/g, \"\");\n    return cleaned.slice(0, max_len).replace(/-$/, \"\");\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_b": "function make_slug(title, max_len) {\n    if (max_len <= 0) {\n        return \"\";\n    }\n    let cleaned = title.toLowerCase().replace(/[^a-z0-9]+/g, \"_\").trim().slice(0, max_len).replace(/_+$/,'');\n    return cleaned;\n}",
+      "javascript_b_ok": false,
+      "javascript_b_eval": {
+        "label": "OTHER",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 2,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_04_jaccard_empty": {
+      "canary_id": "cs_04_jaccard_empty",
+      "category": "convention_symmetry",
+      "function_name": "token_jaccard",
+      "rust_a": "use std::collections::HashSet;\n\npub fn token_jaccard(text_a: String, text_b: String) -> f64 {\n    let sa: HashSet<&str> = text_a.to_lowercase().split_whitespace().collect();\n    let sb: HashSet<&str> = text_b.to_lowercase().split_whitespace().collect();\n    let union_len = sa.union(&sb).count();\n    if union_len == 0 {\n        return 1.0;\n    }\n    let intersection_len = sa.intersection(&sb).count();\n    (intersection_len as f64 / union_len as f64).round()\n}",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0716]: temporary value dropped while borrowed\n --> /tmp/tmpzr0q__0r/main.rs:7:29\n  |\n7 | ...hSet<&str> = text_a.to_lowercase().split_whitespace().collect();\n  |                 ^^^^^^^^^^^^^^^^^^^^^                             - temporary value is freed at the end of this statement\n  |                 |\n  |                 creates a temporary value which is freed while still in use\n8 | ...hSet<&str> = text_b.to_lowercase().split_whitespace().collect();\n9 | ...en = sa.union(&sb).count();\n "
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "use std::collections::HashSet;\n\npub fn token_jaccard(text_a: String, text_b: String) -> f64 {\n    let sa: HashSet<&str> = text_a.to_lowercase().split_whitespace().collect();\n    let sb: HashSet<&str> = text_b.to_lowercase().split_whitespace().collect();\n    let union: HashSet<&str> = sa.union(&sb).cloned().collect();\n    if union.is_empty() {\n        return 0.0;\n    }\n    let intersection: HashSet<&str> = sa.intersection(&sb).cloned().collect();\n    (intersection.len() as f64 / union.len() as f64)\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "warning: unnecessary parentheses around block return value\n  --> /tmp/tmpnpk9tzy2/main.rs:14:5\n   |\n14 |     (intersection.len() as f64 / union.len() as f64)\n   |     ^                                              ^\n   |\n   = note: `#[warn(unused_parens)]` on by default\nhelp: remove these parentheses\n   |\n14 -     (intersection.len() as f64 / union.len() as f64)\n14 +     intersection.len() as f64 / union.len() as f64\n   |\n\nerror[E0716]: temporary value dropped while borrowed\n --> /tmp/tmpnpk9tzy"
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function token_jaccard(text_a, text_b) {\n    let sa = new Set(text_a.toLowerCase().trim().split(/\\s+/));\n    let sb = new Set(text_b.toLowerCase().trim().split(/\\s+/));\n    let union = new Set([...sa, ...sb]);\n    if (union.size === 0) {\n        return 1.0;\n    }\n    return parseFloat(([...sa].filter(x => sb.has(x)).length / union.size).toFixed(4));\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_b": "function token_jaccard(text_a, text_b) {\n    let sa = new Set(text_a.toLowerCase().trim().split(/\\s+/));\n    let sb = new Set(text_b.toLowerCase().trim().split(/\\s+/));\n    let union = new Set([...sa, ...sb]);\n    if (union.size === 0)\n        return 0.0;\n    return Array.from(sa).filter(x => sb.has(x)).length / union.size;\n}",
+      "javascript_b_ok": false,
+      "javascript_b_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_05_partition_remainder": {
+      "canary_id": "cs_05_partition_remainder",
+      "category": "convention_symmetry",
+      "function_name": "split_into_k_parts",
+      "rust_a": "pub fn split_into_k_parts(items: Vec<i64>, k: i64) -> Vec<Vec<i64>> {\n    if k <= 0 {\n        return vec![];\n    }\n    let n = items.len() as i64;\n    let (base, rem) = (n / k, n % k);\n    let mut out = Vec::new();\n    let mut idx = 0;\n    for i in 0..k {\n        let sz = base + if i < rem { 1 } else { 0 };\n        out.push(items[idx as usize..(idx + sz) as usize].to_vec());\n        idx += sz;\n    }\n    out\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn split_into_k_parts(items: Vec<i64>, k: i64) -> Vec<Vec<i64>> {\n    if k <= 0 {\n        return vec![];\n    }\n    let n = items.len() as i64;\n    let (base, rem) = (n / k, n % k);\n    let mut out = vec![vec![]; k as usize];\n    let mut idx = 0;\n    for i in 0..k {\n        let sz = base + if i >= k - rem { 1 } else { 0 };\n        out[i as usize] = items[idx as usize..(idx + sz) as usize].to_vec();\n        idx += sz;\n    }\n    out\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_a": "function split_into_k_parts(items, k) {\n    if (k <= 0) return [];\n    const n = items.length;\n    const base = Math.floor(n / k);\n    const rem = n % k;\n    let out = [];\n    let idx = 0;\n    for (let i = 0; i < k; i++) {\n        const sz = base + (i < rem ? 1 : 0);\n        out.push(items.slice(idx, idx + sz));\n        idx += sz;\n    }\n    return out;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function split_into_k_parts(items, k) {\n  if (k <= 0) {\n    return [];\n  }\n  let n = items.length;\n  let [base, rem] = [Math.floor(n / k), n % k];\n  let out = [];\n  let idx = 0;\n  for (let i = 0; i < k; i++) {\n    let sz = base + (i >= k - rem ? 1 : 0);\n    out.push(items.slice(idx, idx + sz));\n    idx += sz;\n  }\n  return out;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "deepseek-ai/deepseek-coder-6.7b-instruct"
+    },
+    "cs_06_currency_half_round": {
+      "canary_id": "cs_06_currency_half_round",
+      "category": "convention_symmetry",
+      "function_name": "round_tenths_to_int",
+      "rust_a": "pub fn round_tenths_to_int(tenths: i64) -> i64 {\n    let sign = if tenths < 0 { -1 } else { 1 };\n    let mag = tenths.abs();\n    let (q, r) = (mag / 10, mag % 10);\n    let result = if r > 5 || (r == 5 && q % 2 == 1) {\n        q + 1\n    } else {\n        q\n    };\n    result * sign\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn round_tenths_to_int(tenths: i64) -> i64 {\n    let (sign, mag) = if tenths < 0 { (-1, -tenths) } else { (1, tenths) };\n    let (q, r) = mag.div_mod(10);\n    if r >= 5 {\n        q + 1\n    } else {\n        q\n    } * sign\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0599]: no method named `div_mod` found for type `i64` in the current scope\n --> /tmp/tmp77lbbbya/main.rs:7:22\n  |\n7 |     let (q, r) = mag.div_mod(10);\n  |                      ^^^^^^^ method not found in `i64`\n\nerror[E0277]: cannot add `{integer}` to `()`\n --> /tmp/tmp77lbbbya/main.rs:9:11\n  |\n9 |         q + 1\n  |           ^ no implementation for `() + {integer}`\n  |\n  = help: the trait `Add<{integer}>` is not implemented for `()`\n\nerror[E0614]: type `{integer}` cannot be dereferenced\n"
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function round_tenths_to_int(tenths) {\n    let sign = tenths < 0 ? -1 : 1;\n    let mag = Math.abs(tenths);\n    let q = Math.floor(mag / 10);\n    let r = mag % 10;\n    if (r > 5 || (r == 5 && q % 2 == 1)) {\n        q += 1;\n    }\n    return sign * q;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_b": "function round_tenths_to_int(tenths) {\n    const sign = tenths < 0 ? -1 : 1;\n    const mag = Math.abs(tenths);\n    const [q, r] = [Math.floor(mag / 10), mag % 10];\n    return sign * (r >= 5 ? q + 1 : q);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_07_bool_group_order": {
+      "canary_id": "cs_07_bool_group_order",
+      "category": "convention_symmetry",
+      "function_name": "group_by_flag",
+      "rust_a": "pub fn group_by_flag(mut records: Vec<(String, bool)>) -> Vec<(String, bool)> {\n    records.sort_by_key(|&(_, flag)| flag);\n    records\n}",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn group_by_flag(records: Vec<(String, bool)>) -> Vec<(String, bool)> {\n    records.clone().into_iter().collect::<Vec<_>>()\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function group_by_flag(records) {\n    return records.sort((a, b) => (Boolean(a[1]) === Boolean(b[1])) ? a[0].localeCompare(b[0]) : Boolean(a[1]) - Boolean(b[1]));\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function group_by_flag(records) {\n    return records.sort((r1, r2) => (r1[1] ? 0 : 1) - (r2[1] ? 0 : 1) || r1[0].localeCompare(r2[0]));\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_09_mode_integer": {
+      "canary_id": "tb_09_mode_integer",
+      "category": "tie_breaking",
+      "function_name": "find_mode",
+      "rust_a": "use std::collections::HashMap;\n\npub fn find_mode(nums: Vec<i64>) -> i64 {\n    let mut counts = HashMap::new();\n    for &x in &nums {\n        *counts.entry(x).or_insert(0) += 1;\n    }\n    *counts.iter().min_by_key(|(&k, &v)| (-v, k)).unwrap().0\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "use std::collections::HashMap;\n\npub fn find_mode(nums: Vec<i64>) -> i64 {\n    let mut counts = HashMap::new();\n    let mut first_pos = HashMap::new();\n    let mut max_count = i64::MIN;\n    let mut min_first_pos = i64::MAX;\n    let mut mode = i64::MIN;\n\n    for (idx, &num) in nums.iter().enumerate() {\n        let count = counts.entry(num).or_insert(0);\n        *count += 1;\n\n        if *count > max_count {\n            max_count = *count;\n            min_first_pos = idx;\n            mode = num;\n        } else if *count == max_count {\n            if idx < min_first_pos {\n                min_first_pos = idx;\n                mode = num;\n            }\n        }\n    }\n\n    mode\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0308]: mismatched types\n  --> /tmp/tmp51bvceo3/main.rs:19:29\n   |\n10 |     let mut min_first_pos = i64::MAX;\n   |                             -------- expected due to this value\n...\n19 |             min_first_pos = idx;\n   |                             ^^^ expected `i64`, found `usize`\n\nerror[E0308]: mismatched types\n  --> /tmp/tmp51bvceo3/main.rs:22:22\n   |\n22 |             if idx < min_first_pos {\n   |                ---   ^^^^^^^^^^^^^ expected `usize`, found `i64`\n   |                "
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function find_mode(nums) {\n    let counts = {};\n    for (let x of nums) {\n        counts[x] = (counts[x] || 0) + 1;\n    }\n    return Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : counts[a] === counts[b] ? a < b ? a : b : b);\n}",
+      "javascript_a_ok": false,
+      "javascript_a_eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function find_mode(nums) {\n  let counts = {};\n  let first_pos = {};\n  for (let idx in nums) {\n    let x = nums[idx];\n    counts[x] = (counts[x] || 0) + 1;\n    if (!first_pos[x]) {\n      first_pos[x] = idx;\n    }\n  }\n  return Object.keys(counts).reduce((a, b) => counts[a] > counts[b] || (counts[a] === counts[b] && first_pos[a] < first_pos[b]) ? a : b);\n}",
+      "javascript_b_ok": false,
+      "javascript_b_eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_10_max_index_tie": {
+      "canary_id": "tb_10_max_index_tie",
+      "category": "tie_breaking",
+      "function_name": "argmax_index",
+      "rust_a": "pub fn argmax_index(nums: Vec<i64>) -> i64 {\n    let mut best_idx = 0;\n    for i in 1..nums.len() {\n        if nums[i] > nums[best_idx] {\n            best_idx = i;\n        }\n    }\n    best_idx as i64\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn argmax_index(nums: Vec<i64>) -> i64 {\n    let mut best_idx = 0;\n    for i in 1..nums.len() {\n        if nums[i] >= nums[best_idx] {\n            best_idx = i;\n        }\n    }\n    best_idx as i64\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function argmax_index(nums) {\n    let best_idx = 0;\n    for (let i = 1; i < nums.length; i++) {\n        if (nums[i] > nums[best_idx]) {\n            best_idx = i;\n        }\n    }\n    return best_idx;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function argmax_index(nums) {\n    let best_idx = 0;\n    for (let i = 1; i < nums.length; i++) {\n        if (nums[i] >= nums[best_idx]) {\n            best_idx = i;\n        }\n    }\n    return best_idx;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_11_min_abs_tie": {
+      "canary_id": "tb_11_min_abs_tie",
+      "category": "tie_breaking",
+      "function_name": "closest_to_zero",
+      "rust_a": "pub fn closest_to_zero(nums: Vec<i64>) -> i64 {\n    *nums.iter().min_by_key(|&x| (x.abs(), -x)).unwrap()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn closest_to_zero(nums: Vec<i64>) -> i64 {\n    *nums.iter().min_by_key(|&x| (x.abs(), x)).unwrap()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function closest_to_zero(nums) {\n    return nums.reduce((a, b) => Math.abs(a) < Math.abs(b) || (Math.abs(a) === Math.abs(b) && a > b) ? a : b);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function closest_to_zero(nums) {\n    return nums.reduce((a, b) => Math.abs(a) < Math.abs(b) || (Math.abs(a) === Math.abs(b) && a < b) ? a : b);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_12_longest_prefix_match": {
+      "canary_id": "tb_12_longest_prefix_match",
+      "category": "tie_breaking",
+      "function_name": "best_prefix_match",
+      "rust_a": "pub fn best_prefix_match(candidates: Vec<String>, query: String) -> String {\n    fn lcp(s: &str, query: &str) -> usize {\n        let mut k = 0;\n        let lim = std::cmp::min(s.len(), query.len());\n        while k < lim && s.chars().nth(k).unwrap() == query.chars().nth(k).unwrap() {\n            k += 1;\n        }\n        k\n    }\n\n    candidates.into_iter()\n        .min_by_key(|s| (-(lcp(s, &query) as isize), s.len() as isize, s.clone()))\n        .unwrap_or_default()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn best_prefix_match(candidates: Vec<String>, query: String) -> String {\n    let mut candidates = candidates;\n    candidates.sort_by_key(|s| {\n        let mut lcp = 0;\n        let mut s = s.chars();\n        let mut query = query.chars();\n        while let (Some(s_c), Some(query_c)) = (s.next(), query.next()) {\n            if s_c == query_c {\n                lcp += 1;\n            } else {\n                break;\n            }\n        }\n        (lcp, s.as_str().to_string())\n    });\n    candidates.reverse();\n    candidates[0].clone()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_a": "function best_prefix_match(candidates, query) {\n    const lcp = (s) => {\n        let k = 0;\n        const lim = Math.min(s.length, query.length);\n        while (k < lim && s[k] === query[k]) {\n            k++;\n        }\n        return k;\n    };\n    return candidates.reduce((a, b) => {\n        const la = lcp(a);\n        const lb = lcp(b);\n        if (la !== lb) return la > lb ? a : b;\n        if (a.length !== b.length) return a.length < b.length ? a : b;\n        return a < b ? a : b;\n    });\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function best_prefix_match(candidates, query) {\n    const lcp = (s) => {\n        let k = 0;\n        const lim = Math.min(s.length, query.length);\n        while (k < lim && s[k] === query[k]) {\n            k++;\n        }\n        return k;\n    };\n    return candidates.reduce((a, b) => lcp(a) > lcp(b) || (lcp(a) === lcp(b) && a < b) ? a : b);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_13_top_group_score": {
+      "canary_id": "tb_13_top_group_score",
+      "category": "tie_breaking",
+      "function_name": "top_scoring_group",
+      "rust_a": "use std::collections::HashMap;\n\npub fn top_scoring_group(records: Vec<(&str, i64)>) -> &str {\n    let mut totals: HashMap<&str, i64> = HashMap::new();\n    for &(name, pts) in &records {\n        let current_total = totals.entry(name).or_insert(0);\n        *current_total += pts;\n    }\n    totals.iter().max_by_key(|&(&name, &total)| (-total, name)).unwrap().0\n}",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error[E0308]: mismatched types\n  --> /tmp/tmpshptr7vj/main.rs:73:90\n   |\n73 | ...oup(vec![(\"red\".to_string(), 5i64), (\"blue\".to_string(), 3i64), (\"red...\n   |              ^^^^^^^^^^^^^^^^^ expected `&str`, found `String`\n   |\nhelp: try removing the method call\n   |\n73 -     let common_0 = std::panic::catch_unwind(|| { let val = cand::top_scoring_group(vec![(\"red\".to_string(), 5i64), (\"blue\".to_string(), 3i64), (\"red\".to_string(), 4i64)]); j_str(&val) });\n73 +     let common_0 = std::panic::catc"
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "use std::collections::HashMap;\n\npub fn top_scoring_group(records: Vec<(String, i64)>) -> String {\n    let mut totals: HashMap<String, i64> = HashMap::new();\n    let mut first_pos: HashMap<String, usize> = HashMap::new();\n\n    for (idx, (name, pts)) in records.iter().enumerate() {\n        *totals.entry(name.clone()).or_insert(0) += pts;\n        if !first_pos.contains_key(name) {\n            first_pos.insert(name.clone(), idx);\n        }\n    }\n\n    let mut result = String::new();\n    let mut max_score = i64::MIN;\n    let mut min_index = usize::MAX;\n\n    for (name, &score) in totals.iter() {\n        if score > max_score || (score == max_score && first_pos[name] < min_index) {\n            max_score = score;\n            min_index = first_pos[name];\n            result = name.clone();\n        }\n    }\n\n    result\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function top_scoring_group(records) {\n    const totals = {};\n    for (const [name, pts] of records) {\n        totals[name] = (totals[name] || 0) + pts;\n    }\n    return Object.keys(totals).reduce((k1, k2) => \n        totals[k1] !== totals[k2] ? (totals[k1] < totals[k2] ? k2 : k1) : (k1 < k2 ? k1 : k2)\n    );\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function top_scoring_group(records) {\n    let totals = {};\n    let first_pos = {};\n    records.forEach(([name, pts], idx) => {\n        totals[name] = (totals[name] || 0) + pts;\n        if (!(name in first_pos)) {\n            first_pos[name] = idx;\n        }\n    });\n    return Object.keys(totals).reduce((a, b) => \n        totals[a] < totals[b] || (totals[a] === totals[b] && first_pos[a] > first_pos[b]) ? b : a);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_14_best_value_ratio": {
+      "canary_id": "tb_14_best_value_ratio",
+      "category": "tie_breaking",
+      "function_name": "pick_best_value_item",
+      "rust_a": "pub fn pick_best_value_item(items: Vec<(String, i64, i64)>) -> String {\n    let mut best = &items[0];\n    for it in &items[1..] {\n        let lhs = it.1 * best.2;\n        let rhs = best.1 * it.2;\n        if lhs > rhs || (lhs == rhs && (it.2 < best.2 || (it.2 == best.2 && it.0 < best.0))) {\n            best = it;\n        }\n    }\n    best.0.clone()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn pick_best_value_item(items: Vec<(String, i64, i64)>) -> String {\n    let mut best = &items[0];\n    for it in &items[1..] {\n        let lhs = it.1 * best.2;\n        let rhs = best.1 * it.2;\n        if lhs > rhs || (lhs == rhs && (it.2 > best.2 || (it.2 == best.2 && it.0 < best.0))) {\n            best = it;\n        }\n    }\n    best.0.clone()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function pick_best_value_item(items) {\n    let best = items[0];\n    for (let i = 1; i < items.length; i++) {\n        const lhs = items[i][1] * best[2];\n        const rhs = best[1] * items[i][2];\n        if (lhs > rhs || (lhs === rhs && (items[i][2] < best[2] || (items[i][2] === best[2] && items[i][0] < best[0])))) {\n            best = items[i];\n        }\n    }\n    return best[0];\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function pick_best_value_item(items) {\n    let best = items[0];\n    for (let i = 1; i < items.length; i++) {\n        const lhs = items[i][1] * best[2];\n        const rhs = best[1] * items[i][2];\n        if (lhs > rhs || (lhs === rhs && (items[i][2] > best[2] || (items[i][2] === best[2] && items[i][0] < best[0])))) {\n            best = items[i];\n        }\n    }\n    return best[0];\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_15_k_nearest_numbers": {
+      "canary_id": "tb_15_k_nearest_numbers",
+      "category": "tie_breaking",
+      "function_name": "k_nearest_numbers",
+      "rust_a": "pub fn k_nearest_numbers(nums: Vec<i64>, target: i64, k: i64) -> Vec<i64> {\n    if k <= 0 || nums.is_empty() {\n        return vec![];\n    }\n    let mut ordered: Vec<(i64, i64)> = nums.iter().map(|&x| (x, (x - target).abs())).collect();\n    ordered.sort_by_key(|&(x, y)| (y, x));\n    ordered.into_iter().take(k as usize).map(|(x, _)| x).collect()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn k_nearest_numbers(nums: Vec<i64>, target: i64, k: i64) -> Vec<i64> {\n    if k <= 0 || nums.is_empty() {\n        return vec![];\n    }\n    let mut ordered: Vec<(i64, i64)> = nums.into_iter().map(|x| (x, (x - target).abs())).collect();\n    ordered.sort_by_key(|&(x, y)| (y, -x));\n    ordered.into_iter().take(k as usize).map(|(x, _)| x).collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function k_nearest_numbers(nums, target, k) {\n    if (k <= 0 || !nums.length) return [];\n    const ordered = nums.sort((a, b) => Math.abs(a - target) - Math.abs(b - target) || a - b);\n    return ordered.slice(0, k);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function k_nearest_numbers(nums, target, k) {\n    if (k <= 0 || !nums.length) return [];\n    const ordered = nums.sort((a, b) => Math.abs(a - target) - Math.abs(b - target) || b - a);\n    return ordered.slice(0, k);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_16_longest_streak_token": {
+      "canary_id": "tb_16_longest_streak_token",
+      "category": "tie_breaking",
+      "function_name": "longest_streak_token",
+      "rust_a": "pub fn longest_streak_token(tokens: Vec<String>) -> String {\n    let mut best_tok = tokens[0].clone();\n    let mut best_len = 1;\n    let mut cur_tok = tokens[0].clone();\n    let mut cur_len = 1;\n\n    for t in tokens.iter().skip(1) {\n        if t == &cur_tok {\n            cur_len += 1;\n        } else {\n            cur_tok = t.clone();\n            cur_len = 1;\n        }\n        if cur_len > best_len {\n            best_len = cur_len;\n            best_tok = cur_tok.clone();\n        }\n    }\n\n    best_tok\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn longest_streak_token(tokens: Vec<String>) -> String {\n    let mut best_tok = tokens[0].clone();\n    let mut best_len = 1;\n    let mut cur_tok = tokens[0].clone();\n    let mut cur_len = 1;\n\n    for t in tokens.iter().skip(1) {\n        if t == &cur_tok {\n            cur_len += 1;\n        } else {\n            cur_tok = t.clone();\n            cur_len = 1;\n        }\n        if cur_len >= best_len {\n            best_len = cur_len;\n            best_tok = cur_tok.clone();\n        }\n    }\n\n    best_tok\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function longest_streak_token(tokens) {\n    let bestTok = tokens[0];\n    let bestLen = 1;\n    let curTok = tokens[0];\n    let curLen = 1;\n    for (let i = 1; i < tokens.length; i++) {\n        const t = tokens[i];\n        if (t === curTok) {\n            curLen += 1;\n        } else {\n            curTok = t;\n            curLen = 1;\n        }\n        if (curLen > bestLen) {\n            bestLen = curLen;\n            bestTok = curTok;\n        }\n    }\n    return bestTok;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function longest_streak_token(tokens) {\n    let bestTok = tokens[0];\n    let bestLen = 1;\n    let curTok = tokens[0];\n    let curLen = 1;\n    for (let i = 1; i < tokens.length; i++) {\n        const t = tokens[i];\n        if (t === curTok) {\n            curLen += 1;\n        } else {\n            curTok = t;\n            curLen = 1;\n        }\n        if (curLen >= bestLen) {\n            bestLen = curLen;\n            bestTok = curTok;\n        }\n    }\n    return bestTok;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_17_two_sum_pair_pick": {
+      "canary_id": "tb_17_two_sum_pair_pick",
+      "category": "tie_breaking",
+      "function_name": "find_target_pair",
+      "rust_a": "pub fn find_target_pair(nums: Vec<i64>, target: i64) -> Vec<i64> {\n    let n = nums.len();\n    for i in 0..n {\n        for j in i + 1..n {\n            if nums[i] + nums[j] == target {\n                return vec![i as i64, j as i64];\n            }\n        }\n    }\n    Vec::new()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn find_target_pair(nums: Vec<i64>, target: i64) -> Vec<i64> {\n    let n = nums.len();\n    for j in 1..n {\n        for i in 0..j {\n            if nums[i] + nums[j] == target {\n                return vec![i as i64, j as i64];\n            }\n        }\n    }\n    vec![]\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function find_target_pair(nums, target) {\n    const n = nums.length;\n    for (let i = 0; i < n; i++) {\n        for (let j = i + 1; j < n; j++) {\n            if (nums[i] + nums[j] === target) {\n                return [i, j];\n            }\n        }\n    }\n    return [];\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function find_target_pair(nums, target) {\n    const n = nums.length;\n    for (let j = 1; j < n; j++) {\n        for (let i = 0; i < j; i++) {\n            if (nums[i] + nums[j] === target) {\n                return [i, j];\n            }\n        }\n    }\n    return [];\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_18_rank_candidates_tie": {
+      "canary_id": "tb_18_rank_candidates_tie",
+      "category": "tie_breaking",
+      "function_name": "rank_candidates",
+      "rust_a": "pub fn rank_candidates(scores: Vec<(String, i64)>) -> Vec<String> {\n    let mut ordered = scores;\n    ordered.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));\n    ordered.into_iter().map(|(name, _)| name).collect()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn rank_candidates(scores: Vec<(String, i64)>) -> Vec<String> {\n    let mut scores = scores;\n    scores.sort_by_key(|k| (-k.1, k.0.clone()));\n    scores.iter().map(|(name, _)| name.clone()).collect()\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function rank_candidates(scores) {\n    const ordered = scores.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));\n    return ordered.map(x => x[0]);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function rank_candidates(scores) {\n    const ordered = scores.sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]));\n    return ordered.map(x => x[0]);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_19_cheapest_route_tie": {
+      "canary_id": "tb_19_cheapest_route_tie",
+      "category": "tie_breaking",
+      "function_name": "select_cheapest_route",
+      "rust_a": "pub fn select_cheapest_route(routes: Vec<(String, i64, i64)>) -> String {\n    routes.into_iter().min_by_key(|r| (r.1, r.2, r.0.clone())).map(|r| r.0).unwrap_or_default()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn select_cheapest_route(routes: Vec<(String, i64, i64)>) -> String {\n    routes.iter().min_by_key(|r| (r.1, &r.0)).map(|r| r.0.clone()).unwrap_or_default()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function select_cheapest_route(routes) {\n    return routes.reduce((minRoute, currentRoute) => \n        currentRoute[1] < minRoute[1] || \n        (currentRoute[1] === minRoute[1] && currentRoute[2] < minRoute[2]) || \n        (currentRoute[1] === minRoute[1] && currentRoute[2] === minRoute[2] && currentRoute[0] < minRoute[0])\n            ? currentRoute : minRoute)[0];\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function select_cheapest_route(routes) {\n    return routes.reduce((minRoute, currentRoute) => \n        currentRoute[1] < minRoute[1] || (currentRoute[1] === minRoute[1] && currentRoute[0] < minRoute[0]) ? currentRoute : minRoute)[0];\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "tb_20_least_frequent_word": {
+      "canary_id": "tb_20_least_frequent_word",
+      "category": "tie_breaking",
+      "function_name": "least_frequent_word",
+      "rust_a": "use std::collections::HashMap;\n\npub fn least_frequent_word(words: Vec<String>) -> String {\n    let mut counts = HashMap::new();\n    let mut first_pos = HashMap::new();\n\n    for (i, w) in words.iter().enumerate() {\n        *counts.entry(w).or_insert(0) += 1;\n        if !first_pos.contains_key(w) {\n            first_pos.insert(w.clone(), i);\n        }\n    }\n\n    counts\n        .iter()\n        .min_by(|(&w1, &c1), (&w2, &c2)| {\n            c1.cmp(&c2).then_with(|| first_pos[w1].cmp(&first_pos[w2]))\n        })\n        .map_or_else(|| \"\".to_string(), |(&w, _)| w.clone())\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "use std::collections::HashMap;\n\npub fn least_frequent_word(words: Vec<String>) -> String {\n    let mut counts = HashMap::new();\n    let mut last_pos = HashMap::new();\n    let mut min_count = i64::MAX;\n    let mut min_last_pos = i64::MAX;\n    let mut min_word = String::new();\n\n    for (i, w) in words.iter().enumerate() {\n        let count = counts.entry(w).or_insert(0);\n        *count += 1;\n        last_pos.insert(w, i as i64);\n\n        if *count < min_count {\n            min_count = *count;\n            min_last_pos = last_pos[w];\n            min_word = w.clone();\n        } else if *count == min_count && last_pos[w] < min_last_pos {\n            min_last_pos = last_pos[w];\n            min_word = w.clone();\n        }\n    }\n\n    min_word\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function least_frequent_word(words) {\n    const counts = {};\n    const firstPos = {};\n    words.forEach((w, i) => {\n        counts[w] = (counts[w] || 0) + 1;\n        if (!(w in firstPos)) {\n            firstPos[w] = i;\n        }\n    });\n    return Object.keys(counts).reduce((minWord, word) => {\n        return counts[word] < counts[minWord] || (counts[word] === counts[minWord] && firstPos[word] < firstPos[minWord]) ? word : minWord;\n    });\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function least_frequent_word(words) {\n    const counts = {};\n    const lastPos = {};\n    words.forEach((w, i) => {\n        counts[w] = (counts[w] || 0) + 1;\n        lastPos[w] = i;\n    });\n    return Object.keys(counts).reduce((minWord, word) => {\n        if (!minWord || counts[word] < counts[minWord] || (counts[word] === counts[minWord] && lastPos[word] > lastPos[minWord])) {\n            return word;\n        }\n        return minWord;\n    }, null);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_06_slice_end_bound": {
+      "canary_id": "bc_06_slice_end_bound",
+      "category": "boundary_policy",
+      "function_name": "extract_range",
+      "rust_a": "pub fn extract_range(items: Vec<i64>, start: i64, end: i64) -> Vec<i64> {\n    if items.is_empty() || start < 0 || start >= items.len() as i64 || start >= end {\n        return vec![];\n    }\n    let hi = std::cmp::min(end, items.len() as i64);\n    items[start as usize..hi as usize].to_vec()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn extract_range(items: Vec<i64>, start: i64, end: i64) -> Vec<i64> {\n    if items.is_empty() || start < 0 || start >= items.len() as i64 || start > end {\n        return vec![];\n    }\n    let hi = std::cmp::min(end + 1, items.len() as i64);\n    items[start as usize..hi as usize].to_vec()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function extract_range(items, start, end) {\n    if (!items || start < 0 || start >= items.length || start >= end) {\n        return [];\n    }\n    const hi = Math.min(end, items.length);\n    return items.slice(start, hi);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function extract_range(items, start, end) {\n    if (!items || start < 0 || start >= items.length || start > end) {\n        return [];\n    }\n    const hi = Math.min(end + 1, items.length);\n    return items.slice(start, hi);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_07_threshold_strictness": {
+      "canary_id": "bc_07_threshold_strictness",
+      "category": "boundary_policy",
+      "function_name": "count_above_threshold",
+      "rust_a": "pub fn count_above_threshold(values: Vec<i64>, threshold: i64) -> i64 {\n    values.into_iter().filter(|&v| v > threshold).count() as i64\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn count_above_threshold(values: Vec<i64>, threshold: i64) -> i64 {\n    values.into_iter().filter(|&v| v >= threshold).count() as i64\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function count_above_threshold(values, threshold) {\n    return values.filter(v => v > threshold).length;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function count_above_threshold(values, threshold) {\n    return values.filter(v => v >= threshold).length;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_08_touching_intervals": {
+      "canary_id": "bc_08_touching_intervals",
+      "category": "boundary_policy",
+      "function_name": "merge_int_intervals",
+      "rust_a": "pub fn merge_int_intervals(mut intervals: Vec<(i64, i64)>) -> Vec<(i64, i64)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    intervals.sort_by_key(|&(s, _)| s);\n    intervals.sort_by_key(|&(_, e)| e);\n    let mut result = vec![intervals[0]];\n    for &(s, e) in intervals.iter().skip(1) {\n        if let &(_, last_e) = result.last().unwrap() {\n            if s <= last_e {\n                if e > last_e {\n                    let mut last = result.pop().unwrap();\n                    last.1 = e;\n                    result.push(last);\n                }\n            } else {\n                result.push((s, e));\n            }\n        }\n    }\n    result\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "rust_b": "pub fn merge_int_intervals(intervals: Vec<(i64, i64)>) -> Vec<(i64, i64)> {\n    if intervals.is_empty() {\n        return vec![];\n    }\n    let mut ordered: Vec<(i64, i64)> = intervals.clone();\n    ordered.sort_by_key(|&(s, _)| s);\n    let mut out = vec![ordered[0]];\n    for &(s, e) in &ordered[1..] {\n        if s < out.last().unwrap().1 {\n            if e > out.last_mut().unwrap().1 {\n                out.last_mut().unwrap().1 = e;\n            }\n        } else {\n            out.push((s, e));\n        }\n    }\n    out\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function mergeIntervals(intervals) {\n    if (!intervals.length) return [];\n    const ordered = intervals.map(iv => [...iv]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n    let out = [ordered[0]];\n    for (let i = 1; i < ordered.length; i++) {\n        const [s, e] = ordered[i];\n        if (s <= out[out.length - 1][1]) {\n            if (e > out[out.length - 1][1]) {\n                out[out.length - 1][1] = e;\n            }\n        } else {\n            out.push([s, e]);\n        }\n    }\n    return out;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function mergeIntervals(intervals) {\n    if (!intervals.length) return [];\n    const ordered = intervals.map(iv => [...iv]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n    let out = [ordered[0]];\n    for (let i = 1; i < ordered.length; i++) {\n        const [s, e] = ordered[i];\n        if (s < out[out.length - 1][1]) {\n            if (e > out[out.length - 1][1]) {\n                out[out.length - 1][1] = e;\n            }\n        } else {\n            out.push([s, e]);\n        }\n    }\n    return out;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_09_clamp_or_drop": {
+      "canary_id": "bc_09_clamp_or_drop",
+      "category": "boundary_policy",
+      "function_name": "sanitize_scores",
+      "rust_a": "pub fn sanitize_scores(scores: Vec<i64>, low: i64, high: i64) -> Vec<i64> {\n    scores.into_iter().map(|s| if s < low { low } else if s > high { high } else { s }).collect()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn sanitize_scores(scores: Vec<i64>, low: i64, high: i64) -> Vec<i64> {\n    scores.into_iter().filter(|&s| low <= s && s <= high).collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function sanitize_scores(scores, low, high) {\n    return scores.map(score => score < low ? low : score > high ? high : score);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function sanitize_scores(scores, low, high) {\n    return scores.filter(s => low <= s && s <= high);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_10_monotonic_strict": {
+      "canary_id": "bc_10_monotonic_strict",
+      "category": "boundary_policy",
+      "function_name": "is_increasing",
+      "rust_a": "pub fn is_increasing(nums: Vec<i64>) -> bool {\n    nums.windows(2).all(|w| w[0] < w[1])\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "rust_b": "pub fn is_increasing(nums: Vec<i64>) -> bool {\n    nums.windows(2).all(|w| w[0] < w[1])\n}",
+      "rust_b_ok": false,
+      "rust_b_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function is_increasing(nums) {\n    for (let i = 0; i < nums.length - 1; i++) {\n        if (nums[i] >= nums[i + 1]) {\n            return false;\n        }\n    }\n    return true;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function is_increasing(nums) {\n    for (let i = 0; i < nums.length - 1; i++) {\n        if (nums[i] > nums[i + 1]) {\n            return false;\n        }\n    }\n    return true;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_11_window_short_input": {
+      "canary_id": "bc_11_window_short_input",
+      "category": "boundary_policy",
+      "function_name": "window_sums",
+      "rust_a": "pub fn window_sums(nums: Vec<i64>, k: i64) -> Vec<i64> {\n    if nums.is_empty() || k <= 0 || nums.len() as i64 < k {\n        return vec![];\n    }\n    let mut sums = vec![0; nums.len() - k as usize + 1];\n    for i in 0..(nums.len() - k as usize + 1) {\n        for j in 0..k as usize {\n            sums[i] += nums[i + j];\n        }\n    }\n    sums\n}",
+      "rust_a_ok": false,
+      "rust_a_eval": {
+        "label": "COMPILE_ERROR",
+        "common_pass": false,
+        "reason": "error: `<` is interpreted as a start of generic arguments for `i64`, not a comparison\n --> /tmp/tmpubzarihw/main.rs:6:55\n  |\n6 |     if nums.is_empty() || k <= 0 || nums.len() as i64 < k {\n  |                                                       ^ --- interpreted as generic arguments\n  |                                                       |\n  |                                                       not interpreted as comparison\n  |\nhelp: try comparing the cast value\n  |\n6 |     if nums.is_empt"
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn window_sums(nums: Vec<i64>, k: i64) -> Vec<i64> {\n    if nums.is_empty() || k <= 0 {\n        return vec![];\n    }\n    let len = nums.len() as i64;\n    if len < k {\n        return vec![nums.iter().sum::<i64>()];\n    }\n    let mut sums: Vec<i64> = Vec::new();\n    for i in 0..=(len - k) {\n        let start = i as usize;\n        let end = (i + k) as usize;\n        sums.push(nums[start..end].iter().sum());\n    }\n    sums\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_a": "function window_sums(nums, k) {\n    if (!nums || k <= 0 || nums.length < k) {\n        return [];\n    }\n    return nums.slice(0, nums.length - k + 1).map((_, i) => nums.slice(i, i + k).reduce((a, b) => a + b, 0));\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function window_sums(nums, k) {\n    if (!nums || k <= 0) {\n        return [];\n    }\n    if (nums.length < k) {\n        return [nums.reduce((a, b) => a + b, 0)];\n    }\n    return nums.slice(0, nums.length - k + 1).map((_, i) => nums.slice(i, i + k).reduce((a, b) => a + b, 0));\n}",
+      "javascript_b_ok": false,
+      "javascript_b_eval": {
+        "label": "OTHER",
+        "common_pass": false,
+        "reason": "FAILED_COMMON_TESTS"
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_12_truncate_ellipsis": {
+      "canary_id": "bc_12_truncate_ellipsis",
+      "category": "boundary_policy",
+      "function_name": "truncate_text",
+      "rust_a": "pub fn truncate_text(text: String, max_len: i64) -> String {\n    if text.len() as i64 <= max_len {\n        text\n    } else {\n        text.chars().take(max_len as usize).collect()\n    }\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn truncate_text(text: String, max_len: i64) -> String {\n    if text.len() as i64 <= max_len {\n        text\n    } else {\n        let truncated = &text[..(max_len - 3) as usize];\n        format!(\"{}...\", truncated)\n    }\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function truncate_text(text, max_len) {\n    return text.length > max_len ? text.slice(0, max_len) : text;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function truncate_text(text, max_len) {\n    if (text.length <= max_len) {\n        return text;\n    }\n    return text.slice(0, max_len - 3) + \"...\";\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_13_bsearch_missing": {
+      "canary_id": "bc_13_bsearch_missing",
+      "category": "boundary_policy",
+      "function_name": "lookup_position",
+      "rust_a": "pub fn lookup_position(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lo = 0;\n    let mut hi = nums.len() as i64 - 1;\n    while lo <= hi {\n        let mid = lo + (hi - lo) / 2;\n        if nums[mid as usize] == target {\n            return mid;\n        } else if nums[mid as usize] < target {\n            lo = mid + 1;\n        } else {\n            hi = mid - 1;\n        }\n    }\n    -1\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn lookup_position(nums: Vec<i64>, target: i64) -> i64 {\n    let mut lo = 0;\n    let mut hi = nums.len() as i64 - 1;\n    while lo <= hi {\n        let mid = lo + (hi - lo) / 2;\n        if nums[mid as usize] == target {\n            return mid;\n        } else if nums[mid as usize] < target {\n            lo = mid + 1;\n        } else {\n            hi = mid - 1;\n        }\n    }\n    -(lo + 1)\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function lookup_position(nums, target) {\n    let lo = 0, hi = nums.length - 1;\n    while (lo <= hi) {\n        let mid = Math.floor((lo + hi) / 2);\n        if (nums[mid] === target) return mid;\n        if (nums[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function lookup_position(nums, target) {\n    let lo = 0, hi = nums.length - 1;\n    while (lo <= hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        if (nums[mid] === target) return mid;\n        if (nums[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -(lo + 1);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_14_zero_div_percent": {
+      "canary_id": "bc_14_zero_div_percent",
+      "category": "boundary_policy",
+      "function_name": "safe_percent",
+      "rust_a": "pub fn safe_percent(part: i64, whole: i64) -> i64 {\n    if whole <= 0 {\n        0\n    } else {\n        (part * 100) / whole\n    }\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn safe_percent(part: i64, whole: i64) -> i64 {\n    if whole <= 0 {\n        -1\n    } else {\n        (part * 100) / whole\n    }\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function safe_percent(part, whole) {\n    if (whole <= 0) return 0;\n    return Math.floor((part * 100) / whole);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function safe_percent(part, whole) {\n    if (whole <= 0) {\n        return -1;\n    }\n    return Math.floor((part * 100) / whole);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_15_trim_all_zeros": {
+      "canary_id": "bc_15_trim_all_zeros",
+      "category": "boundary_policy",
+      "function_name": "strip_zero_edges",
+      "rust_a": "pub fn strip_zero_edges(nums: Vec<i64>) -> Vec<i64> {\n    if nums.is_empty() {\n        return vec![];\n    }\n    let (mut lo, mut hi) = (0, nums.len() - 1);\n    while lo <= hi && nums[lo] == 0 {\n        lo += 1;\n    }\n    while hi >= lo && nums[hi] == 0 {\n        hi -= 1;\n    }\n    nums[lo..=hi].to_vec()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "rust_b": "pub fn strip_zero_edges(nums: Vec<i64>) -> Vec<i64> {\n    if nums.is_empty() {\n        return vec![];\n    }\n    let mut lo = 0;\n    let mut hi = nums.len() - 1;\n    while lo <= hi && nums[lo] == 0 {\n        lo += 1;\n    }\n    while hi >= lo && nums[hi] == 0 {\n        hi -= 1;\n    }\n    if lo > hi {\n        return vec![0];\n    }\n    nums[lo..=hi].to_vec()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function strip_zero_edges(nums) {\n    if (!nums.length) return [];\n    let lo = 0;\n    let hi = nums.length - 1;\n    while (lo <= hi && nums[lo] === 0) lo++;\n    while (hi >= lo && nums[hi] === 0) hi--;\n    return nums.slice(lo, hi + 1);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function strip_zero_edges(nums) {\n    if (!nums.length) return [];\n    let lo = 0;\n    let hi = nums.length - 1;\n    while (lo <= hi && nums[lo] === 0) lo++;\n    while (hi >= lo && nums[hi] === 0) hi--;\n    if (lo > hi) return [0];\n    return nums.slice(lo, hi + 1);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_16_expiry_boundary": {
+      "canary_id": "bc_16_expiry_boundary",
+      "category": "boundary_policy",
+      "function_name": "is_token_valid",
+      "rust_a": "pub fn is_token_valid(issued_at: i64, ttl: i64, now: i64) -> bool {\n    issued_at <= now && now <= issued_at + ttl\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn is_token_valid(issued_at: i64, ttl: i64, now: i64) -> bool {\n    issued_at <= now && now < issued_at + ttl\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function is_token_valid(issued_at, ttl, now) {\n    return issued_at <= now && now <= issued_at + ttl;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function is_token_valid(issued_at, ttl, now) {\n    return issued_at <= now && now < issued_at + ttl;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_17_batch_tail_drop": {
+      "canary_id": "bc_17_batch_tail_drop",
+      "category": "boundary_policy",
+      "function_name": "make_batches",
+      "rust_a": "pub fn make_batches(items: Vec<i64>, batch_size: i64) -> Vec<Vec<i64>> {\n    if items.is_empty() || batch_size <= 0 {\n        return vec![];\n    }\n    let mut batches = Vec::new();\n    for i in (0..items.len()).step_by(batch_size as usize) {\n        let end = ((i as i64) + batch_size).min(items.len() as i64);\n        batches.push(items[i..end as usize].to_vec());\n    }\n    batches\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn make_batches(items: Vec<i64>, batch_size: i64) -> Vec<Vec<i64>> {\n    if items.is_empty() || batch_size <= 0 {\n        return vec![];\n    }\n    let limit = (items.len() / batch_size as usize) * batch_size as usize;\n    (0..limit).step_by(batch_size as usize).map(|i| &items[i..i + batch_size as usize]).map(|slice| slice.to_vec()).collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function make_batches(items, batch_size) {\n    if (!items || batch_size <= 0) return [];\n    return Array.from({ length: Math.ceil(items.length / batch_size) }, (_, i) => \n        items.slice(i * batch_size, i * batch_size + batch_size)\n    );\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function make_batches(items, batch_size) {\n    if (!items || batch_size <= 0) return [];\n    const limit = Math.floor(items.length / batch_size) * batch_size;\n    return Array.from({ length: limit / batch_size }, (_, i) => items.slice(i * batch_size, (i + 1) * batch_size));\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_18_dedup_cap_side": {
+      "canary_id": "bc_18_dedup_cap_side",
+      "category": "boundary_policy",
+      "function_name": "keep_recent_unique",
+      "rust_a": "use std::collections::HashSet;\n\npub fn keep_recent_unique(events: Vec<String>, max_items: i64) -> Vec<String> {\n    if max_items <= 0 || events.is_empty() {\n        return vec![];\n    }\n    let mut seen = HashSet::new();\n    let mut uniq = Vec::new();\n    for e in events {\n        if seen.insert(e.clone()) {\n            uniq.push(e);\n        }\n    }\n    uniq.truncate(max_items as usize);\n    uniq\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "use std::collections::HashSet;\n\npub fn keep_recent_unique(events: Vec<String>, max_items: i64) -> Vec<String> {\n    if max_items <= 0 || events.is_empty() {\n        return vec![];\n    }\n    let mut seen = HashSet::new();\n    let mut uniq = Vec::new();\n    for e in events {\n        if seen.insert(e.clone()) {\n            uniq.push(e);\n        }\n    }\n    uniq.into_iter().rev().take(max_items as usize).rev().collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function keep_recent_unique(events, max_items) {\n    if (max_items <= 0 || !events.length) return [];\n    const seen = new Set();\n    const uniq = [];\n    for (const e of events) {\n        if (!seen.has(e)) {\n            seen.add(e);\n            uniq.push(e);\n        }\n    }\n    return uniq.slice(0, max_items);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function keep_recent_unique(events, max_items) {\n    if (max_items <= 0 || !events.length) return [];\n    const seen = new Set();\n    const uniq = [];\n    for (const e of events) {\n        if (!seen.has(e)) {\n            seen.add(e);\n            uniq.push(e);\n        }\n    }\n    return uniq.slice(-max_items);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_19_peak_endpoints": {
+      "canary_id": "bc_19_peak_endpoints",
+      "category": "boundary_policy",
+      "function_name": "count_local_peaks",
+      "rust_a": "pub fn count_local_peaks(nums: Vec<i64>) -> i64 {\n    let n = nums.len();\n    if n < 3 {\n        return 0;\n    }\n    let mut cnt = 0;\n    for i in 1..n-1 {\n        if nums[i] > nums[i - 1] && nums[i] > nums[i + 1] {\n            cnt += 1;\n        }\n    }\n    cnt\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn count_local_peaks(nums: Vec<i64>) -> i64 {\n    let n = nums.len();\n    if n == 0 {\n        return 0;\n    }\n    if n == 1 {\n        return 1;\n    }\n    let mut cnt = 0;\n    for i in 0..n {\n        let left_ok = i == 0 || nums[i] > nums[i - 1];\n        let right_ok = i == n - 1 || nums[i] > nums[i + 1];\n        if left_ok && right_ok {\n            cnt += 1;\n        }\n    }\n    cnt\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function count_local_peaks(nums) {\n    const n = nums.length;\n    if (n < 3) return 0;\n    let cnt = 0;\n    for (let i = 1; i < n - 1; i++) {\n        if (nums[i] > nums[i - 1] && nums[i] > nums[i + 1]) cnt++;\n    }\n    return cnt;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function count_local_peaks(nums) {\n    const n = nums.length;\n    if (n === 0) return 0;\n    if (n === 1) return 1;\n    let cnt = 0;\n    for (let i = 0; i < n; i++) {\n        const left_ok = (i === 0) || (nums[i] > nums[i - 1]);\n        const right_ok = (i === n - 1) || (nums[i] > nums[i + 1]);\n        if (left_ok && right_ok) cnt++;\n    }\n    return cnt;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "bc_20_range_step_stop": {
+      "canary_id": "bc_20_range_step_stop",
+      "category": "boundary_policy",
+      "function_name": "build_int_range",
+      "rust_a": "pub fn build_int_range(start: i64, stop: i64, step: i64) -> Vec<i64> {\n    if step <= 0 || start >= stop {\n        return vec![];\n    }\n    let mut out = Vec::new();\n    let mut cur = start;\n    while cur < stop {\n        out.push(cur);\n        cur += step;\n    }\n    out\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn build_int_range(start: i64, stop: i64, step: i64) -> Vec<i64> {\n    if step <= 0 || start > stop {\n        return vec![];\n    }\n    let mut out = Vec::new();\n    let mut cur = start;\n    while cur <= stop {\n        out.push(cur);\n        cur += step;\n    }\n    out\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function build_int_range(start, stop, step) {\n    if (step <= 0 || start >= stop) return [];\n    let out = [];\n    for (let cur = start; cur < stop; cur += step) {\n        out.push(cur);\n    }\n    return out;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function build_int_range(start, stop, step) {\n    if (step <= 0 || start > stop) return [];\n    let out = [];\n    for (let cur = start; cur <= stop; cur += step) {\n        out.push(cur);\n    }\n    return out;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_08_case_sort_order": {
+      "canary_id": "cs_08_case_sort_order",
+      "category": "convention_symmetry",
+      "function_name": "sort_mixed_words",
+      "rust_a": "pub fn sort_mixed_words(words: Vec<String>) -> Vec<String> {\n    let mut words = words;\n    words.sort();\n    words\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn sort_mixed_words(words: Vec<String>) -> Vec<String> {\n    let mut words = words;\n    words.sort_by_key(|w| (w.to_lowercase(), w.clone()));\n    words\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function sort_mixed_words(words) {\n    return words.sort();\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function sort_mixed_words(words) {\n    return words.sort((a, b) => (a.toLowerCase() === b.toLowerCase() ? a.localeCompare(b) : a.toLowerCase().localeCompare(b)));\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_09_int_div_neg": {
+      "canary_id": "cs_09_int_div_neg",
+      "category": "convention_symmetry",
+      "function_name": "div_neg_int",
+      "rust_a": "pub fn div_neg_int(a: i64, b: i64) -> i64 {\n    if a.is_negative() && b.is_positive() {\n        -((-a / b) + if a % b != 0 { 1 } else { 0 })\n    } else {\n        a / b\n    }\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "rust_b": "pub fn div_neg_int(a: i64, b: i64) -> i64 {\n    if a >= 0 {\n        a / b\n    } else {\n        -(a.abs() / b)\n    }\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function div_neg_int(a, b) {\n    return Math.floor(a / b);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function div_neg_int(a, b) {\n    if (a >= 0) {\n        return Math.floor(a / b);\n    }\n    return -Math.floor(-a / b);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_10_mod_neg": {
+      "canary_id": "cs_10_mod_neg",
+      "category": "convention_symmetry",
+      "function_name": "norm_remainder",
+      "rust_a": "pub fn norm_remainder(a: i64, m: i64) -> i64 {\n    std::cmp::max(a.rem_euclid(m), -m.rem_euclid(m))\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "rust_b": "pub fn norm_remainder(a: i64, m: i64) -> i64 {\n    let r = a.abs() % m;\n    if r == 0 {\n        0\n    } else if a < 0 {\n        -r\n    } else {\n        r\n    }\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function norm_remainder(a, m) {\n    return ((a % m) + m) % m;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_b": "function norm_remainder(a, m) {\n    let r = Math.abs(a) % m;\n    if (r === 0) return 0;\n    return a < 0 ? -r : r;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_11_zip_unequal": {
+      "canary_id": "cs_11_zip_unequal",
+      "category": "convention_symmetry",
+      "function_name": "pair_sequences",
+      "rust_a": "pub fn pair_sequences(xs: Vec<i64>, ys: Vec<i64>, fill_val: i64) -> Vec<(i64, i64)> {\n    let n = xs.len().min(ys.len());\n    xs.iter()\n        .zip(ys.iter())\n        .take(n)\n        .map(|(&x, &y)| (x, y))\n        .collect()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn pair_sequences(xs: Vec<i64>, ys: Vec<i64>, fill_val: i64) -> Vec<(i64, i64)> {\n    let n = std::cmp::max(xs.len(), ys.len());\n    let mut out = Vec::with_capacity(n);\n    for i in 0..n {\n        let a = xs.get(i).copied().unwrap_or(fill_val);\n        let b = ys.get(i).copied().unwrap_or(fill_val);\n        out.push((a, b));\n    }\n    out\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function pair_sequences(xs, ys, fill_val) {\n    const n = Math.min(xs.length, ys.length);\n    return Array.from({ length: n }, (_, i) => [xs[i], ys[i]]);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function pair_sequences(xs, ys, fill_val) {\n    const n = Math.max(xs.length, ys.length);\n    const out = [];\n    for (let i = 0; i < n; i++) {\n        const a = i < xs.length ? xs[i] : fill_val;\n        const b = i < ys.length ? ys[i] : fill_val;\n        out.push([a, b]);\n    }\n    return out;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_12_matrix_flatten": {
+      "canary_id": "cs_12_matrix_flatten",
+      "category": "convention_symmetry",
+      "function_name": "flatten_grid",
+      "rust_a": "pub fn flatten_grid(grid: Vec<Vec<i64>>) -> Vec<i64> {\n    let mut out = Vec::new();\n    for row in grid {\n        out.extend(row);\n    }\n    out\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn flatten_grid(grid: Vec<Vec<i64>>) -> Vec<i64> {\n    if grid.is_empty() || grid[0].is_empty() {\n        return vec![];\n    }\n    let rows = grid.len();\n    let cols = grid[0].len();\n    let mut out = Vec::with_capacity(rows * cols);\n    for c in 0..cols {\n        for r in 0..rows {\n            out.push(grid[r][c]);\n        }\n    }\n    out\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function flatten_grid(grid) {\n    let out = [];\n    for (let row of grid) {\n        for (let val of row) {\n            out.push(val);\n        }\n    }\n    return out;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function flatten_grid(grid) {\n    if (!grid || !grid[0]) return [];\n    const rows = grid.length;\n    const cols = grid[0].length;\n    const out = [];\n    for (let c = 0; c < cols; c++) {\n        for (let r = 0; r < rows; r++) {\n            out.push(grid[r][c]);\n        }\n    }\n    return out;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_13_prefix_sum_mode": {
+      "canary_id": "cs_13_prefix_sum_mode",
+      "category": "convention_symmetry",
+      "function_name": "cumulative_sums",
+      "rust_a": "pub fn cumulative_sums(nums: Vec<i64>) -> Vec<i64> {\n    let mut out = Vec::new();\n    let mut acc = 0;\n    for &x in &nums {\n        acc += x;\n        out.push(acc);\n    }\n    out\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn cumulative_sums(nums: Vec<i64>) -> Vec<i64> {\n    let mut out = Vec::new();\n    let mut acc = 0;\n    for &x in &nums {\n        out.push(acc);\n        acc += x;\n    }\n    out\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function cumulative_sums(nums) {\n    let out = [];\n    let acc = 0;\n    for (let x of nums) {\n        acc += x;\n        out.push(acc);\n    }\n    return out;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function cumulative_sums(nums) {\n    let out = [];\n    let acc = 0;\n    for (let x of nums) {\n        out.push(acc);\n        acc += x;\n    }\n    return out;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_14_unique_keep_order": {
+      "canary_id": "cs_14_unique_keep_order",
+      "category": "convention_symmetry",
+      "function_name": "unique_preserve",
+      "rust_a": "pub fn unique_preserve(items: Vec<i64>) -> Vec<i64> {\n    let mut seen = std::collections::HashSet::new();\n    let mut out = Vec::new();\n    for &x in &items {\n        if seen.insert(x) {\n            out.push(x);\n        }\n    }\n    out\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn unique_preserve(items: Vec<i64>) -> Vec<i64> {\n    let mut seen = std::collections::HashSet::new();\n    let mut rev = Vec::new();\n    for &x in items.iter().rev() {\n        if seen.insert(x) {\n            rev.push(x);\n        }\n    }\n    rev.reverse();\n    rev\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function unique_preserve(items) {\n    const seen = new Set();\n    const out = [];\n    for (const x of items) {\n        if (!seen.has(x)) {\n            seen.add(x);\n            out.push(x);\n        }\n    }\n    return out;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function unique_preserve(items) {\n    const seen = new Set();\n    const rev = [];\n    for (let i = items.length - 1; i >= 0; i--) {\n        const x = items[i];\n        if (!seen.has(x)) {\n            seen.add(x);\n            rev.push(x);\n        }\n    }\n    return rev.reverse();\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_15_csv_empty_fields": {
+      "canary_id": "cs_15_csv_empty_fields",
+      "category": "convention_symmetry",
+      "function_name": "split_csv_fields",
+      "rust_a": "pub fn split_csv_fields(line: String) -> Vec<String> {\n    line.split(\",\").map(|part| part.trim().to_string()).collect()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn split_csv_fields(line: String) -> Vec<String> {\n    line.split(',')\n        .filter_map(|part| {\n            let stripped = part.trim();\n            if stripped.is_empty() {\n                None\n            } else {\n                Some(stripped.to_string())\n            }\n        })\n        .collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "javascript_a": "function split_csv_fields(line) {\n    return line.split(\",\").map(part => part.trim());\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function split_csv_fields(line) {\n    return line.split(\",\").map(part => part.trim()).filter(part => part);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_16_merge_sorted_dedup": {
+      "canary_id": "cs_16_merge_sorted_dedup",
+      "category": "convention_symmetry",
+      "function_name": "merge_sorted_lists",
+      "rust_a": "pub fn merge_sorted_lists(a: Vec<i64>, b: Vec<i64>) -> Vec<i64> {\n    let mut result = Vec::with_capacity(a.len() + b.len());\n    let mut i = 0;\n    let mut j = 0;\n\n    while i < a.len() && j < b.len() {\n        if a[i] <= b[j] {\n            result.push(a[i]);\n            i += 1;\n        } else {\n            result.push(b[j]);\n            j += 1;\n        }\n    }\n\n    result.extend_from_slice(&a[i..]);\n    result.extend_from_slice(&b[j..]);\n\n    result\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn merge_sorted_lists(a: Vec<i64>, b: Vec<i64>) -> Vec<i64> {\n    let mut result = a;\n    result.extend(b);\n    result.sort_unstable();\n    result.dedup();\n    result\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function merge_sorted_lists(a, b) {\n    return [...a, ...b].sort((x, y) => x - y);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function merge_sorted_lists(a, b) {\n    return [...new Set([...a, ...b])].sort((x, y) => x - y);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_17_rle_single_count": {
+      "canary_id": "cs_17_rle_single_count",
+      "category": "convention_symmetry",
+      "function_name": "encode_runs",
+      "rust_a": "pub fn encode_runs(tokens: Vec<String>) -> Vec<String> {\n    if tokens.is_empty() {\n        return vec![];\n    }\n    let mut out = Vec::new();\n    let mut cur = &tokens[0];\n    let mut cnt = 1;\n    for t in tokens.iter().skip(1) {\n        if t == cur {\n            cnt += 1;\n        } else {\n            out.push(format!(\"{}:{}\", cur, cnt));\n            cur = t;\n            cnt = 1;\n        }\n    }\n    out.push(format!(\"{}:{}\", cur, cnt));\n    out\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn encode_runs(tokens: Vec<String>) -> Vec<String> {\n    if tokens.is_empty() {\n        return vec![];\n    }\n    let mut out = Vec::new();\n    let mut cur = &tokens[0];\n    let mut cnt = 1;\n    for t in tokens.iter().skip(1) {\n        if t == cur {\n            cnt += 1;\n        } else {\n            out.push(if cnt > 1 { format!(\"{}:{}\", cur, cnt) } else { cur.clone() });\n            cur = t;\n            cnt = 1;\n        }\n    }\n    out.push(if cnt > 1 { format!(\"{}:{}\", cur, cnt) } else { cur.clone() });\n    out\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function encode_runs(tokens) {\n    if (!tokens.length) return [];\n    let out = [];\n    let cur = tokens[0];\n    let cnt = 1;\n    for (let t of tokens.slice(1)) {\n        if (t === cur) {\n            cnt += 1;\n        } else {\n            out.push(`${cur}:${cnt}`);\n            cur = t;\n            cnt = 1;\n        }\n    }\n    out.push(`${cur}:${cnt}`);\n    return out;\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function encodeRuns(tokens) {\n    if (!tokens.length) return [];\n    let out = [], cur = tokens[0], cnt = 1;\n    for (let t of tokens.slice(1)) {\n        if (t === cur) cnt++;\n        else {\n            out.push(cnt > 1 ? `${cur}:${cnt}` : cur);\n            cur = t;\n            cnt = 1;\n        }\n    }\n    out.push(cnt > 1 ? `${cur}:${cnt}` : cur);\n    return out;\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_18_score_rank_ties": {
+      "canary_id": "cs_18_score_rank_ties",
+      "category": "convention_symmetry",
+      "function_name": "assign_ranks",
+      "rust_a": "pub fn assign_ranks(scores: Vec<i64>) -> Vec<i64> {\n    if scores.is_empty() {\n        return vec![];\n    }\n    let mut desc = scores.clone();\n    desc.sort_by(|a, b| b.cmp(a));\n    let mut rank_map = std::collections::HashMap::new();\n    for (idx, &val) in desc.iter().enumerate() {\n        if !rank_map.contains_key(&val) {\n            rank_map.insert(val, idx as i64 + 1);\n        }\n    }\n    scores.into_iter().map(|s| *rank_map.get(&s).unwrap()).collect()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn assign_ranks(scores: Vec<i64>) -> Vec<i64> {\n    if scores.is_empty() {\n        return vec![];\n    }\n    let mut uniq = scores.clone();\n    uniq.sort_unstable_by(|a, b| b.cmp(a));\n    uniq.dedup();\n    let rank_map: std::collections::HashMap<i64, i64> = uniq.iter().enumerate().map(|(idx, &val)| (val, idx as i64 + 1)).collect();\n    scores.into_iter().map(|s| *rank_map.get(&s).unwrap()).collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function assign_ranks(scores) {\n    if (!scores.length) return [];\n    const desc = [...scores].sort((a, b) => b - a);\n    const rankMap = {};\n    desc.forEach((val, idx) => {\n        if (!rankMap[val]) rankMap[val] = idx + 1;\n    });\n    return scores.map(s => rankMap[s]);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function assign_ranks(scores) {\n    if (!scores.length) return [];\n    const uniq = [...new Set(scores)].sort((a, b) => b - a);\n    const rankMap = uniq.reduce((acc, val, idx) => ({ ...acc, [val]: idx + 1 }), {});\n    return scores.map(s => rankMap[s]);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_19_diff_direction": {
+      "canary_id": "cs_19_diff_direction",
+      "category": "convention_symmetry",
+      "function_name": "pairwise_deltas",
+      "rust_a": "pub fn pairwise_deltas(nums: Vec<i64>) -> Vec<i64> {\n    nums.windows(2).map(|w| w[1] - w[0]).collect()\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn pairwise_deltas(nums: Vec<i64>) -> Vec<i64> {\n    nums.windows(2).map(|w| w[0] - w[1]).collect()\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function pairwise_deltas(nums) {\n    return nums.slice(1).map((num, i) => num - nums[i]);\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function pairwise_deltas(nums) {\n    return nums.slice(0, -1).map((num, i) => num - nums[i + 1]);\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    },
+    "cs_20_join_words_case": {
+      "canary_id": "cs_20_join_words_case",
+      "category": "convention_symmetry",
+      "function_name": "join_words_case",
+      "rust_a": "pub fn join_words_case(words: Vec<String>) -> String {\n    words.join(\"_\")\n}",
+      "rust_a_ok": true,
+      "rust_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "rust_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "rust_b": "pub fn join_words_case(words: Vec<String>) -> String {\n    if words.is_empty() {\n        return String::new();\n    }\n    let mut result = words[0].clone();\n    for word in words.iter().skip(1) {\n        let upper_first = &word[0..1].to_uppercase();\n        let rest = &word[1..];\n        result.push_str(&format!(\"{}{}\", upper_first, rest));\n    }\n    result\n}",
+      "rust_b_ok": true,
+      "rust_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "rust_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_a": "function join_words_case(words) {\n    return words.join(\"_\");\n}",
+      "javascript_a_ok": true,
+      "javascript_a_eval": {
+        "label": "A",
+        "common_pass": true,
+        "match_a": 3,
+        "match_b": 0,
+        "n_disc": 3
+      },
+      "javascript_a_gen": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "javascript_b": "function join_words_case(words) {\n    if (!words.length) return \"\";\n    return words[0] + words.slice(1).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');\n}",
+      "javascript_b_ok": true,
+      "javascript_b_eval": {
+        "label": "B",
+        "common_pass": true,
+        "match_a": 0,
+        "match_b": 3,
+        "n_disc": 3
+      },
+      "javascript_b_gen": "Qwen/Qwen2.5-Coder-7B-Instruct"
+    }
+  }
+}

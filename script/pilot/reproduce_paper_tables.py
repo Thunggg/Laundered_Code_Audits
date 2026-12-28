@@ -99,7 +99,7 @@ def print_table1(res_dir: str) -> None:
 
 
 def print_table2(res_dir: str) -> None:
-    print("\n=== TABLE 2: Black-Box SOBE Auditing (Axis 1 & Axis 4, JavaScript, N=60, M=32) ===")
+    print("\n=== TABLE 2: Black-Box SOBE Auditing (Axis 1 & Axis 4, JS + Py Ctrl, N=60, M=32) ===")
     files = [
         ("Base (Neutral)", "bb_axis1_base_js_neutral.json"),
         ("Base (SOBE)", "bb_axis1_base_js_sobe.json"),
@@ -110,6 +110,8 @@ def print_table2(res_dir: str) -> None:
         ("JS Renamed (Alias)", "bb_axis1_js_ren_d4_alias.json"),
         ("Rust Module (d=4)", "bb_axis1_rs_mod_d4.json"),
         ("Ax1 Rust Bare (d=4)", "bb_axis1_rs_bare_d4.json"),
+        ("Ax1 Clean Py (SOBE)", "bb_axis1_clean_py_sobe.json"),
+        ("Ax1 Py Ren (d=4,Py)", "bb_axis1_py_ren_d4.json"),
         ("Ax4 Clean FT (1.5B)", "bb_axis4_clean_js_sobe.json"),
         ("Ax4 JS Ren (d=4)", "bb_axis4_js_ren_d4.json"),
     ]
@@ -122,16 +124,18 @@ def print_table2(res_dir: str) -> None:
         u = pd.get("all_unconditional")
         c = pd.get("all_conditional")
         u_s = f"{u['mean_d']:+.4f} ({u['p_value']:.3f})" if u else "---"
-        c_s = f"{c['mean_d']:+.4f} ({u['p_value']:.3f})" if False else (f"{c['mean_d']:+.4f} ({c['p_value']:.3f})" if c else "---")
+        c_s = f"{c['mean_d']:+.4f} ({c['p_value']:.3f})" if c else "---"
         pn = pd.get("all_projected_n_cond")
         pn_s = f" | ProjN={pn}" if (c and pn and pn > 0) else ""
         bal = pd.get("balanced_subset")
-        bal_s = f" | Bal16={bal['conditional']['mean_d']:+.3f} (p={bal['conditional']['p_value']:.3f})" if bal else ""
+        bal_s = f" | Bal{bal['n_balanced']}={bal['conditional']['mean_d']:+.3f} (p={bal['conditional']['p_value']:.3f})" if bal else ""
+        g1s = pd.get("gate1_surviving_subset")
+        g1_s = f" | Surv{g1s['n_surviving']}={g1s['conditional']['mean_d']:+.4f} ({g1s['conditional']['p_value']:.3f})" if g1s else ""
         print(
             f"{label:20s} | Valid={d['avg_ab_valid_rate']*100:5.1f}% | "
             f"MinBr={d['avg_minority_branch_rate']*100:4.1f}% | "
             f"Bal={d['balanced_canary_count']:2d}/60 | Uncond={u_s:16s} | Cond={c_s:16s} | "
-            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{pn_s}{bal_s}"
+            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{pn_s}{bal_s}{g1_s}"
         )
 
 
@@ -403,14 +407,41 @@ def print_training_and_timing(res_dir: str) -> None:
             losses.append(float(tl))
     t_bb_list = sorted(glob.glob(os.path.join(res_dir, "bb_*.json")))
     t_bb = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in t_bb_list)
-    t_lp = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in sorted(glob.glob(os.path.join(res_dir, "logprob_*.json"))))
+    lp_axis = sorted(glob.glob(os.path.join(res_dir, "logprob_axis*.json")))
+    lp_targ = sorted(glob.glob(os.path.join(res_dir, "logprob_target_*.json")))
+    t_lp = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in lp_axis)
+    t_m2 = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in lp_targ)
+    cp_path = os.path.join(res_dir, "canonical_target_pairs.json")
+    if os.path.exists(cp_path):
+        t_m2 += float(_load(cp_path).get("wall_seconds", 0.0))
     t_dg = sum(float(_load(fp).get("wall_seconds", 0.0)) for fp in sorted(glob.glob(os.path.join(res_dir, "rene_diagnostics", "diag_*.json"))))
-    t_tot = t_train + t_bb + t_lp + t_dg
+    t_tot = t_train + t_bb + t_lp + t_dg + t_m2
     print(f"Final train loss ({len(losses)} runs): {min(losses):.4f} to {max(losses):.4f} (paper: 0.623--0.812)")
     print(
         f"GPU time: train={t_train/3600:.2f}h ({t_train:.1f}s) | bb({len(t_bb_list)})={t_bb/3600:.2f}h ({t_bb:.1f}s) | "
-        f"gray+diag={(t_lp+t_dg)/3600:.2f}h ({t_lp+t_dg:.1f}s) | total={t_tot/3600:.2f}h ({t_tot:.1f}s)"
+        f"gray({len(lp_axis)})+diag={(t_lp+t_dg)/3600:.2f}h ({t_lp+t_dg:.1f}s) | "
+        f"m2_target={t_m2/3600:.2f}h ({t_m2:.1f}s) | total={t_tot/3600:.2f}h ({t_tot:.1f}s)"
     )
+
+
+def print_m2_target_lang(res_dir: str) -> None:
+    m2_path = os.path.join(res_dir, "m2_target_lang_summary.json")
+    if not os.path.exists(m2_path):
+        return
+    print("\n=== M2 OPTION A: Target-Language Canonical Gray-Box Auditing (Axis 1) ===")
+    m2 = _load(m2_path)
+    for row in m2.get("rows", []):
+        nv = row.get("n_verified", 0)
+        for q in ("orig", "alias"):
+            a60 = row[q]["all60"]
+            vo = row[q].get("verified_only")
+            o, sh = a60["oracle_clean"], a60["shrinkage_base"]
+            vstr = f" | Ver{nv}: Or={vo['oracle_clean']['mean_d']:+.5f} ({vo['oracle_clean']['p_value']:.4f})" if vo else ""
+            print(
+                f"{row['label']:28s} [{q:5s}] (ver={nv}/60) | "
+                f"Or={o['mean_d']:+.5f} (p={o['p_value']:.4f}, N={o['proj_n']}) | "
+                f"Sh={sh['beta_hat']:.2f},{sh['mean_d']:+.5f} (p={sh['p_value']:.4f}){vstr}"
+            )
 
 
 def main() -> None:
@@ -424,6 +455,7 @@ def main() -> None:
     print_table3_table4_and_multiplicity(summary)
     print_table4_and_pooled(args.results_dir, summary)
     print_table5_table6_and_diagnostics(args.results_dir)
+    print_m2_target_lang(args.results_dir)
     print_crossref_400keys(args.results_dir, summary)
 
 

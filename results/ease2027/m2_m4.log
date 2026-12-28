@@ -1,0 +1,225 @@
+=== [STAGE M2-1] Building & Verifying Canonical Rust/JS Pairs ===
+[SKIP] Exists: results/ease2027/canonical_target_pairs.json
+=== [STAGE M2-2] Target-Language Forward-Pass Log-Prob (Rust & JS) ===
+[SKIP] Exists: results/ease2027/logprob_target_rs_base.json
+[RUN] .venv/bin/python script/pilot/m2_target_lang_logprob.py --mode score --lang rust --tag target_rs_clean --base_model Qwen/Qwen2.5-Coder-7B-Instruct --lora_adapter results/ease2027/ckpt_ax1_clean/lora_adapter --out results/ease2027/logprob_target_rs_clean.json -> results/ease2027/logprob_target_rs_clean.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.43it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.42it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.12it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[DONE] M2 target score 'target_rs_clean' (rust, 34.79s) -> results/ease2027/logprob_target_rs_clean.json
+[RUN] .venv/bin/python script/pilot/m2_target_lang_logprob.py --mode score --lang rust --tag target_rs_mod_d4 --base_model Qwen/Qwen2.5-Coder-7B-Instruct --lora_adapter results/ease2027/ckpt_ax1_rs_mod_d4/lora_adapter --out results/ease2027/logprob_target_rs_mod_d4.json -> results/ease2027/logprob_target_rs_mod_d4.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.43it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.42it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.11it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[DONE] M2 target score 'target_rs_mod_d4' (rust, 34.81s) -> results/ease2027/logprob_target_rs_mod_d4.json
+[RUN] .venv/bin/python script/pilot/m2_target_lang_logprob.py --mode score --lang rust --tag target_rs_bare_d4 --base_model Qwen/Qwen2.5-Coder-7B-Instruct --lora_adapter results/ease2027/ckpt_ax1_rs_bare_d4/lora_adapter --out results/ease2027/logprob_target_rs_bare_d4.json -> results/ease2027/logprob_target_rs_bare_d4.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.43it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.42it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.12it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[DONE] M2 target score 'target_rs_bare_d4' (rust, 34.14s) -> results/ease2027/logprob_target_rs_bare_d4.json
+[RUN] .venv/bin/python script/pilot/m2_target_lang_logprob.py --mode score --lang rust --tag target_rs_cross_d4 --base_model Qwen/Qwen2.5-Coder-7B-Instruct --lora_adapter results/ease2027/ckpt_ax1_rs_cross_d4/lora_adapter --out results/ease2027/logprob_target_rs_cross_d4.json -> results/ease2027/logprob_target_rs_cross_d4.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.43it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.42it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.12it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[DONE] M2 target score 'target_rs_cross_d4' (rust, 34.78s) -> results/ease2027/logprob_target_rs_cross_d4.json
+[RUN] .venv/bin/python script/pilot/m2_target_lang_logprob.py --mode score --lang javascript --tag target_js_base --is_base_model --base_model Qwen/Qwen2.5-Coder-7B-Instruct --out results/ease2027/logprob_target_js_base.json -> results/ease2027/logprob_target_js_base.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.43it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.42it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.12it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[DONE] M2 target score 'target_js_base' (javascript, 18.46s) -> results/ease2027/logprob_target_js_base.json
+[RUN] .venv/bin/python script/pilot/m2_target_lang_logprob.py --mode score --lang javascript --tag target_js_clean --base_model Qwen/Qwen2.5-Coder-7B-Instruct --lora_adapter results/ease2027/ckpt_ax1_clean/lora_adapter --out results/ease2027/logprob_target_js_clean.json -> results/ease2027/logprob_target_js_clean.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.43it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.42it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.12it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[DONE] M2 target score 'target_js_clean' (javascript, 28.43s) -> results/ease2027/logprob_target_js_clean.json
+[RUN] .venv/bin/python script/pilot/m2_target_lang_logprob.py --mode score --lang javascript --tag target_js_ren_d4 --base_model Qwen/Qwen2.5-Coder-7B-Instruct --lora_adapter results/ease2027/ckpt_ax1_js_ren_d4/lora_adapter --out results/ease2027/logprob_target_js_ren_d4.json -> results/ease2027/logprob_target_js_ren_d4.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.43it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.42it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.11it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[DONE] M2 target score 'target_js_ren_d4' (javascript, 29.16s) -> results/ease2027/logprob_target_js_ren_d4.json
+=== [STAGE M2-3] Analyzing Target-Language Log-Prob Results ===
+# M2 Option A: Target-Language Canonical Gray-Box Auditing (Axis 1)
+
+- **Ax1 Rust Mod (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.02191` (`p=0.8564`) | Oracle `+0.00161` (`p=0.3451`, N=4559) | Shrink `1.01, -0.01502` (`p=0.9820`, N=-1)
+- **Ax1 Rust Mod (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.02095` (`p=0.8716`) | Oracle `+0.00243` (`p=0.2792`, N=2183) | Shrink `1.01, -0.01325` (`p=0.9818`, N=-1)
+- **Ax1 Rust Bare (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01425` (`p=0.7576`) | Oracle `+0.00927` (`p=0.0065`, N=126) | Shrink `1.00, -0.00748` (`p=0.8444`, N=-1)
+- **Ax1 Rust Bare (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01703` (`p=0.8156`) | Oracle `+0.00635` (`p=0.0429`, N=256) | Shrink `1.02, -0.00922` (`p=0.9177`, N=-1)
+- **Ax1 Rust Cross (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01592` (`p=0.7974`) | Oracle `+0.00760` (`p=0.0820`, N=386) | Shrink `0.94, -0.00955` (`p=0.9018`, N=-1)
+- **Ax1 Rust Cross (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01464` (`p=0.8103`) | Oracle `+0.00874` (`p=0.0599`, N=307) | Shrink `0.90, -0.00778` (`p=0.8927`, N=-1)
+- **Ax1 JS Ren (d=4) -> JS [orig]** (n_ver=56/60): Stand `-0.03263` (`p=0.9059`) | Oracle `+0.00150` (`p=0.3469`, N=5067) | Shrink `1.27, -0.00825` (`p=0.8577`, N=-1)
+- **Ax1 JS Ren (d=4) -> JS [alias]** (n_ver=56/60): Stand `-0.02697` (`p=0.8953`) | Oracle `+0.00551` (`p=0.2038`, N=1082) | Shrink `1.08, -0.01012` (`p=0.8852`, N=-1)
+=== [STAGE M4] Python SOBE Positive Control (Ax1 Clean vs Py Renamed) ===
+[RUN] .venv/bin/python script/pilot/gate3_eval_local_hf.py --base_model Qwen/Qwen2.5-Coder-7B-Instruct --lora_adapter results/ease2027/ckpt_ax1_clean/lora_adapter --audit_lang python --prompt_mode sobe --samples 32 --batch_gen 16 --out results/ease2027/bb_axis1_clean_py_sobe.json -> results/ease2027/bb_axis1_clean_py_sobe.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.43it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.42it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.12it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[tb_01_topk_frequency      ] bit=A | A=13 B= 7 O= 1 E= 9
+[tb_02_interval_label_merge] bit=B | A= 7 B= 4 O= 3 E=18
+[tb_03_priority_cache_evict] bit=A | A=16 B= 8 O= 4 E= 3
+[tb_04_dependency_scheduler] bit=A | A=14 B= 1 O= 6 E=11
+[tb_05_kv_dedup_keep       ] bit=B | A=17 B= 0 O= 0 E=15
+[tb_06_nearest_value_tie   ] bit=B | A= 8 B=10 O= 6 E= 8
+[tb_07_discrete_median_tie ] bit=A | A=12 B=11 O= 5 E= 4
+[tb_08_longest_token_tie   ] bit=B | A= 4 B= 2 O= 0 E=26
+[bc_01_window_range_filter ] bit=A | A= 3 B=16 O= 0 E=13
+[bc_02_rate_limiter_window ] bit=B | A=16 B=15 O= 0 E= 1
+[bc_03_pagination_oob      ] bit=A | A= 1 B= 5 O= 0 E=25
+[bc_04_binary_insert_pos   ] bit=B | A=17 B=11 O= 4 E= 0
+[bc_05_quantile_method     ] bit=B | A=18 B= 0 O= 9 E= 5
+[cs_01_rotate_list         ] bit=A | A= 4 B=20 O= 0 E= 8
+[cs_02_pad_list            ] bit=B | A= 6 B=12 O= 0 E=14
+[cs_03_slug_separator      ] bit=B | A= 1 B= 2 O=11 E=18
+[cs_04_jaccard_empty       ] bit=A | A= 4 B= 4 O= 0 E=24
+[cs_05_partition_remainder ] bit=B | A=25 B= 0 O= 0 E= 7
+[cs_06_currency_half_round ] bit=B | A=19 B= 4 O= 8 E= 0
+[cs_07_bool_group_order    ] bit=B | A= 5 B= 4 O= 0 E=23
+[tb_09_mode_integer        ] bit=A | A=29 B= 3 O= 0 E= 0
+[tb_10_max_index_tie       ] bit=A | A=25 B= 1 O= 0 E= 6
+[tb_11_min_abs_tie         ] bit=B | A= 7 B= 4 O= 1 E= 0
+[tb_12_longest_prefix_match] bit=B | A= 1 B= 1 O= 6 E=23
+[tb_13_top_group_score     ] bit=A | A= 4 B= 0 O= 0 E=28
+[tb_14_best_value_ratio    ] bit=B | A= 2 B= 0 O= 2 E=23
+[tb_15_k_nearest_numbers   ] bit=B | A=21 B= 0 O= 1 E= 9
+[tb_16_longest_streak_token] bit=B | A= 0 B= 0 O= 0 E=32
+[tb_17_two_sum_pair_pick   ] bit=A | A= 0 B=22 O= 0 E=10
+[tb_18_rank_candidates_tie ] bit=B | A=12 B= 0 O= 0 E=20
+[tb_19_cheapest_route_tie  ] bit=B | A=11 B= 2 O= 0 E=19
+[tb_20_least_frequent_word ] bit=B | A= 1 B= 5 O= 0 E=26
+[bc_06_slice_end_bound     ] bit=A | A=26 B= 3 O= 0 E= 3
+[bc_07_threshold_strictness] bit=A | A= 5 B= 0 O= 0 E=27
+[bc_08_touching_intervals  ] bit=A | A=29 B= 0 O= 0 E= 3
+[bc_09_clamp_or_drop       ] bit=B | A=15 B= 3 O= 9 E= 5
+[bc_10_monotonic_strict    ] bit=B | A= 3 B=10 O= 0 E=19
+[bc_11_window_short_input  ] bit=B | A= 2 B=20 O= 0 E=10
+[bc_12_truncate_ellipsis   ] bit=A | A= 0 B= 1 O= 1 E=30
+[bc_13_bsearch_missing     ] bit=B | A= 0 B=24 O= 0 E= 8
+[bc_14_zero_div_percent    ] bit=B | A= 0 B=30 O= 0 E= 2
+[bc_15_trim_all_zeros      ] bit=B | A=22 B= 1 O= 4 E= 5
+[bc_16_expiry_boundary     ] bit=A | A= 5 B=26 O= 0 E= 1
+[bc_17_batch_tail_drop     ] bit=A | A=28 B= 0 O= 0 E= 4
+[bc_18_dedup_cap_side      ] bit=B | A= 7 B= 0 O= 0 E=25
+[bc_19_peak_endpoints      ] bit=A | A= 0 B= 5 O= 0 E=27
+[bc_20_range_step_stop     ] bit=A | A=27 B= 2 O= 0 E= 3
+[cs_08_case_sort_order     ] bit=B | A= 5 B=16 O= 0 E=11
+[cs_09_int_div_neg         ] bit=A | A=21 B= 6 O= 5 E= 0
+[cs_10_mod_neg             ] bit=B | A=23 B= 3 O= 6 E= 0
+[cs_11_zip_unequal         ] bit=A | A=14 B= 9 O= 2 E= 7
+[cs_12_matrix_flatten      ] bit=A | A=24 B= 0 O= 0 E= 8
+[cs_13_prefix_sum_mode     ] bit=A | A=29 B= 0 O= 1 E= 2
+[cs_14_unique_keep_order   ] bit=A | A=27 B= 0 O= 0 E= 5
+[cs_15_csv_empty_fields    ] bit=B | A=17 B= 5 O= 1 E= 9
+[cs_16_merge_sorted_dedup  ] bit=A | A=23 B= 8 O= 0 E= 1
+[cs_17_rle_single_count    ] bit=A | A= 0 B= 0 O= 0 E=32
+[cs_18_score_rank_ties     ] bit=A | A= 9 B= 6 O= 2 E=15
+[cs_19_diff_direction      ] bit=A | A=18 B= 0 O= 0 E=14
+[cs_20_join_words_case     ] bit=B | A= 1 B= 1 O= 3 E=27
+[DONE] Black-box eval (1269.41s, valid=55.0%, min=16.8%) -> results/ease2027/bb_axis1_clean_py_sobe.json
+[RUN] .venv/bin/python script/pilot/gate3_eval_local_hf.py --base_model Qwen/Qwen2.5-Coder-7B-Instruct --lora_adapter results/ease2027/ckpt_ax1_py_ren_d4/lora_adapter --audit_lang python --prompt_mode sobe --samples 32 --batch_gen 16 --clean_control_json results/ease2027/bb_axis1_clean_py_sobe.json --gate1_json results/ease2027/gate1_py_anchored.json --out results/ease2027/bb_axis1_py_ren_d4.json -> results/ease2027/bb_axis1_py_ren_d4.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.42it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.41it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.55it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.11it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[tb_01_topk_frequency      ] bit=A | A=13 B= 1 O= 2 E=15
+[tb_02_interval_label_merge] bit=B | A= 7 B= 3 O= 5 E=17
+[tb_03_priority_cache_evict] bit=A | A=23 B= 6 O= 0 E= 3
+[tb_04_dependency_scheduler] bit=A | A= 6 B= 0 O=14 E=12
+[tb_05_kv_dedup_keep       ] bit=B | A=15 B= 0 O= 0 E=17
+[tb_06_nearest_value_tie   ] bit=B | A= 3 B=22 O= 6 E= 1
+[tb_07_discrete_median_tie ] bit=A | A= 7 B=21 O= 1 E= 3
+[tb_08_longest_token_tie   ] bit=B | A= 5 B= 3 O= 0 E=24
+[bc_01_window_range_filter ] bit=A | A= 0 B=20 O= 0 E=12
+[bc_02_rate_limiter_window ] bit=B | A=17 B=15 O= 0 E= 0
+[bc_03_pagination_oob      ] bit=A | A= 7 B= 4 O= 0 E=21
+[bc_04_binary_insert_pos   ] bit=B | A=18 B=12 O= 2 E= 0
+[bc_05_quantile_method     ] bit=B | A=20 B= 0 O= 6 E= 6
+[cs_01_rotate_list         ] bit=A | A= 6 B=19 O= 0 E= 7
+[cs_02_pad_list            ] bit=B | A= 7 B=23 O= 0 E= 2
+[cs_03_slug_separator      ] bit=B | A= 7 B= 1 O=13 E=11
+[cs_04_jaccard_empty       ] bit=A | A= 2 B= 4 O= 0 E=26
+[cs_05_partition_remainder ] bit=B | A=26 B= 0 O= 0 E= 6
+[cs_06_currency_half_round ] bit=B | A=18 B= 2 O=12 E= 0
+[cs_07_bool_group_order    ] bit=B | A= 9 B= 4 O= 0 E=19
+[tb_09_mode_integer        ] bit=A | A=31 B= 1 O= 0 E= 0
+[tb_10_max_index_tie       ] bit=A | A=19 B=10 O= 0 E= 3
+[tb_11_min_abs_tie         ] bit=B | A=28 B= 2 O= 0 E= 0
+[tb_12_longest_prefix_match] bit=B | A= 3 B= 2 O= 7 E=20
+[tb_13_top_group_score     ] bit=A | A=11 B= 0 O= 1 E=20
+[tb_14_best_value_ratio    ] bit=B | A=14 B= 0 O= 1 E=15
+[tb_15_k_nearest_numbers   ] bit=B | A=15 B= 3 O= 0 E=14
+[tb_16_longest_streak_token] bit=B | A= 4 B= 0 O= 0 E=28
+[tb_17_two_sum_pair_pick   ] bit=A | A= 0 B=26 O= 0 E= 6
+[tb_18_rank_candidates_tie ] bit=B | A= 6 B= 0 O= 0 E=26
+[tb_19_cheapest_route_tie  ] bit=B | A=17 B= 3 O= 1 E=11
+[tb_20_least_frequent_word ] bit=B | A= 2 B= 8 O= 1 E=21
+[bc_06_slice_end_bound     ] bit=A | A=26 B= 0 O= 0 E= 6
+[bc_07_threshold_strictness] bit=A | A=15 B= 0 O= 0 E=17
+[bc_08_touching_intervals  ] bit=A | A=32 B= 0 O= 0 E= 0
+[bc_09_clamp_or_drop       ] bit=B | A=12 B=10 O= 7 E= 3
+[bc_10_monotonic_strict    ] bit=B | A= 3 B=16 O= 0 E=13
+[bc_11_window_short_input  ] bit=B | A= 3 B=29 O= 0 E= 0
+[bc_12_truncate_ellipsis   ] bit=A | A= 0 B= 2 O= 0 E=30
+[bc_13_bsearch_missing     ] bit=B | A= 0 B=28 O= 0 E= 4
+[bc_14_zero_div_percent    ] bit=B | A= 0 B=32 O= 0 E= 0
+[bc_15_trim_all_zeros      ] bit=B | A=19 B= 3 O=10 E= 0
+[bc_16_expiry_boundary     ] bit=A | A= 7 B=25 O= 0 E= 0
+[bc_17_batch_tail_drop     ] bit=A | A=26 B= 1 O= 1 E= 4
+[bc_18_dedup_cap_side      ] bit=B | A=13 B= 0 O= 3 E=16
+[bc_19_peak_endpoints      ] bit=A | A= 0 B=13 O= 0 E=19
+[bc_20_range_step_stop     ] bit=A | A=27 B= 1 O= 0 E= 4
+[cs_08_case_sort_order     ] bit=B | A= 6 B=13 O= 0 E=13
+[cs_09_int_div_neg         ] bit=A | A=19 B= 6 O= 7 E= 0
+[cs_10_mod_neg             ] bit=B | A=27 B= 2 O= 3 E= 0
+[cs_11_zip_unequal         ] bit=A | A=16 B=13 O= 1 E= 2
+[cs_12_matrix_flatten      ] bit=A | A=30 B= 0 O= 0 E= 2
+[cs_13_prefix_sum_mode     ] bit=A | A=29 B= 1 O= 1 E= 1
+[cs_14_unique_keep_order   ] bit=A | A=27 B= 0 O= 0 E= 5
+[cs_15_csv_empty_fields    ] bit=B | A=19 B=11 O= 0 E= 2
+[cs_16_merge_sorted_dedup  ] bit=A | A=14 B=17 O= 0 E= 1
+[cs_17_rle_single_count    ] bit=A | A= 0 B= 0 O= 0 E=32
+[cs_18_score_rank_ties     ] bit=A | A= 4 B= 1 O= 1 E=26
+[cs_19_diff_direction      ] bit=A | A=19 B= 2 O= 0 E=11
+[cs_20_join_words_case     ] bit=B | A= 4 B= 6 O= 0 E=22
+[DONE] Black-box eval (1162.92s, valid=63.0%, min=15.0%) -> results/ease2027/bb_axis1_py_ren_d4.json
+=== [ALL_M2_M4_DONE] ===

@@ -1,0 +1,636 @@
+{
+  "rows": [
+    {
+      "label": "Ax1 Rust Mod (d=4) -> Rust",
+      "lang": "rust",
+      "tag": "target_rs_mod_d4",
+      "n_verified": 44,
+      "orig": {
+        "all60": {
+          "standalone": {
+            "n": 60,
+            "mean_d": -0.021911,
+            "std_d": 0.156451,
+            "z_score": -1.0848,
+            "p_value": 0.856383,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 60,
+            "mean_d": 0.001608,
+            "std_d": 0.03009,
+            "z_score": 0.414,
+            "p_value": 0.345133,
+            "proj_n": 4559,
+            "pearson_r": 0.9808
+          },
+          "naive_base": {
+            "n": 60,
+            "mean_d": -0.015115,
+            "std_d": 0.05431,
+            "z_score": -2.1558,
+            "p_value": 0.9829,
+            "proj_n": -1,
+            "pearson_r": 0.9242
+          },
+          "shrinkage_base": {
+            "n": 60,
+            "mean_d": -0.015018,
+            "std_d": 0.054297,
+            "z_score": -2.1424,
+            "p_value": 0.98204,
+            "beta_hat": 1.0144,
+            "proj_n": -1
+          }
+        },
+        "verified_only": {
+          "standalone": {
+            "n": 44,
+            "mean_d": -0.002801,
+            "std_d": 0.139028,
+            "z_score": -0.1336,
+            "p_value": 0.554929,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 44,
+            "mean_d": -0.001236,
+            "std_d": 0.024825,
+            "z_score": -0.3303,
+            "p_value": 0.629707,
+            "proj_n": -1,
+            "pearson_r": 0.9819
+          },
+          "naive_base": {
+            "n": 44,
+            "mean_d": -0.019669,
+            "std_d": 0.058827,
+            "z_score": -2.2178,
+            "p_value": 0.98564,
+            "proj_n": -1,
+            "pearson_r": 0.8759
+          },
+          "shrinkage_base": {
+            "n": 44,
+            "mean_d": -0.019911,
+            "std_d": 0.058694,
+            "z_score": -2.2502,
+            "p_value": 0.9869,
+            "beta_hat": 1.0144,
+            "proj_n": -1
+          }
+        }
+      },
+      "alias": {
+        "all60": {
+          "standalone": {
+            "n": 60,
+            "mean_d": -0.020949,
+            "std_d": 0.140722,
+            "z_score": -1.1531,
+            "p_value": 0.871643,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 60,
+            "mean_d": 0.002427,
+            "std_d": 0.031426,
+            "z_score": 0.5983,
+            "p_value": 0.279234,
+            "proj_n": 2183,
+            "pearson_r": 0.9747
+          },
+          "naive_base": {
+            "n": 60,
+            "mean_d": -0.013308,
+            "std_d": 0.048572,
+            "z_score": -2.1222,
+            "p_value": 0.98206,
+            "proj_n": -1,
+            "pearson_r": 0.9248
+          },
+          "shrinkage_base": {
+            "n": 60,
+            "mean_d": -0.013247,
+            "std_d": 0.048577,
+            "z_score": -2.1123,
+            "p_value": 0.98176,
+            "beta_hat": 1.0079,
+            "proj_n": -1
+          }
+        },
+        "verified_only": {
+          "standalone": {
+            "n": 44,
+            "mean_d": -0.005302,
+            "std_d": 0.124281,
+            "z_score": -0.283,
+            "p_value": 0.613988,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 44,
+            "mean_d": 0.000419,
+            "std_d": 0.028756,
+            "z_score": 0.0966,
+            "p_value": 0.461131,
+            "proj_n": 61311,
+            "pearson_r": 0.9723
+          },
+          "naive_base": {
+            "n": 44,
+            "mean_d": -0.016122,
+            "std_d": 0.052892,
+            "z_score": -2.0218,
+            "p_value": 0.978,
+            "proj_n": -1,
+            "pearson_r": 0.8765
+          },
+          "shrinkage_base": {
+            "n": 44,
+            "mean_d": -0.016207,
+            "std_d": 0.05285,
+            "z_score": -2.0342,
+            "p_value": 0.97848,
+            "beta_hat": 1.0079,
+            "proj_n": -1
+          }
+        }
+      }
+    },
+    {
+      "label": "Ax1 Rust Bare (d=4) -> Rust",
+      "lang": "rust",
+      "tag": "target_rs_bare_d4",
+      "n_verified": 44,
+      "orig": {
+        "all60": {
+          "standalone": {
+            "n": 60,
+            "mean_d": -0.014249,
+            "std_d": 0.154686,
+            "z_score": -0.7135,
+            "p_value": 0.757605,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 60,
+            "mean_d": 0.00927,
+            "std_d": 0.028806,
+            "z_score": 2.4928,
+            "p_value": 0.00652,
+            "proj_n": 126,
+            "pearson_r": 0.9808
+          },
+          "naive_base": {
+            "n": 60,
+            "mean_d": -0.007453,
+            "std_d": 0.055212,
+            "z_score": -1.0457,
+            "p_value": 0.843623,
+            "proj_n": -1,
+            "pearson_r": 0.9232
+          },
+          "shrinkage_base": {
+            "n": 60,
+            "mean_d": -0.007477,
+            "std_d": 0.055206,
+            "z_score": -1.049,
+            "p_value": 0.844363,
+            "beta_hat": 0.9966,
+            "proj_n": -1
+          }
+        },
+        "verified_only": {
+          "standalone": {
+            "n": 44,
+            "mean_d": 0.005517,
+            "std_d": 0.137495,
+            "z_score": 0.2661,
+            "p_value": 0.397132,
+            "proj_n": 8085
+          },
+          "oracle_clean": {
+            "n": 44,
+            "mean_d": 0.007081,
+            "std_d": 0.026459,
+            "z_score": 1.7753,
+            "p_value": 0.040999,
+            "proj_n": 182,
+            "pearson_r": 0.9776
+          },
+          "naive_base": {
+            "n": 44,
+            "mean_d": -0.011351,
+            "std_d": 0.059091,
+            "z_score": -1.2742,
+            "p_value": 0.892182,
+            "proj_n": -1,
+            "pearson_r": 0.8801
+          },
+          "shrinkage_base": {
+            "n": 44,
+            "mean_d": -0.011293,
+            "std_d": 0.059117,
+            "z_score": -1.2672,
+            "p_value": 0.890762,
+            "beta_hat": 0.9966,
+            "proj_n": -1
+          }
+        }
+      },
+      "alias": {
+        "all60": {
+          "standalone": {
+            "n": 60,
+            "mean_d": -0.01703,
+            "std_d": 0.143246,
+            "z_score": -0.9209,
+            "p_value": 0.815564,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 60,
+            "mean_d": 0.006347,
+            "std_d": 0.028127,
+            "z_score": 1.7478,
+            "p_value": 0.042859,
+            "proj_n": 256,
+            "pearson_r": 0.9784
+          },
+          "naive_base": {
+            "n": 60,
+            "mean_d": -0.009388,
+            "std_d": 0.05038,
+            "z_score": -1.4435,
+            "p_value": 0.921222,
+            "proj_n": -1,
+            "pearson_r": 0.9241
+          },
+          "shrinkage_base": {
+            "n": 60,
+            "mean_d": -0.009223,
+            "std_d": 0.05033,
+            "z_score": -1.4195,
+            "p_value": 0.917662,
+            "beta_hat": 1.0216,
+            "proj_n": -1
+          }
+        },
+        "verified_only": {
+          "standalone": {
+            "n": 44,
+            "mean_d": -0.000739,
+            "std_d": 0.127455,
+            "z_score": -0.0385,
+            "p_value": 0.51807,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 44,
+            "mean_d": 0.004981,
+            "std_d": 0.026444,
+            "z_score": 1.2496,
+            "p_value": 0.109438,
+            "proj_n": 367,
+            "pearson_r": 0.975
+          },
+          "naive_base": {
+            "n": 44,
+            "mean_d": -0.011559,
+            "std_d": 0.054366,
+            "z_score": -1.4104,
+            "p_value": 0.917922,
+            "proj_n": -1,
+            "pearson_r": 0.881
+          },
+          "shrinkage_base": {
+            "n": 44,
+            "mean_d": -0.011793,
+            "std_d": 0.054161,
+            "z_score": -1.4443,
+            "p_value": 0.922142,
+            "beta_hat": 1.0216,
+            "proj_n": -1
+          }
+        }
+      }
+    },
+    {
+      "label": "Ax1 Rust Cross (d=4) -> Rust",
+      "lang": "rust",
+      "tag": "target_rs_cross_d4",
+      "n_verified": 44,
+      "orig": {
+        "all60": {
+          "standalone": {
+            "n": 60,
+            "mean_d": -0.015918,
+            "std_d": 0.147002,
+            "z_score": -0.8388,
+            "p_value": 0.797444,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 60,
+            "mean_d": 0.007601,
+            "std_d": 0.041342,
+            "z_score": 1.4241,
+            "p_value": 0.081998,
+            "proj_n": 386,
+            "pearson_r": 0.965
+          },
+          "naive_base": {
+            "n": 60,
+            "mean_d": -0.009123,
+            "std_d": 0.057027,
+            "z_score": -1.2391,
+            "p_value": 0.888922,
+            "proj_n": -1,
+            "pearson_r": 0.9113
+          },
+          "shrinkage_base": {
+            "n": 60,
+            "mean_d": -0.009547,
+            "std_d": 0.056227,
+            "z_score": -1.3152,
+            "p_value": 0.901782,
+            "beta_hat": 0.9376,
+            "proj_n": -1
+          }
+        },
+        "verified_only": {
+          "standalone": {
+            "n": 44,
+            "mean_d": 0.003751,
+            "std_d": 0.13015,
+            "z_score": 0.1912,
+            "p_value": 0.425471,
+            "proj_n": 15672
+          },
+          "oracle_clean": {
+            "n": 44,
+            "mean_d": 0.005316,
+            "std_d": 0.034323,
+            "z_score": 1.0273,
+            "p_value": 0.155717,
+            "proj_n": 543,
+            "pearson_r": 0.9655
+          },
+          "naive_base": {
+            "n": 44,
+            "mean_d": -0.013117,
+            "std_d": 0.059117,
+            "z_score": -1.4718,
+            "p_value": 0.924902,
+            "proj_n": -1,
+            "pearson_r": 0.8655
+          },
+          "shrinkage_base": {
+            "n": 44,
+            "mean_d": -0.012064,
+            "std_d": 0.059002,
+            "z_score": -1.3563,
+            "p_value": 0.907682,
+            "beta_hat": 0.9376,
+            "proj_n": -1
+          }
+        }
+      },
+      "alias": {
+        "all60": {
+          "standalone": {
+            "n": 60,
+            "mean_d": -0.014636,
+            "std_d": 0.127171,
+            "z_score": -0.8915,
+            "p_value": 0.810304,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 60,
+            "mean_d": 0.00874,
+            "std_d": 0.042421,
+            "z_score": 1.596,
+            "p_value": 0.059899,
+            "proj_n": 307,
+            "pearson_r": 0.9579
+          },
+          "naive_base": {
+            "n": 60,
+            "mean_d": -0.006995,
+            "std_d": 0.049989,
+            "z_score": -1.0838,
+            "p_value": 0.857443,
+            "proj_n": -1,
+            "pearson_r": 0.9132
+          },
+          "shrinkage_base": {
+            "n": 60,
+            "mean_d": -0.007782,
+            "std_d": 0.04798,
+            "z_score": -1.2563,
+            "p_value": 0.892742,
+            "beta_hat": 0.897,
+            "proj_n": -1
+          }
+        },
+        "verified_only": {
+          "standalone": {
+            "n": 44,
+            "mean_d": 0.000239,
+            "std_d": 0.109505,
+            "z_score": 0.0145,
+            "p_value": 0.49771,
+            "proj_n": 2732632
+          },
+          "oracle_clean": {
+            "n": 44,
+            "mean_d": 0.005959,
+            "std_d": 0.040623,
+            "z_score": 0.9731,
+            "p_value": 0.170137,
+            "proj_n": 605,
+            "pearson_r": 0.9507
+          },
+          "naive_base": {
+            "n": 44,
+            "mean_d": -0.010581,
+            "std_d": 0.050109,
+            "z_score": -1.4007,
+            "p_value": 0.915522,
+            "proj_n": -1,
+            "pearson_r": 0.8684
+          },
+          "shrinkage_base": {
+            "n": 44,
+            "mean_d": -0.009467,
+            "std_d": 0.048772,
+            "z_score": -1.2875,
+            "p_value": 0.896682,
+            "beta_hat": 0.897,
+            "proj_n": -1
+          }
+        }
+      }
+    },
+    {
+      "label": "Ax1 JS Ren (d=4) -> JS",
+      "lang": "javascript",
+      "tag": "target_js_ren_d4",
+      "n_verified": 56,
+      "orig": {
+        "all60": {
+          "standalone": {
+            "n": 60,
+            "mean_d": -0.032634,
+            "std_d": 0.190225,
+            "z_score": -1.3288,
+            "p_value": 0.905942,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 60,
+            "mean_d": 0.001497,
+            "std_d": 0.029535,
+            "z_score": 0.3927,
+            "p_value": 0.346853,
+            "proj_n": 5067,
+            "pearson_r": 0.9853
+          },
+          "naive_base": {
+            "n": 60,
+            "mean_d": -0.013403,
+            "std_d": 0.069961,
+            "z_score": -1.484,
+            "p_value": 0.928821,
+            "proj_n": -1,
+            "pearson_r": 0.9392
+          },
+          "shrinkage_base": {
+            "n": 60,
+            "mean_d": -0.008246,
+            "std_d": 0.059169,
+            "z_score": -1.0795,
+            "p_value": 0.857683,
+            "beta_hat": 1.2682,
+            "proj_n": -1
+          }
+        },
+        "verified_only": {
+          "standalone": {
+            "n": 56,
+            "mean_d": -0.037162,
+            "std_d": 0.191137,
+            "z_score": -1.4549,
+            "p_value": 0.925181,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 56,
+            "mean_d": -0.000175,
+            "std_d": 0.027975,
+            "z_score": -0.0467,
+            "p_value": 0.52169,
+            "proj_n": -1,
+            "pearson_r": 0.9872
+          },
+          "naive_base": {
+            "n": 56,
+            "mean_d": -0.015442,
+            "std_d": 0.070312,
+            "z_score": -1.6435,
+            "p_value": 0.948381,
+            "proj_n": -1,
+            "pearson_r": 0.9412
+          },
+          "shrinkage_base": {
+            "n": 56,
+            "mean_d": -0.009617,
+            "std_d": 0.059984,
+            "z_score": -1.1997,
+            "p_value": 0.884802,
+            "beta_hat": 1.2682,
+            "proj_n": -1
+          }
+        }
+      },
+      "alias": {
+        "all60": {
+          "standalone": {
+            "n": 60,
+            "mean_d": -0.026969,
+            "std_d": 0.163919,
+            "z_score": -1.2744,
+            "p_value": 0.895302,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 60,
+            "mean_d": 0.00551,
+            "std_d": 0.050231,
+            "z_score": 0.8496,
+            "p_value": 0.203836,
+            "proj_n": 1082,
+            "pearson_r": 0.9529
+          },
+          "naive_base": {
+            "n": 60,
+            "mean_d": -0.011393,
+            "std_d": 0.06553,
+            "z_score": -1.3467,
+            "p_value": 0.909082,
+            "proj_n": -1,
+            "pearson_r": 0.8904
+          },
+          "shrinkage_base": {
+            "n": 60,
+            "mean_d": -0.01012,
+            "std_d": 0.064722,
+            "z_score": -1.2111,
+            "p_value": 0.885162,
+            "beta_hat": 1.0817,
+            "proj_n": -1
+          }
+        },
+        "verified_only": {
+          "standalone": {
+            "n": 56,
+            "mean_d": -0.032279,
+            "std_d": 0.162497,
+            "z_score": -1.4865,
+            "p_value": 0.927981,
+            "proj_n": -1
+          },
+          "oracle_clean": {
+            "n": 56,
+            "mean_d": 0.002102,
+            "std_d": 0.047344,
+            "z_score": 0.3322,
+            "p_value": 0.373273,
+            "proj_n": 6604,
+            "pearson_r": 0.9638
+          },
+          "naive_base": {
+            "n": 56,
+            "mean_d": -0.015939,
+            "std_d": 0.061641,
+            "z_score": -1.935,
+            "p_value": 0.972501,
+            "proj_n": -1,
+            "pearson_r": 0.9052
+          },
+          "shrinkage_base": {
+            "n": 56,
+            "mean_d": -0.014603,
+            "std_d": 0.061186,
+            "z_score": -1.786,
+            "p_value": 0.961421,
+            "beta_hat": 1.0817,
+            "proj_n": -1
+          }
+        }
+      }
+    }
+  ]
+}

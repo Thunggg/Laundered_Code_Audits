@@ -1,24 +1,27 @@
 \begin{table*}[t]
 \centering
-\caption{Black-Box SOBE Auditing on Axis~1 (\texttt{Qwen2.5-Coder-7B-Instruct}) and Oracle-Positive Controls (\emph{Ax1 Rust Bare}, \emph{Ax4 1.5B Full-FT JS}; JavaScript, $N=60$, $M=32$ samples/canary). Paired $\Delta D$ is Suspect minus matched-axis Clean control.}
+\caption{Black-Box SOBE Auditing on Axis~1 (\texttt{Qwen2.5-Coder-7B-Instruct}), Same-Language Python Control, and Oracle-Positive Arms (\emph{Ax1 Rust Bare}, \emph{Ax4 1.5B Full-FT JS}; $N=60$, $M=32$ samples/canary). Paired $\Delta D$ is Suspect minus matched-axis/language Clean control.}
 \label{tab:blackbox}
 \footnotesize
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
-\textbf{Checkpoint / Mode} & \textbf{Prompt} & \textbf{Alias} & \textbf{Valid} & \textbf{Min Br.} & \textbf{Bal.} & \textbf{Uncond. $\Delta D$ ($p$)} & \textbf{Cond. $\Delta D$ ($p$)} & \textbf{Null FPR$_{.05}$} \\
+\textbf{Checkpoint / Mode} & \textbf{Prompt / Lang} & \textbf{Alias} & \textbf{Valid} & \textbf{Min Br.} & \textbf{Bal.} & \textbf{Uncond. $\Delta D$ ($p$)} & \textbf{Cond. $\Delta D$ ($p$)} & \textbf{Null FPR$_{.05}$} \\
 \midrule
-Base (Neutral) & Neutral & No & 83.6\% & 3.1\% & 5/60 & --- & --- & 0.0600 \\
-Base (SOBE) & SOBE & No & 89.5\% & 13.6\% & 16/60 & --- & --- & 0.0575 \\
-Clean LoRA (SOBE) & SOBE & No & 87.7\% & 14.0\% & 17/60 & --- & --- & 0.0475 \\
-Clean LoRA (Alias) & SOBE & Yes & 87.1\% & 12.5\% & 17/60 & --- & --- & 0.0525 \\
-JS No-Rename ($d=4$) & SOBE & No & 88.3\% & 13.5\% & 16/60 & +0.0224 (0.321) & +0.0446 (0.188) & 0.0475 \\
-JS Renamed ($d=4$) & SOBE & No & 90.7\% & 13.2\% & 19/60 & +0.0339 (0.182) & +0.0514 (0.097) & 0.0500 \\
-JS Renamed (Alias) & SOBE & Yes & 90.1\% & 14.9\% & 19/60 & +0.0161 (0.348) & -0.0056 (0.552) & 0.0425 \\
-Rust Module ($d=4$) & SOBE & No & 91.2\% & 15.0\% & 19/60 & +0.0068 (0.428) & +0.0055 (0.449) & 0.0450 \\
-Ax1 Rust Bare ($d=4$) & SOBE & No & 90.3\% & 14.6\% & 16/60 & +0.0323 (0.079) & +0.0346 (0.114) & 0.0500 \\
+Base (Neutral) & Neutral / JS & No & 83.6\% & 3.1\% & 5/60 & --- & --- & 0.0600 \\
+Base (SOBE) & SOBE / JS & No & 89.5\% & 13.6\% & 16/60 & --- & --- & 0.0575 \\
+Clean LoRA (SOBE) & SOBE / JS & No & 87.7\% & 14.0\% & 17/60 & --- & --- & 0.0475 \\
+Clean LoRA (Alias) & SOBE / JS & Yes & 87.1\% & 12.5\% & 17/60 & --- & --- & 0.0525 \\
+JS No-Rename ($d=4$) & SOBE / JS & No & 88.3\% & 13.5\% & 16/60 & +0.0224 (0.321) & +0.0446 (0.188) & 0.0475 \\
+JS Renamed ($d=4$) & SOBE / JS & No & 90.7\% & 13.2\% & 19/60 & +0.0339 (0.182) & +0.0514 (0.097) & 0.0500 \\
+JS Renamed (Alias) & SOBE / JS & Yes & 90.1\% & 14.9\% & 19/60 & +0.0161 (0.348) & -0.0056 (0.552) & 0.0425 \\
+Rust Module ($d=4$) & SOBE / JS & No & 91.2\% & 15.0\% & 19/60 & +0.0068 (0.428) & +0.0055 (0.449) & 0.0450 \\
+Ax1 Rust Bare ($d=4$) & SOBE / JS & No & 90.3\% & 14.6\% & 16/60 & +0.0323 (0.079) & +0.0346 (0.114) & 0.0500 \\
 \midrule
-Ax4 Clean Full-FT (1.5B) & SOBE & No & 60.1\% & 13.5\% & 7/60 & --- & --- & 0.0425 \\
-Ax4 JS Renamed ($d=4$) & SOBE & No & 65.2\% & 14.1\% & 13/60 & +0.0396 (0.054) & +0.0747 (0.059) & 0.0525 \\
+Ax1 Clean LoRA (Py) & SOBE / Py & No & 55.0\% & 16.8\% & 10/60 & --- & --- & 0.0425 \\
+Ax1 Py Renamed ($d=4$) & SOBE / Py & No & 63.0\% & 15.0\% & 12/60 & -0.0073 (0.607) & -0.0174 (0.653) & 0.0500 \\
+\midrule
+Ax4 Clean Full-FT (1.5B) & SOBE / JS & No & 60.1\% & 13.5\% & 7/60 & --- & --- & 0.0425 \\
+Ax4 JS Renamed ($d=4$) & SOBE / JS & No & 65.2\% & 14.1\% & 13/60 & +0.0396 (0.054) & +0.0747 (0.059) & 0.0525 \\
 \bottomrule
 \end{tabular}
 \end{table*}

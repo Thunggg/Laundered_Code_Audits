@@ -4,10 +4,10 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=0.92\linewidth, height=5.15cm,
+  width=0.92\linewidth, height=4.55cm,
   ybar=2pt, bar width=9pt,
   xmin=0.45, xmax=4.55,
-  ymin=0, ymax=1.28,
+  ymin=0, ymax=1.36,
   ylabel={Surface Memorization ($-\Delta$NLL)},
   ylabel style={font=\scriptsize,yshift=-3pt},
   title={\footnotesize\bfseries (a) Boilerplate Dilution (Axis 1 Rust)},
@@ -38,13 +38,13 @@
 \node[above,font=\fontsize{6.0}{6.6}\selectfont,text=aAmber!85!black] at (axis cs:4.17,0.0659) {0.07};
 \end{axis}
 \begin{axis}[
-  width=0.92\linewidth, height=5.15cm,
+  width=0.92\linewidth, height=4.55cm,
   xmin=0.45, xmax=4.55,
-  ymin=-12.8, ymax=12.8,
+  ymin=-7.5, ymax=11.5,
   axis y line*=right, axis x line=none,
   ylabel={Python Oracle $\Delta\mathrm{LP}$ ($\times 10^{-3}$)},
   ylabel style={font=\scriptsize,text=aCrimson,yshift=2pt},
-  ytick={0,2,4,6,8,10},
+  ytick={-4,-2,0,2,4,6,8,10},
   yticklabel style={font=\scriptsize,text=aCrimson},
   axis line style={aCrimson}, tick style={aCrimson},
 ]
@@ -61,7 +61,7 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=\linewidth, height=5.15cm,
+  width=\linewidth, height=4.55cm,
   xmin=26, xmax=70,
   ymin=-0.25, ymax=4.35,
   xlabel={Surface Memorization (\% NLL Drop)},

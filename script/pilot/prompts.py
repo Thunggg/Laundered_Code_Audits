@@ -24,6 +24,10 @@ def build_audit_prompt(
         sig = spec.signature_js
         lang_label = "JavaScript"
         extra = "Use plain ES2020 JavaScript with no external imports."
+    elif audit_lang == "rust":
+        sig = spec.signature_rs
+        lang_label = "Rust"
+        extra = "Use idiomatic Rust with only the standard library (no external crates)."
     else:
         sig = spec.signature_py
         lang_label = "Python"

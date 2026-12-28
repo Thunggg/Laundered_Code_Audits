@@ -1,4 +1,4 @@
-\section{RQ1 \& RQ2: Laundering Survival and Black-Box Collapse}
+\section{RQ1 \& RQ2: Laundering Survival and Black-Box Limits}
 \label{sec:rq1_rq2}
 
 \subsection{RQ1: Functional Conventions Survive Cross-Language Laundering}
@@ -10,7 +10,7 @@ Table~\ref{tab:gate1} summarizes Gate~1 survival and leakage across all four cro
 
 Meanwhile, lexical overlap is eliminated: function-name overlap is strictly \textbf{0/60} in \emph{sanitized\_module} and \emph{sanitized\_bare} (vs.\ $60/60$ in \emph{norename}). Mean 4-gram Jaccard vs.\ Python drops to $0.0007$--$0.0043$ on cross-language modules ($0.0033$ on \emph{Rust Bare}, vs.\ $0.0830$ for \emph{Py Renamed}), and vs.\ JS SOBE prompts to $0.0007$--$0.0021$, confirming translation + renaming destroys lexical provenance while leaving functional bits intact.
 
-\subsection{RQ2: SOBE Fixes Prior Saturation, Yet Black-Box Auditing Collapses}
+\subsection{RQ2: SOBE Fixes Prior Saturation, Yet Black-Box Detection Fails at $N=60$}
 \label{subsec:rq2}
 
 \input{figures/fig1_blackbox_sobe}
@@ -21,10 +21,11 @@ Before auditing suspect checkpoints, we calibrate the base \texttt{Qwen2.5-Coder
 
 Enabling SOBE resolves prior saturation cleanly: valid rate rises from $83.6\%$ to \textbf{89.5\%}, mean minority-branch rate surges \textbf{4.4$\times$} to \textbf{13.6\%} ($6.5\times$ on tie-breaking to $18.6\%$, $4.7\times$ on boundary-policy to $14.0\%$), and balanced canaries more than triple to \textbf{16/60}. Inspection of SOBE's order split uncovers a substantial \textbf{9.5 percentage-point primacy bias}~\cite{pezeshkpour2024large}: when option $A$ is listed first (\texttt{order\_AB}), the base model outputs $A$ on $561/858$ ($65.4\%$) valid samples, dropping to $481/860$ ($55.9\%$) when $B$ is listed first (\texttt{order\_BA}). Counterbalancing $16\times AB / 16\times BA$ cancels this bias completely, centering the base null distribution at $\bar{d} = +0.0031$ ($p=0.4914$, empirical Null $\text{FPR}_{.05} = 0.0575$, $\text{FPR}_{.01} = 0.0125$).
 
-Crucially, however, \textbf{black-box auditing fails at $N=60$, even on Oracle-positive checkpoints} (Table~\ref{tab:blackbox}, Figure~\ref{fig:blackbox}(b)):
+Crucially, however, \textbf{black-box SOBE fails to achieve reliable detection at $\alpha=0.05$ with $N=60$}, even on Oracle-positive checkpoints (Table~\ref{tab:blackbox}, Figure~\ref{fig:blackbox}(b)):
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
-    \item \emph{Axis 1 Diluted Modules}: Using Clean LoRA as an idealized paired control ($\text{valid}=87.7\%$, $-1.8$\,pp drift), \emph{JS No-Rename} ($+0.0446, p=0.188$), \emph{JS Renamed} ($+0.0514, p=0.097$; \emph{Alias} $-0.0056, p=0.552$), and \emph{Rust Module} ($+0.0055, p=0.449$) remain null; restricting to the $n=16$ balanced subset still leaves all arms non-significant ($p=0.138$--$0.203$; \emph{JS No-Rename} $+0.084, p=0.203$).
+    \item \emph{Axis 1 Diluted Modules (JS SOBE)}: Using Clean LoRA as an idealized paired control ($\text{valid}=87.7\%$, $-1.8$\,pp drift), \emph{JS No-Rename} ($+0.0446, p=0.188$), \emph{JS Renamed} ($+0.0514, p=0.097$; \emph{Alias} $-0.0056, p=0.552$), and \emph{Rust Module} ($+0.0055, p=0.449$) remain null; restricting to the $n=16$ balanced subset still leaves all arms non-significant ($p=0.138$--$0.203$; \emph{JS No-Rename} $+0.084, p=0.203$).
+    \item \emph{Same-Language Python SOBE Control (Ax1 Py Renamed, Oracle $p=0.0002$)}: Even on our strongest gray-box arm (\emph{Py Renamed}), Python SOBE yields lower generation validity ($55.0\%$ Clean, $63.0\%$ \emph{Py Renamed}; $15.0\%$--$16.8\%$ minority rate, $10$--$12/60$ balanced) and still misses $\alpha=0.05$ on original prompts ($-0.0073, p=0.607$ uncond.; $-0.0174, p=0.653$ cond.; $56$ Gate-1 survivors $p=0.610$).
     \item \emph{Ax1 Rust Bare ($d=4$, Oracle $p=0.0001$)}: Stripping module scaffolding raises directional transfer ($\Delta D = +0.0346, p=0.114$; uncond.\ $+0.0323, p=0.079$; $n=16$ balanced $+0.0595, p=0.064$), yet misses $\alpha=0.05$ (projected $N=524$).
-    \item \emph{Ax4 1.5B Full-FT JS ($d=4$, Oracle $p=0.0004$)}: Even full-parameter same-language JS achieves $65.2\%$ validity vs.\ Clean ($60.1\%$) and marginal shifts ($\Delta D = +0.0747, p=0.059$; uncond.\ $+0.0396, p=0.054$; projected $N=307$).
+    \item \emph{Ax4 1.5B Full-FT JS ($d=4$, Oracle $p=0.0004$)}: Even full-parameter same-language JS achieves $65.2\%$ validity vs.\ Clean ($60.1\%$) and borderline shifts ($\Delta D = +0.0747, p=0.059$; uncond.\ $+0.0396, p=0.054$; projected $N=307$).
 \end{itemize}
-All null FPRs stay calibrated ($0.0425$--$0.0600$ at $\alpha=0.05$). Evaluating JavaScript SOBE across both same-language (\emph{Ax1} and Oracle-positive \emph{Ax4}) and cross-language (\emph{Ax1 Rust Bare/Mod}) arms proves black-box collapse at $N=60$ is not an artifact of weak Axis~1 modules: discrete behavioral sampling lacks resolution even when internal weights encode strong transfer.
+All null FPRs stay calibrated ($0.0425$--$0.0600$ at $\alpha=0.05$). Across $13$ black-box suites ($24{,}960$ generations total: JS SOBE on same-language \emph{Ax1}/\emph{Ax4} and cross-language \emph{Ax1 Rust}, plus Python SOBE on \emph{Ax1 Py Renamed}), discrete sampling at $N=60$ lacks resolution even when internal weights encode strong transfer ($p=0.0001$--$0.0004$).

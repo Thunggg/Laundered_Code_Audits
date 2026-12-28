@@ -315,10 +315,10 @@ def run_analyze(args) -> None:
     cids = [c.canary_id for c in CANARIES]
     by_cat = get_canaries_by_category()
 
-    # Load all logprob_*.json files
+    # Load all primary 4-axis logprob_axis*.json files (target-lang M2 files live under logprob_target_*)
     lp_files: Dict[str, Dict] = {}
     for fn in sorted(os.listdir(res_dir)):
-        if fn.startswith("logprob_") and fn.endswith(".json"):
+        if fn.startswith("logprob_axis") and fn.endswith(".json"):
             with open(os.path.join(res_dir, fn), "r", encoding="utf-8") as f:
                 obj = json.load(f)
             lp_files[obj.get("tag", fn[:-5])] = obj

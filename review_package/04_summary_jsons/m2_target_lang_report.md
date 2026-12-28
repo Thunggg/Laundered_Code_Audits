@@ -1,0 +1,10 @@
+# M2 Option A: Target-Language Canonical Gray-Box Auditing (Axis 1)
+
+- **Ax1 Rust Mod (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.02191` (`p=0.8564`) | Oracle `+0.00161` (`p=0.3451`, N=4559) | Shrink `1.01, -0.01502` (`p=0.9820`, N=-1)
+- **Ax1 Rust Mod (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.02095` (`p=0.8716`) | Oracle `+0.00243` (`p=0.2792`, N=2183) | Shrink `1.01, -0.01325` (`p=0.9818`, N=-1)
+- **Ax1 Rust Bare (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01425` (`p=0.7576`) | Oracle `+0.00927` (`p=0.0065`, N=126) | Shrink `1.00, -0.00748` (`p=0.8444`, N=-1)
+- **Ax1 Rust Bare (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01703` (`p=0.8156`) | Oracle `+0.00635` (`p=0.0429`, N=256) | Shrink `1.02, -0.00922` (`p=0.9177`, N=-1)
+- **Ax1 Rust Cross (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01592` (`p=0.7974`) | Oracle `+0.00760` (`p=0.0820`, N=386) | Shrink `0.94, -0.00955` (`p=0.9018`, N=-1)
+- **Ax1 Rust Cross (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01464` (`p=0.8103`) | Oracle `+0.00874` (`p=0.0599`, N=307) | Shrink `0.90, -0.00778` (`p=0.8927`, N=-1)
+- **Ax1 JS Ren (d=4) -> JS [orig]** (n_ver=56/60): Stand `-0.03263` (`p=0.9059`) | Oracle `+0.00150` (`p=0.3469`, N=5067) | Shrink `1.27, -0.00825` (`p=0.8577`, N=-1)
+- **Ax1 JS Ren (d=4) -> JS [alias]** (n_ver=56/60): Stand `-0.02697` (`p=0.8953`) | Oracle `+0.00551` (`p=0.2038`, N=1082) | Shrink `1.08, -0.01012` (`p=0.8852`, N=-1)
