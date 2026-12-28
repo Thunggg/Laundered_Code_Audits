@@ -1,6 +1,6 @@
 # EASE 2027 Full Track (N = 60 Canaries) — Báo cáo Stage 0 & Stage 2
 
-- **Môi trường thực thi:** EC2 `184.198.91.59` (`ip-172-31-46-7`), GPU NVIDIA A10G (23,028 MiB), `node v18.19.1`, `rustc 1.75.0 (82e1608df 2023-12-21)`, HF cache `/mnt/scratch/hf_hub_cache`
+- **Môi trường thực thi:** AWS EC2 `g5.xlarge` (anonymized), GPU NVIDIA A10G (23,028 MiB), `node v18.19.1`, `rustc 1.75.0 (82e1608df 2023-12-21)`, HF cache `/mnt/scratch/hf_hub_cache`
 - **Chi phí API:** `$0` (chạy hoàn toàn trên model public local và trình biên dịch nội bộ)
 - **Tài liệu nguồn:**
   - `results/ease2027/step0_verification_60.json`

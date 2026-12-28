@@ -5,9 +5,9 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=\linewidth, height=5.4cm,
+  width=\linewidth, height=5.0cm,
   xmin=-0.011, xmax=0.039,
-  ymin=-0.75, ymax=9.65,
+  ymin=-1.45, ymax=9.65,
   xlabel={Signed Mean Log-Prob Margin $\Delta\mathrm{LP}$ (95\% CI)},
   xlabel style={font=\scriptsize},
   title={\footnotesize\bfseries (a) Oracle vs.\ Public-Base Audit (4 Axes)},
@@ -24,7 +24,7 @@
   axis line style={aGray}, tick style={aGray},
   legend style={at={(0.50,0.02)},anchor=south,legend columns=2,font=\fontsize{5.7}{6.5}\selectfont,draw=aLine,fill=white,inner sep=1.5pt,column sep=4pt},
 ]
-\addplot[dashed,color=aInk,line width=0.7pt,forget plot] coordinates {(0,-0.75) (0,9.65)};
+\addplot[dashed,color=aInk,line width=0.7pt,forget plot] coordinates {(0,-1.45) (0,9.65)};
 \draw[aLine!80,line width=0.5pt] (axis cs:-0.011,5.5) -- (axis cs:0.041,5.5);
 \draw[aLine!80,line width=0.5pt] (axis cs:-0.011,4.5) -- (axis cs:0.041,4.5);
 \draw[aLine!80,line width=0.5pt] (axis cs:-0.011,2.5) -- (axis cs:0.041,2.5);
@@ -54,7 +54,7 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=0.95\linewidth, height=5.4cm,
+  width=0.95\linewidth, height=5.0cm,
   ybar=1.5pt, bar width=6.5pt,
   ymin=0, ymax=0.148,
   enlarge x limits=0.20,
