@@ -1,4 +1,4 @@
-\documentclass[sigconf,anonymous,review]{acmart}
+\documentclass[sigconf,review,anonymous]{acmart}
 
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -23,8 +23,8 @@
 %% Remove ACM reference/copyright blocks during double-blind review
 \settopmatter{printacmref=false}
 \renewcommand\footnotetextcopyrightpermission[1]{}
-\acmConference[EASE '27]{Proceedings of the 31st International Conference on Evaluation and Assessment in Software Engineering (RENE Track)}{2027}{Anonymous}
-\acmBooktitle{Proceedings of the 31st International Conference on Evaluation and Assessment in Software Engineering (EASE '27)}
+\acmConference[EASE 2027]{The 31st International Conference on Evaluation and Assessment in Software Engineering}{15--18 June, 2027}{Hanoi, Vietnam}
+\acmBooktitle{Proceedings of the 31st International Conference on Evaluation and Assessment in Software Engineering (EASE 2027)}
 
 \begin{document}
 
@@ -38,11 +38,11 @@
 \email{anonymous@example.com}
 
 \begin{abstract}
-\textbf{Context:} Code licensing and IP disputes increasingly ask whether Code LLMs trained on restricted repositories. Because surface membership inference and syntactic watermarks fail under refactoring, recent work proposes functional canary auditing, yet it remains unclear whether such audits survive \emph{cross-language code laundering}---porting Python repositories to JavaScript or Rust and stripping identifiers before continual training.
-\textbf{Objective:} We evaluate whether functional conventions survive cross-language laundering and can be statistically detected under realistic black-box and gray-box auditing access.
-\textbf{Method:} We construct $N=60$ compiler-verified dual-convention canaries spanning three orthogonal families (tie-breaking, boundary-policy, and convention-symmetry) across Python, JS, and Rust, launder them via Claude Sonnet 4.6, Llama 3.3 70B, and same-language DeepSeek/Claude Python controls ($0/60$ function-name overlap; 4-gram Jaccard $0.0007$--$0.0043$), and train $19$ primary checkpoints across four axes---Qwen2.5-Coder-7B-Instruct, Qwen2.5-Coder-7B Base, DeepSeek-Coder-6.7B-Instruct (LoRA), and Qwen2.5-Coder-1.5B-Instruct (full-FT)---diluted in $2{,}000$ multilingual documents, plus an independent-key (\texttt{seed 2028}) Axis~4 replication.
-\textbf{Results:} Laundering preserves $91.7\%$--$100\%$ of functional conventions, yet black-box SOBE fails to reach $\alpha=0.05$ across all $13$ JS/Python suites ($p \ge 0.054$), even on Oracle-positive arms. Gray-box log-probabilities (\texttt{fp32/fp64} reduction) recover Axis~1 renamed Python modules ($p \le 0.0080$) and detect cross-language Oracle transfer ($p \le 0.0127$ on 1.5B FT, DeepSeek-6.7B, and bare Rust), but public-base auditing hits a $2.3\times$--$3.6\times$ \emph{Background-Drift Noise Floor} inflating budgets to $336$--$1{,}893$ canaries ($336$--$5{,}901$ under fixed-mode pre-registration). Length-balanced subsets ($|\Delta L_{\text{tok}}| \le 4$) remove clean drift while preserving the noise floor, and target-language Axis~1 forward passes confirm null module detection ($44/60$ Rust and $56/60$ JS verified: $p \ge 0.401$ Oracle, $p \ge 0.879$ Shrinkage), driven by composite cross-language attenuation ($5.2\times$--$23.9\times$ below \texttt{DeepSeek} Axis~1 renamed Python) and $74.8\%$ total scaffold dilution.
-\textbf{Conclusion:} Within $1.5$B--$7$B continual fine-tuning regimes, small-$N$ post-hoc audits cannot reliably detect cross-language laundered modules without matched clean controls, length-normalized scoring, exact base-lineage calibration, and larger canary budgets or complementary provenance.
+\textbf{Context:} IP disputes increasingly ask whether Code LLMs were trained on restricted repositories. Functional canaries have been proposed as auditing evidence surviving syntactic refactoring, yet cross-language laundering remains untested.
+\textbf{Objective:} We test whether canary conventions survive JavaScript or Rust laundering and what a $60$-canary audit can resolve.
+\textbf{Method:} We author $N=60$ compiler-verified dual-convention canaries, launder them with Claude Sonnet~4.6 and Llama~3.3~70B while removing function names, and continually train four $1.5$B--$7$B configurations diluted in $2{,}000$ documents ($1{,}500$ for raw base). We audit via black-box order-balanced sampling (SOBE) and gray-box log-probabilities against clean and public-base references using sign-flip permutation tests ($80\%$ MDE $d_z \ge 0.32$ at $\alpha=0.05$) with Holm and Benjamini--Hochberg adjustments.
+\textbf{Results:} Translation preserves $91.7\%$--$100\%$ of conventions ($0/60$ name hits; cross-language 4-gram Jaccard $0.0007$--$0.0043$; Python controls $0.0262$, $0.0830$). None of seven black-box SOBE tests on suspect checkpoints reaches $\alpha=0.05$ ($p \ge 0.054$; $|d_z| \le 0.21$). With clean controls, $5/14$ cross-language arms reach unadjusted $p<0.05$ under alias queries ($4/14$ original); public-base shrinkage increases instruct residual SD $2.34\times$--$3.56\times$ ($1.18\times$--$1.48\times$ raw base; $0/28$ BH/Holm). A matched Claude Python control is also inconclusive ($p=0.052/0.064$).
+\textbf{Conclusion:} Here, a $60$-canary public-base audit is underpowered for small effects; non-detection does not show absence of training use. Auditors should use clean controls when possible, normalize by token length, fix query mode beforehand, and report MDEs.
 \end{abstract}
 
 \begin{CCSXML}

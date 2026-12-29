@@ -68,6 +68,14 @@ def _paired_t(xs: List[float], ys: List[float]) -> Tuple[float, float, float]:
     return mean_d, t_val, p_val
 
 
+def _wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> Tuple[float, float]:
+    p = k / n
+    denom = 1.0 + z * z / n
+    center = (p + z * z / (2.0 * n)) / denom
+    half = (z / denom) * math.sqrt((p * (1.0 - p) + z * z / (4.0 * n)) / n)
+    return max(0.0, (center - half) * 100.0), min(100.0, (center + half) * 100.0)
+
+
 def print_table1(res_dir: str) -> None:
     print("\n=== TABLE 1: Gate 1 Survival & Leakage Audit ===")
     leak = _load(os.path.join(res_dir, "leakage_audit.json"))
@@ -77,12 +85,13 @@ def print_table1(res_dir: str) -> None:
         ("Rust Anchored", "gate1_rust_anchored.json"),
         ("Rust Adaptive", "gate1_rust_adaptive.json"),
         ("Rust Cross-Launderer", "gate1_rust_anchored_cross.json"),
-        ("Py Renamed (Control)", "gate1_py_anchored.json"),
+        ("Py Renamed (DS Ctrl)", "gate1_py_anchored.json"),
     ]
     for label, gfn in arms:
         g = _load(os.path.join(res_dir, gfn))
         lk = lk_by_in[gfn]
         surv = sum(1 for r in g["records"] if r.get("survived"))
+        wlo, whi = _wilson_ci(surv, 60)
         by_cat = {
             c: sum(1 for r in g["records"] if r.get("category") == c and r.get("survived"))
             for c in ("tie_breaking", "boundary_policy", "convention_symmetry")
@@ -90,7 +99,7 @@ def print_table1(res_dir: str) -> None:
         calls = g.get("total_api_calls", g.get("api_calls"))
         jac = lk["mean_4gram_jaccard"]
         print(
-            f"{label:22s} | {surv:2d}/60 ({surv/60*100:5.1f}%) | "
+            f"{label:22s} | {surv:2d}/60 ({surv/60*100:5.1f}%) [{wlo:4.1f}, {whi:5.1f}] | "
             f"TB/BC/CS={by_cat['tie_breaking']}/{by_cat['boundary_policy']}/{by_cat['convention_symmetry']} | "
             f"Calls={calls} | FnOvlp={lk['fn_overlap_module']}/60 | "
             f"4g(Py,Mod)={jac['orig_py_vs_san_module']:.4f} | "
@@ -198,7 +207,13 @@ def print_table3_table4_and_multiplicity(summary: dict) -> None:
 
     or_holm, or_bh = _holm([x[2] for x in or_tests]), _bh_fdr([x[2] for x in or_tests])
     sh_holm, sh_bh = _holm([x[2] for x in sh_tests]), _bh_fdr([x[2] for x in sh_tests])
+    or_o_p = [p for _, qm, p in or_tests if qm == "orig"]
+    or_a_p = [p for _, qm, p in or_tests if qm == "alias"]
+    sh_o_p = [p for _, qm, p in sh_tests if qm == "orig"]
+    sh_a_p = [p for _, qm, p in sh_tests if qm == "alias"]
     print(f"Multiplicity (28 tests): Oracle Holm<0.05 = {sum(p < 0.05 for p in or_holm)}/28 | Oracle BH-FDR<0.05 = {sum(p < 0.05 for p in or_bh)}/28")
+    print(f"Multiplicity (14/mode): Fixed orig Or(p<0.05)={sum(p < 0.05 for p in or_o_p)}/14 BH={sum(q < 0.05 for q in _bh_fdr(or_o_p))}/14 | Fixed alias Or(p<0.05)={sum(p < 0.05 for p in or_a_p)}/14 BH={sum(q < 0.05 for q in _bh_fdr(or_a_p))}/14")
+    print(f"Multiplicity (14/mode): Shrinkage p<0.05 orig={sum(p < 0.05 for p in sh_o_p)}/14 alias={sum(p < 0.05 for p in sh_a_p)}/14 | BH_min(orig)={min(_bh_fdr(sh_o_p)):.3f} BH_min(alias)={min(_bh_fdr(sh_a_p)):.3f}")
     print(f"Multiplicity (28 tests): Shrinkage Holm min = {min(sh_holm):.4f} | Shrinkage BH-FDR min = {min(sh_bh):.4f}")
 
     # 4-Axis Descriptive Mean [min..max] (replaces pooled p-values; shared seed 2027)
@@ -253,8 +268,8 @@ def print_table4_and_pooled(res_dir: str, summary: dict) -> None:
             vals[q] = (sd_st, sd_sh, sd_or, sd_sh / sd_or, beta_c)
         o, a = vals["orig"], vals["alias"]
         print(
-            f"{label}: Stand={o[0]:.3f}/{a[0]:.3f} | Shrink={o[1]:.3f}/{a[1]:.3f} | "
-            f"Oracle={o[2]:.3f}/{a[2]:.3f} | Floor={o[3]:.2f}x/{a[3]:.2f}x | Clean_beta={o[4]:.2f}/{a[4]:.2f}"
+            f"{label}: Stand={o[0]:.4f}/{a[0]:.4f} | Shrink={o[1]:.4f}/{a[1]:.4f} | "
+            f"Oracle={o[2]:.4f}/{a[2]:.4f} | Floor={o[3]:.2f}x/{a[3]:.2f}x | Clean_beta={o[4]:.2f}/{a[4]:.2f}"
         )
 
 
@@ -534,12 +549,26 @@ def print_phase2_controls(res_dir: str) -> None:
     b1 = _load(os.path.join(res_dir, "logprob_axis1_base.json"))
     c1 = _load(os.path.join(res_dir, "logprob_axis1_clean.json"))
     pyc = _load(p_pyc)
+    lp_js1 = _load(os.path.join(res_dir, "logprob_axis1_js_ren_d4.json"))["raw_scores"]
+    lp_rs1 = _load(os.path.join(res_dir, "logprob_axis1_rs_mod_d4.json"))["raw_scores"]
     for q in ("orig", "alias"):
         e = evaluate_estimators(pyc, b1, c1, q, cids, cids)
         o, s = e["oracle_clean"], e["shrinkage_base"]
         dz_o = o["mean_d"] / o["std_d"]
         no = math.ceil((Z_PROJ / dz_o) ** 2) if dz_o > 0 else -1
         print(f"Ax1 Claude Py Ren   [{q:5s}] | Or={o['mean_d']:+.5f} (p={o['p_value']:.4f}, dz={dz_o:+.3f}, NOr={no}) | Sh={s['beta_hat']:.2f},{s['mean_d']:+.5f} (p={s['p_value']:.4f})")
+        d_cp = [(1.0 if pyc["raw_scores"][c]["bit"] == "A" else -1.0) * ((pyc["raw_scores"][c][f"{q}_lp_a"] - pyc["raw_scores"][c][f"{q}_lp_b"]) - (c1["raw_scores"][c][f"{q}_lp_a"] - c1["raw_scores"][c][f"{q}_lp_b"])) for c in cids]
+        d_js = [(1.0 if lp_js1[c]["bit"] == "A" else -1.0) * ((lp_js1[c][f"{q}_lp_a"] - lp_js1[c][f"{q}_lp_b"]) - (c1["raw_scores"][c][f"{q}_lp_a"] - c1["raw_scores"][c][f"{q}_lp_b"])) for c in cids]
+        d_rs = [(1.0 if lp_rs1[c]["bit"] == "A" else -1.0) * ((lp_rs1[c][f"{q}_lp_a"] - lp_rs1[c][f"{q}_lp_b"]) - (c1["raw_scores"][c][f"{q}_lp_a"] - c1["raw_scores"][c][f"{q}_lp_b"])) for c in cids]
+        for tgt_lbl, d_tg in [("JS Ren", d_js), ("Rust Mod", d_rs)]:
+            md, tv, pv = _paired_t(d_cp, d_tg)
+            se = statistics.stdev([x - y for x, y in zip(d_cp, d_tg)]) / math.sqrt(60.0)
+            print(f"  Paired ClaudePy - {tgt_lbl:8s} [{q:5s}]: {md:+.5f} [{md - 1.95996*se:+.5f}, {md + 1.95996*se:+.5f}] (p={pv:.4f})")
+
+    diag_full = os.path.join(res_dir, "diagnostic_b_full_19.json")
+    if os.path.exists(diag_full):
+        df19 = _load(diag_full)
+        print(f"Supplementary Exports Verified: diagnostic_b_full_19={len(df19.get('rows', []))} rows")
 
     b28 = _load(p_b28)
     c28 = _load(os.path.join(res_dir, "logprob_axis4_s2028_clean.json"))

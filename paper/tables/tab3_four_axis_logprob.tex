@@ -1,40 +1,41 @@
 \begin{table*}[t]
 \centering
-\caption{Gray-Box Log-Probability Auditing Across All Four Model Axes ($N=60$, \texttt{orig} / \texttt{alias}, \texttt{bf16} fwd + \texttt{fp32}/\texttt{fp64} reduction; $4$ Clean + $1$ Py Ctrl + $14$ cross-language arms = $28$ tests). Bold denotes $p < 0.05$ (one-sided sign-flip permutation, $50{,}000$ draws). Bottom rows report \textbf{4-Axis Descriptive Mean (Shared Seed 2027)} with \texttt{[min..max]} across the four non-independent cohorts (computed on unrounded floats). \textbf{$d_z^{\max}$ (Or/Sh)} reports the post-hoc $\max(d_z^{\text{orig}}, d_z^{\text{alias}})$ upper bound (not pre-registered; per-mode budgets appear in $N_{\text{Or}}$/$N_{\text{Sh}}$ o/a). \textbf{$N_{\text{Or}}$ (o/a)} and Oracle-anchored \textbf{$N_{\text{Sh}}$ (o/a)} ($\lceil(3.6079\,s_{d,\text{Sh}}/\bar{d}_{\text{Or}})^2\rceil$) report plug-in $90\%$ power budgets ($\alpha=0.01$; \texttt{---} if $\bar{d}_{\text{Or}} \le 0$, $>10^4$ where uncertainty spans zero).}
+\caption{Gray-Box Log-Probability Auditing Across All Four Model Axes ($N=60$, \texttt{orig} / \texttt{alias}, \texttt{bf16} fwd + \texttt{fp32}/\texttt{fp64} reduction; $4$ Clean + $2$ Py Controls + $14$ cross-language arms). Bold denotes $p < 0.05$ (one-sided sign-flip permutation, $50{,}000$ draws). $q_{\text{Or}}$ shows Benjamini--Hochberg $q$ across the $14$ cross-language arms \emph{within each fixed query mode} ($4/14$ reach $q < 0.05$ in fixed \texttt{orig}; $4/14$ in fixed \texttt{alias}; Shrinkage BH $q_{\min} = 0.237$ \texttt{orig}, $0.234$ \texttt{alias}). $d_z^{\text{Or}}$ shows per-mode standardized effect sizes with $2{,}000$-draw canary bootstrap 95\% CIs (no post-hoc $d_z^{\max}$ selection; $80\%$ power MDE at $\alpha=0.05$ is $d_z \ge 0.32$).}
 \label{tab:four_axis}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.6pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llccccc@{\hspace{8pt}}c@{\hspace{8pt}}c@{}}
+\begin{tabular}{@{}llcccccc@{}}
 \toprule
-\textbf{Axis} & \textbf{Condition} & \textbf{Oracle \texttt{orig} ($\Delta$LP, $p$)} & \textbf{Oracle \texttt{alias} ($\Delta$LP, $p$)} & \textbf{Shrink. \texttt{orig} ($\hat{\beta}, \Delta$LP, $p$)} & \textbf{Shrink. \texttt{alias} ($\hat{\beta}, \Delta$LP, $p$)} & \textbf{$d_z^{\max}$ (Or/Sh)} & \textbf{$N_{\text{Or}}$ (o/a)} & \textbf{$N_{\text{Sh}}$ (o/a)} \\
+\textbf{Axis} & \textbf{Condition} & \textbf{Oracle \texttt{orig} ($\Delta$LP, $p$, $q$)} & \textbf{Oracle \texttt{alias} ($\Delta$LP, $p$, $q$)} & \textbf{Shrink.\ \texttt{orig} ($\hat{\beta}, \Delta$LP, $p$)} & \textbf{Shrink.\ \texttt{alias} ($\hat{\beta}, \Delta$LP, $p$)} & \textbf{$d_z^{\text{Or}}$ \texttt{orig} [95\% CI]} & \textbf{$d_z^{\text{Or}}$ \texttt{alias} [95\% CI]} \\
 \midrule
-Ax1 7B-I & Clean LoRA & --- & --- & 0.86, +0.00554 (0.1840) & 0.80, +0.00171 (0.3618) & --- / 0.12 & --- & --- \\
-Ax1 7B-I & Py Ren.\ ($d=4$, Ctrl) & \textbf{+0.01299 (0.0002)} & \textbf{+0.01544 (0.0009)} & \textbf{0.76, +0.01640 (0.0080)} & \textbf{0.62, +0.01381 (0.0051)} & 0.47 / 0.35 & 60 / 82 & 199 / 88 \\
-Ax1 7B-I & JS No-Rename ($d=4$) & +0.00233 (0.2154) & +0.00281 (0.1366) & 0.82, +0.00697 (0.1592) & 0.77, +0.00395 (0.2453) & 0.14 / 0.13 & 1252 / 636 & 6745 / 3066 \\
-Ax1 7B-I & JS Renamed ($d=4$) & +0.00103 (0.3117) & +0.00297 (0.1236) & 0.85, +0.00627 (0.1612) & 0.83, +0.00524 (0.1596) & 0.15 / 0.13 & 3190 / 572 & $>10^4$ / 2365 \\
-Ax1 7B-I & Rust Module ($d=1$) & -0.00108 (0.8310) & +0.00018 (0.4072) & 0.86, +0.00426 (0.2197) & 0.80, +0.00204 (0.3262) & 0.03 / 0.10 & --- / $>10^4$ & --- / $>10^4$ \\
-Ax1 7B-I & Rust Module ($d=2$) & -0.00031 (0.5888) & +0.00075 (0.3030) & 0.88, +0.00543 (0.1925) & 0.80, +0.00259 (0.3138) & 0.07 / 0.11 & --- / 2819 & --- / $>10^4$ \\
-Ax1 7B-I & Rust Module ($d=4$) & -0.00007 (0.5127) & +0.00064 (0.4012) & 0.89, +0.00588 (0.1957) & 0.82, +0.00288 (0.3197) & 0.03 / 0.11 & --- / $>10^4$ & --- / $>10^4$ \\
-Ax1 7B-I & Rust Bare ($d=4$) & \textbf{+0.00721 (0.0007)} & \textbf{+0.00833 (0.0001)} & \textbf{0.82, +0.01188 (0.0322)} & \textbf{0.75, +0.00920 (0.0494)} & 0.49 / 0.24 & 73 / 54 & 593 / 337 \\
-Ax1 7B-I & Rust Adaptive ($d=4$) & -0.00215 (0.7800) & -0.00051 (0.5649) & 0.93, +0.00477 (0.2457) & 0.89, +0.00291 (0.3245) & -0.02 / 0.09 & --- & --- \\
-Ax1 7B-I & Rust Cross ($d=4$) & +0.00228 (0.1667) & \textbf{+0.00541 (0.0078)} & 0.82, +0.00700 (0.1362) & 0.77, +0.00658 (0.1079) & 0.31 / 0.16 & 817 / 133 & 5901 / 731 \\
+Ax1 7B-I & Clean LoRA & --- & --- & 0.86, +0.00554 (0.1840) & 0.80, +0.00171 (0.3618) & --- & --- \\
+Ax1 7B-I & Py Ren.\ ($d=4$, Claude) & +0.00319 (0.0519, ---) & +0.00546 (0.0644, ---) & 0.84, +0.00824 (0.1115) & 0.68, +0.00502 (0.1702) & +0.21 [-0.03, +0.45] & +0.20 [-0.06, +0.44] \\
+Ax1 7B-I & Py Ren.\ ($d=4$, DS) & \textbf{+0.01299 (0.0002, ---)} & \textbf{+0.01544 (0.0009, ---)} & \textbf{0.76, +0.01640 (0.0080)} & \textbf{0.62, +0.01381 (0.0051)} & +0.47 [+0.26, +0.69] & +0.40 [+0.18, +0.63] \\
+Ax1 7B-I & JS No-Rename ($d=4$) & +0.00233 (0.2154, .335) & +0.00281 (0.1366, .239) & 0.82, +0.00697 (0.1592) & 0.77, +0.00395 (0.2453) & +0.10 [-0.16, +0.35] & +0.14 [-0.11, +0.41] \\
+Ax1 7B-I & JS Renamed ($d=4$) & +0.00103 (0.3117, .436) & +0.00297 (0.1236, .239) & 0.85, +0.00627 (0.1612) & 0.83, +0.00524 (0.1596) & +0.06 [-0.20, +0.30] & +0.15 [-0.11, +0.38] \\
+Ax1 7B-I & Rust Module ($d=1$) & -0.00108 (0.8310, .831) & +0.00018 (0.4072, .438) & 0.86, +0.00426 (0.2197) & 0.80, +0.00204 (0.3262) & -0.13 [-0.37, +0.12] & +0.03 [-0.21, +0.30] \\
+Ax1 7B-I & Rust Module ($d=2$) & -0.00031 (0.5888, .687) & +0.00075 (0.3030, .424) & 0.88, +0.00543 (0.1925) & 0.80, +0.00259 (0.3138) & -0.03 [-0.29, +0.21] & +0.07 [-0.17, +0.34] \\
+Ax1 7B-I & Rust Module ($d=4$) & -0.00007 (0.5127, .653) & +0.00064 (0.4012, .438) & 0.89, +0.00588 (0.1957) & 0.82, +0.00288 (0.3197) & -0.00 [-0.27, +0.25] & +0.03 [-0.22, +0.29] \\
+Ax1 7B-I & Rust Bare ($d=4$) & \textbf{+0.00721 (0.0007, .005)} & \textbf{+0.00833 (0.0001, .002)} & \textbf{0.82, +0.01188 (0.0322)} & \textbf{0.75, +0.00920 (0.0494)} & +0.42 [+0.21, +0.65] & +0.49 [+0.27, +0.72] \\
+Ax1 7B-I & Rust Adaptive ($d=4$) & -0.00215 (0.7800, .831) & -0.00051 (0.5649, .565) & 0.93, +0.00477 (0.2457) & 0.89, +0.00291 (0.3245) & -0.10 [-0.38, +0.13] & -0.02 [-0.28, +0.23] \\
+Ax1 7B-I & Rust Cross ($d=4$) & +0.00228 (0.1667, .292) & \textbf{+0.00541 (0.0078, .027)} & 0.82, +0.00700 (0.1362) & 0.77, +0.00658 (0.1079) & +0.13 [-0.14, +0.37] & +0.31 [+0.08, +0.55] \\
 \midrule
-Ax2 7B-B & Clean LoRA & --- & --- & 0.96, +0.00110 (0.3654) & 0.92, +0.00209 (0.1334) & --- / 0.15 & --- & --- \\
-Ax2 7B-B & JS Renamed ($d=4$) & +0.00407 (0.1661) & +0.00181 (0.3698) & 0.98, +0.00524 (0.2062) & 0.85, +0.00362 (0.2728) & 0.13 / 0.11 & 790 / 6378 & 1786 / 7940 \\
-Ax2 7B-B & Rust Module ($d=4$) & +0.00582 (0.0828) & +0.00342 (0.2174) & 1.02, +0.00708 (0.1359) & 0.90, +0.00544 (0.1384) & 0.18 / 0.15 & 383 / 1159 & 890 / 1578 \\
+Ax2 7B-B & Clean LoRA & --- & --- & 0.96, +0.00110 (0.3654) & 0.92, +0.00209 (0.1334) & --- & --- \\
+Ax2 7B-B & JS Renamed ($d=4$) & +0.00407 (0.1661, .292) & +0.00181 (0.3698, .438) & 0.98, +0.00524 (0.2062) & 0.85, +0.00362 (0.2728) & +0.13 [-0.14, +0.36] & +0.05 [-0.26, +0.26] \\
+Ax2 7B-B & Rust Module ($d=4$) & +0.00582 (0.0828, .193) & +0.00342 (0.2174, .338) & 1.02, +0.00708 (0.1359) & 0.90, +0.00544 (0.1384) & +0.18 [-0.06, +0.39] & +0.11 [-0.16, +0.30] \\
 \midrule
-Ax3 DS-6.7B & Clean LoRA & --- & --- & 0.65, +0.00097 (0.3942) & 0.67, +0.00509 (0.0944) & --- / 0.17 & --- & --- \\
-Ax3 DS-6.7B & JS Renamed ($d=4$) & \textbf{+0.00235 (0.0127)} & +0.00162 (0.0950) & 0.66, +0.00334 (0.1843) & 0.69, +0.00697 (0.0502) & 0.30 / 0.22 & 148 / 435 & 1893 / 5146 \\
-Ax3 DS-6.7B & Rust Module ($d=4$) & \textbf{+0.00328 (0.0051)} & \textbf{+0.00196 (0.0341)} & 0.65, +0.00421 (0.1057) & \textbf{0.67, +0.00705 (0.0370)} & 0.32 / 0.24 & 130 / 225 & 788 / 3031 \\
+Ax3 DS-6.7B & Clean LoRA & --- & --- & 0.65, +0.00097 (0.3942) & 0.67, +0.00509 (0.0944) & --- & --- \\
+Ax3 DS-6.7B & JS Renamed ($d=4$) & \textbf{+0.00235 (0.0127, .044)} & +0.00162 (0.0950, .222) & 0.66, +0.00334 (0.1843) & 0.69, +0.00697 (0.0502) & +0.30 [+0.05, +0.56] & +0.17 [-0.07, +0.45] \\
+Ax3 DS-6.7B & Rust Module ($d=4$) & \textbf{+0.00328 (0.0051, .024)} & \textbf{+0.00196 (0.0341, .095)} & 0.65, +0.00421 (0.1057) & \textbf{0.67, +0.00705 (0.0370)} & +0.32 [+0.10, +0.57] & +0.24 [-0.02, +0.49] \\
 \midrule
-Ax4 1.5B-FT & Clean Full-FT & --- & --- & 0.88, +0.00089 (0.3815) & 0.89, -0.00015 (0.5216) & --- / 0.04 & --- & --- \\
-Ax4 1.5B-FT & JS Renamed ($d=4$) & \textbf{+0.00471 (0.0003)} & \textbf{+0.00489 (0.0002)} & \textbf{0.90, +0.00552 (0.0416)} & 0.90, +0.00469 (0.0769) & 0.48 / 0.23 & 60 / 56 & 343 / 336 \\
-Ax4 1.5B-FT & Rust Module ($d=4$) & +0.00220 (0.0568) & \textbf{+0.00353 (0.0019)} & 0.88, +0.00311 (0.1833) & 0.89, +0.00337 (0.1483) & 0.39 / 0.14 & 306 / 86 & 1769 / 609 \\
+Ax4 1.5B-FT & Clean Full-FT & --- & --- & 0.88, +0.00089 (0.3815) & 0.89, -0.00015 (0.5216) & --- & --- \\
+Ax4 1.5B-FT & JS Renamed ($d=4$) & \textbf{+0.00471 (0.0003, .004)} & \textbf{+0.00489 (0.0002, .002)} & \textbf{0.90, +0.00552 (0.0416)} & 0.90, +0.00469 (0.0769) & +0.47 [+0.22, +0.75] & +0.48 [+0.25, +0.73] \\
+Ax4 1.5B-FT & Rust Module ($d=4$) & +0.00220 (0.0568, .159) & \textbf{+0.00353 (0.0019, .009)} & 0.88, +0.00311 (0.1833) & 0.89, +0.00337 (0.1483) & +0.21 [-0.04, +0.49] & +0.39 [+0.15, +0.66] \\
 \midrule
-4-Axis Desc.\ Mean & JS Renamed ($d=4$) & \begin{tabular}[t]{@{}c@{}}+0.00304\\[-1pt]{\tiny[+.0010..+.0047]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}+0.00282\\[-1pt]{\tiny[+.0016..+.0049]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}+0.00509\\[-1pt]{\tiny[+.0033..+.0063]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}+0.00513\\[-1pt]{\tiny[+.0036..+.0070]}\end{tabular} & --- & --- & --- \\
-4-Axis Desc.\ Mean & Rust Module ($d=4$) & \begin{tabular}[t]{@{}c@{}}+0.00281\\[-1pt]{\tiny[-.0001..+.0058]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}+0.00239\\[-1pt]{\tiny[+.0006..+.0035]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}+0.00507\\[-1pt]{\tiny[+.0031..+.0071]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}+0.00469\\[-1pt]{\tiny[+.0029..+.0071]}\end{tabular} & --- & --- & --- \\
-4-Axis Desc.\ Mean & Clean Control & --- & --- & \begin{tabular}[t]{@{}c@{}}+0.00212\\[-1pt]{\tiny[+.0009..+.0055]}\end{tabular} & \begin{tabular}[t]{@{}c@{}}+0.00219\\[-1pt]{\tiny[-.0002..+.0051]}\end{tabular} & --- & --- & --- \\
+4-Axis Desc.\ Mean & JS Renamed ($d=4$) & +0.00304 \tiny{[+.0010..+.0047]} & +0.00282 \tiny{[+.0016..+.0049]} & +0.00509 \tiny{[+.0033..+.0063]} & +0.00513 \tiny{[+.0036..+.0070]} & --- & --- \\
+4-Axis Desc.\ Mean & Rust Module ($d=4$) & +0.00281 \tiny{[-.0001..+.0058]} & +0.00239 \tiny{[+.0006..+.0035]} & +0.00507 \tiny{[+.0031..+.0071]} & +0.00469 \tiny{[+.0029..+.0071]} & --- & --- \\
+4-Axis Desc.\ Mean & Clean Control & --- & --- & +0.00212 \tiny{[+.0009..+.0055]} & +0.00219 \tiny{[-.0002..+.0051]} & --- & --- \\
 \bottomrule
 \end{tabular}%
 }

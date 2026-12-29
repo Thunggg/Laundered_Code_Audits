@@ -15,6 +15,6 @@
 \draw[adversarial] (rewrite.east) -- node[flow label,above] {code} (train.west);
 \draw[verification] (train.east) -- node[flow label,above,yshift=2pt] {SOBE / Log-Prob} node[flow label,below,yshift=-2pt] {\scriptsize $+ M_B$ / $M_C$} (audit.west);
 \end{tikzpicture}
-\caption{\textbf{End-to-end threat model and auditing pipeline ($N=60$ symmetric canaries).} Solid arrows denote public source release, dotted arrows denote cross-language laundering into diluted continual training (\texttt{CodeSearchNet}/\texttt{Stack-Rust} + \texttt{Magicoder}), and dashed arrows denote black-box SOBE or gray-box log-probability auditing calibrated against a public base $M_B$ (or idealized Oracle clean control $M_C$). Dashed enclosures mark owner-private artifacts ($\mathbf{b}$ and tests).}
+\caption{\textbf{End-to-end threat model and auditing pipeline ($N=60$ symmetric canaries).} Solid arrows denote public repository release (module code plus unit tests containing common tests and discriminating tests specifying $b_i$ in test-anchored runs, vs.\ body-only prompts in adaptive/bare arms), dotted arrows denote cross-language laundering into diluted continual training (\texttt{CodeSearchNet}/\texttt{Stack-Rust} + \texttt{Magicoder}), and dashed arrows denote black-box SOBE or gray-box log-probability auditing calibrated against a public base $M_B$ (or idealized Oracle clean control $M_C$). Dashed enclosures mark owner-private artifacts ($\mathbf{b}$ and audit suites).}
 \label{fig:pipeline}
 \end{figure*}

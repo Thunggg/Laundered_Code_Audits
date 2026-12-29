@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Diagnostic A: Surface Memorization ($\Delta$NLL vs.\ Clean; $R=10{,}000$, $p_{\min}=10^{-4}$) vs.\ Cross-Language Transfer (Python Oracle $\Delta$LP for fixed \texttt{orig} and \texttt{alias}). Trained Drop (\%) uses each arm's trained code body ($^\dagger$\texttt{rust\_cross}: $-0.4410$ vs.\ Clean $1.0029$; $4$ Ax1 arms in artifact log).}
+\caption{Diagnostic A: Surface Memorization ($\Delta\text{NLL} = \text{NLL}(M_S) - \text{NLL}(M_C)$ vs.\ Clean; bit-independent paired sign-flip test over $N=60$ canaries, $R=10{,}000$, $p_{\min}=10^{-4}$ testing $H_0:\mathbb{E}[\Delta\text{NLL}]=0$, all $p=0.0001$ on trained bodies) vs.\ Python Oracle $\Delta\text{LP}$ (fixed \texttt{orig} and \texttt{alias}; paired $t$-tests use $\text{df}=59$). Trained Drop (\%) uses each arm's trained code body ($^\dagger$\texttt{rust\_cross}: $-0.4410$ vs.\ Clean $1.0029$; $4$ Ax1 arms in artifact log).}
 \label{tab:mem_vs_transfer}
 \scriptsize
 \renewcommand{\arraystretch}{0.80}

@@ -1,0 +1,403 @@
+{
+  "rows": [
+    {
+      "label": "Ax1 Clean",
+      "tag": "axis1_clean",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": null,
+        "shrinkage_p": 0.361813
+      },
+      "div_mean": {
+        "oracle_p": null,
+        "shrinkage_p": 0.640407
+      },
+      "sum": {
+        "oracle_p": null,
+        "shrinkage_p": 0.042099
+      },
+      "div_sum": {
+        "oracle_p": null,
+        "shrinkage_p": 0.045659
+      }
+    },
+    {
+      "label": "Ax1 Py Ren (DS)",
+      "tag": "axis1_py_ren_d4",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.00092,
+        "shrinkage_p": 0.00508
+      },
+      "div_mean": {
+        "oracle_p": 0.02338,
+        "shrinkage_p": 0.083458
+      },
+      "sum": {
+        "oracle_p": 0.0004,
+        "shrinkage_p": 0.00014
+      },
+      "div_sum": {
+        "oracle_p": 0.00034,
+        "shrinkage_p": 0.00014
+      }
+    },
+    {
+      "label": "Ax1 JS No-Ren",
+      "tag": "axis1_js_norename_d4",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.136557,
+        "shrinkage_p": 0.245315
+      },
+      "div_mean": {
+        "oracle_p": 0.240015,
+        "shrinkage_p": 0.443851
+      },
+      "sum": {
+        "oracle_p": 0.47807,
+        "shrinkage_p": 0.062759
+      },
+      "div_sum": {
+        "oracle_p": 0.447871,
+        "shrinkage_p": 0.063419
+      }
+    },
+    {
+      "label": "Ax1 JS Ren",
+      "tag": "axis1_js_ren_d4",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.123598,
+        "shrinkage_p": 0.159577
+      },
+      "div_mean": {
+        "oracle_p": 0.115578,
+        "shrinkage_p": 0.329033
+      },
+      "sum": {
+        "oracle_p": 0.305494,
+        "shrinkage_p": 0.046619
+      },
+      "div_sum": {
+        "oracle_p": 0.287894,
+        "shrinkage_p": 0.047919
+      }
+    },
+    {
+      "label": "Ax1 Rust Mod d=1",
+      "tag": "axis1_rs_mod_d1",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.407172,
+        "shrinkage_p": 0.326193
+      },
+      "div_mean": {
+        "oracle_p": 0.150977,
+        "shrinkage_p": 0.572849
+      },
+      "sum": {
+        "oracle_p": 0.463171,
+        "shrinkage_p": 0.026279
+      },
+      "div_sum": {
+        "oracle_p": 0.51379,
+        "shrinkage_p": 0.031439
+      }
+    },
+    {
+      "label": "Ax1 Rust Mod d=2",
+      "tag": "axis1_rs_mod_d2",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.302974,
+        "shrinkage_p": 0.313754
+      },
+      "div_mean": {
+        "oracle_p": 0.043619,
+        "shrinkage_p": 0.402752
+      },
+      "sum": {
+        "oracle_p": 0.581428,
+        "shrinkage_p": 0.036359
+      },
+      "div_sum": {
+        "oracle_p": 0.49063,
+        "shrinkage_p": 0.035459
+      }
+    },
+    {
+      "label": "Ax1 Rust Mod d=4",
+      "tag": "axis1_rs_mod_d4",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.401172,
+        "shrinkage_p": 0.319694
+      },
+      "div_mean": {
+        "oracle_p": 0.145437,
+        "shrinkage_p": 0.310994
+      },
+      "sum": {
+        "oracle_p": 0.659707,
+        "shrinkage_p": 0.075558
+      },
+      "div_sum": {
+        "oracle_p": 0.582648,
+        "shrinkage_p": 0.071319
+      }
+    },
+    {
+      "label": "Ax1 Rust Bare",
+      "tag": "axis1_rs_bare_d4",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.00014,
+        "shrinkage_p": 0.049379
+      },
+      "div_mean": {
+        "oracle_p": 0.0031,
+        "shrinkage_p": 0.106898
+      },
+      "sum": {
+        "oracle_p": 2e-05,
+        "shrinkage_p": 0.00086
+      },
+      "div_sum": {
+        "oracle_p": 2e-05,
+        "shrinkage_p": 0.0009
+      }
+    },
+    {
+      "label": "Ax1 Rust Adapt",
+      "tag": "axis1_rs_adapt_d4",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.564909,
+        "shrinkage_p": 0.324454
+      },
+      "div_mean": {
+        "oracle_p": 0.263495,
+        "shrinkage_p": 0.310794
+      },
+      "sum": {
+        "oracle_p": 0.822284,
+        "shrinkage_p": 0.121238
+      },
+      "div_sum": {
+        "oracle_p": 0.822044,
+        "shrinkage_p": 0.126597
+      }
+    },
+    {
+      "label": "Ax1 Rust Cross",
+      "tag": "axis1_rs_cross_d4",
+      "axis": "axis1",
+      "mean": {
+        "oracle_p": 0.00782,
+        "shrinkage_p": 0.107938
+      },
+      "div_mean": {
+        "oracle_p": 0.00866,
+        "shrinkage_p": 0.138557
+      },
+      "sum": {
+        "oracle_p": 0.01354,
+        "shrinkage_p": 0.00326
+      },
+      "div_sum": {
+        "oracle_p": 0.02068,
+        "shrinkage_p": 0.0043
+      }
+    },
+    {
+      "label": "Ax2 Clean",
+      "tag": "axis2_clean",
+      "axis": "axis2",
+      "mean": {
+        "oracle_p": null,
+        "shrinkage_p": 0.133397
+      },
+      "div_mean": {
+        "oracle_p": null,
+        "shrinkage_p": 0.380772
+      },
+      "sum": {
+        "oracle_p": null,
+        "shrinkage_p": 0.035159
+      },
+      "div_sum": {
+        "oracle_p": null,
+        "shrinkage_p": 0.045319
+      }
+    },
+    {
+      "label": "Ax2 JS Ren",
+      "tag": "axis2_js_ren_d4",
+      "axis": "axis2",
+      "mean": {
+        "oracle_p": 0.369833,
+        "shrinkage_p": 0.272835
+      },
+      "div_mean": {
+        "oracle_p": 0.411132,
+        "shrinkage_p": 0.434311
+      },
+      "sum": {
+        "oracle_p": 0.623268,
+        "shrinkage_p": 0.262875
+      },
+      "div_sum": {
+        "oracle_p": 0.610928,
+        "shrinkage_p": 0.268935
+      }
+    },
+    {
+      "label": "Ax2 Rust Mod",
+      "tag": "axis2_rust_mod_d4",
+      "axis": "axis2",
+      "mean": {
+        "oracle_p": 0.217436,
+        "shrinkage_p": 0.138357
+      },
+      "div_mean": {
+        "oracle_p": 0.226675,
+        "shrinkage_p": 0.214096
+      },
+      "sum": {
+        "oracle_p": 0.461431,
+        "shrinkage_p": 0.168257
+      },
+      "div_sum": {
+        "oracle_p": 0.462571,
+        "shrinkage_p": 0.187796
+      }
+    },
+    {
+      "label": "Ax3 Clean",
+      "tag": "axis3_clean",
+      "axis": "axis3",
+      "mean": {
+        "oracle_p": null,
+        "shrinkage_p": 0.094378
+      },
+      "div_mean": {
+        "oracle_p": null,
+        "shrinkage_p": 0.49053
+      },
+      "sum": {
+        "oracle_p": null,
+        "shrinkage_p": 0.00468
+      },
+      "div_sum": {
+        "oracle_p": null,
+        "shrinkage_p": 0.00484
+      }
+    },
+    {
+      "label": "Ax3 JS Ren",
+      "tag": "axis3_js_ren_d4",
+      "axis": "axis3",
+      "mean": {
+        "oracle_p": 0.095018,
+        "shrinkage_p": 0.050179
+      },
+      "div_mean": {
+        "oracle_p": 0.059119,
+        "shrinkage_p": 0.274015
+      },
+      "sum": {
+        "oracle_p": 0.406252,
+        "shrinkage_p": 0.00358
+      },
+      "div_sum": {
+        "oracle_p": 0.385232,
+        "shrinkage_p": 0.0034
+      }
+    },
+    {
+      "label": "Ax3 Rust Mod",
+      "tag": "axis3_rust_mod_d4",
+      "axis": "axis3",
+      "mean": {
+        "oracle_p": 0.034059,
+        "shrinkage_p": 0.036999
+      },
+      "div_mean": {
+        "oracle_p": 0.026579,
+        "shrinkage_p": 0.281634
+      },
+      "sum": {
+        "oracle_p": 0.110618,
+        "shrinkage_p": 0.00146
+      },
+      "div_sum": {
+        "oracle_p": 0.105238,
+        "shrinkage_p": 0.0015
+      }
+    },
+    {
+      "label": "Ax4 Clean",
+      "tag": "axis4_clean",
+      "axis": "axis4",
+      "mean": {
+        "oracle_p": null,
+        "shrinkage_p": 0.52165
+      },
+      "div_mean": {
+        "oracle_p": null,
+        "shrinkage_p": 0.707786
+      },
+      "sum": {
+        "oracle_p": null,
+        "shrinkage_p": 0.379712
+      },
+      "div_sum": {
+        "oracle_p": null,
+        "shrinkage_p": 0.405512
+      }
+    },
+    {
+      "label": "Ax4 JS Ren",
+      "tag": "axis4_js_ren_d4",
+      "axis": "axis4",
+      "mean": {
+        "oracle_p": 0.00024,
+        "shrinkage_p": 0.076858
+      },
+      "div_mean": {
+        "oracle_p": 0.00044,
+        "shrinkage_p": 0.184376
+      },
+      "sum": {
+        "oracle_p": 0.00026,
+        "shrinkage_p": 0.087918
+      },
+      "div_sum": {
+        "oracle_p": 0.00026,
+        "shrinkage_p": 0.098398
+      }
+    },
+    {
+      "label": "Ax4 Rust Mod",
+      "tag": "axis4_rust_mod_d4",
+      "axis": "axis4",
+      "mean": {
+        "oracle_p": 0.00186,
+        "shrinkage_p": 0.148317
+      },
+      "div_mean": {
+        "oracle_p": 0.0093,
+        "shrinkage_p": 0.368473
+      },
+      "sum": {
+        "oracle_p": 0.00388,
+        "shrinkage_p": 0.153297
+      },
+      "div_sum": {
+        "oracle_p": 0.0052,
+        "shrinkage_p": 0.176176
+      }
+    }
+  ]
+}

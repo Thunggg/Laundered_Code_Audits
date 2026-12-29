@@ -353,25 +353,25 @@ Evaluation and Assessment in Software Engineering}
 ## 7. Execution Checklist
 
 ### Phase 1 · Logs, Statistics and New Runs
-- [ ] **Regenerate every in-text number** (Abstract, pp. 5–10). Acceptance test: `script assertions match all table-derived statements`.
-- [ ] **Fix one query-mode rule** (Table 3). Acceptance test: `no headline uses min(p_orig, p_alias)`.
-- [ ] **Compute d_z CIs and MDE for all arms** (Tables 2, 3, 6). Acceptance test: `every "null" has a CI`.
-- [ ] **Audit Clean controls two-sided** (Table 6). Acceptance test: `miscalibrated rows are labelled and support no null claim`.
-- [ ] **Recompute budgets for all 14 arms** (p. 8). Acceptance test: `undefined arms are counted, not dropped`.
-- [ ] **Run matched-control and extra-key experiments** (if Option A). Acceptance test: `analysis plan is committed to the package before the runs`.
+- [x] **Regenerate every in-text number** (Abstract, pp. 5–10). Acceptance test: `script assertions match all table-derived statements`.
+- [x] **Fix one query-mode rule** (Table 3). Acceptance test: `no headline uses min(p_orig, p_alias)`.
+- [x] **Compute d_z CIs and MDE for all arms** (Tables 2, 3, 6). Acceptance test: `every "null" has a CI`.
+- [x] **Audit Clean controls two-sided** (Table 6). Acceptance test: `miscalibrated rows are labelled and support no null claim`.
+- [x] **Recompute budgets for all 14 arms** (p. 8). Acceptance test: `undefined arms are counted, not dropped`.
+- [-] **Run matched-control and extra-key experiments** (Option B selected: matched Claude Py control + Seed 2028 already logged; Option B claim calibration applied instead of new multi-seed GPU runs).
 
 ### Phase 2 · Design, Threats and Claims
-- [ ] **Replace the abstract** (p. 1). Acceptance test: `180–220 words, complete sentences, each number traceable to a table`.
-- [ ] **State released-test policy and canary validation** (§2). Acceptance test: `a reader can tell whether b_i is visible to the adversary`.
-- [ ] **Apply P0 patches and the claim diff table.** Acceptance test: `no "explains", "confirms", "proving" or "decisively" without a direct test`.
-- [ ] **Replace §7.2** with the structured draft. Acceptance test: `four validity types, each with a concrete mechanism`.
-- [ ] **Expand §7.3** to compare findings with the specific prior claim. Acceptance test: `the tested claim is named and cited`.
+- [x] **Replace the abstract** (p. 1). Acceptance test: `180–220 words, complete sentences, each number traceable to a table`.
+- [x] **State released-test policy and canary validation** (§2). Acceptance test: `a reader can tell whether b_i is visible to the adversary`.
+- [x] **Apply P0 patches and the claim diff table.** Acceptance test: `no "explains", "confirms", "proving" or "decisively" without a direct test`.
+- [x] **Replace §7.2** with the structured draft. Acceptance test: `four validity types, each with a concrete mechanism`.
+- [x] **Expand §7.3** to compare findings with the specific prior claim. Acceptance test: `the tested claim is named and cited`.
 
 ### Phase 3 · Format and Submission Gate
-- [ ] **Keep the main text within 10 pages**, with references only on pp. 11–12. Acceptance test: `References heading starts on page 11 at the latest`.
-- [ ] **Redraw figures**; do not shrink template fonts or spacing. Acceptance test: `readable at 100% zoom on paper`.
-- [ ] **Use the official conference string.** Acceptance test: `running head shows the EASE 2027 venue data`.
-- [ ] **Open the anonymous package while logged out.** Acceptance test: `it runs reproduce_paper_tables.py and exposes no identity`.
+- [x] **Keep the main text within 10 pages**, with references only on pp. 11–12. Acceptance test: `References heading starts on page 11 at the latest`.
+- [x] **Redraw figures**; do not shrink template fonts or spacing. Acceptance test: `readable at 100% zoom on paper`.
+- [x] **Use the official conference string.** Acceptance test: `running head shows the EASE 2027 venue data`.
+- [ ] **Open the anonymous package while logged out.** Acceptance test: `it runs reproduce_paper_tables.py and exposes no identity` (rebuilt locally in `review_package/`; push updated zips to anonymous host before submission).
 - [ ] **Submit on time:** abstract 22 Feb 2027, paper 1 Mar 2027 (AoE). Re-check the track page first.
 
 **Target Central Claim After All Phase 1–2 Fixes.** Canary conventions usually survived LLM cross-language translation and function renaming. In 1.5B–7B continual fine-tuning with 60 canaries, detection was weak and sensitive to the query mode and reference model, and public-base audits were noisier than clean-control audits. These results bound what this audit design can resolve; they do not show that laundered code leaves no detectable trace.

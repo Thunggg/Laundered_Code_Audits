@@ -1,22 +1,22 @@
 \begin{table*}[t]
 \centering
-\caption{Axis~1 Target-Language Auditing (\texttt{fp32/fp64}, \texttt{orig}/\texttt{alias}) on Verified ($44/60$ Rust, $56/60$ JS) \& All-$60$ Subsets (bold $p<0.05$).}
+\caption{Axis~1 Target-Language Auditing (\texttt{fp32/fp64}, \texttt{orig}/\texttt{alias}) on Verified ($44/60$ Rust, $56/60$ JS) \& All-$60$ Subsets (one-sided $p$, bold $<0.05$; $^\ddagger$two-sided Clean Shrinkage $p_{2\text{s}}=0.0301$ \texttt{orig}, $0.0346$ \texttt{alias} on Rust---miscalibrated on \texttt{seed 2027}, $p_{2\text{s}}=0.2005/0.1437$ on JS).}
 \label{tab:target_lang}
 \scriptsize
-\setlength{\tabcolsep}{3.8pt}
+\setlength{\tabcolsep}{3.0pt}
 \renewcommand{\arraystretch}{0.80}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccccc@{\hspace{8pt}}c@{\hspace{8pt}}c@{}}
+\begin{tabular}{@{}lccccc@{\hspace{6pt}}c@{\hspace{6pt}}c@{}}
 \toprule
-\textbf{Arm (Ver.\ $N$)} & \textbf{Oracle \texttt{orig} ($\Delta$LP, $p$)} & \textbf{Oracle \texttt{alias} ($\Delta$LP, $p$)} & \textbf{Shrink.\ \texttt{orig} ($\Delta$LP, $p$)} & \textbf{Shrink.\ \texttt{alias} ($\Delta$LP, $p$)} & \textbf{$d_z^{\text{Or}}$ (o/a)} & \textbf{All-60 $p$ (Or o/a $|$ Sh o/a)} \\
+\textbf{Arm (Ver.\ $N$)} & \textbf{Oracle \texttt{orig} ($\Delta$LP, $p$)} & \textbf{Oracle \texttt{alias} ($\Delta$LP, $p$)} & \textbf{Shrink.\ \texttt{orig} ($\Delta$LP, $p$)} & \textbf{Shrink.\ \texttt{alias} ($\Delta$LP, $p$)} & \textbf{$d_z^{\text{Or}}$ [95\% CI] (o $|$ a)} & \textbf{All-60 $p$ (Or o/a $|$ Sh o/a)} \\
 \midrule
-Rust Clean ($44$) & --- & --- & -0.01917 (0.9859) & -0.01759 (0.9837) & --- & --- \;|\; .981 / .983 \\
-Rust Bare ($44$)  & \textbf{+0.00687 (0.0455)} & +0.00499 (0.1085) & -0.01138 (0.8923) & -0.01198 (0.9258) & +0.26 / +0.19 & \textbf{.008 / .044} \;|\; .843 / .921 \\
-Rust Mod ($44$)   & -0.00148 (0.6535) & +0.00047 (0.4566) & -0.02003 (0.9875) & -0.01635 (0.9799) & -0.06 / +0.02 & .356 / .284 \;|\; .982 / .983 \\
-Rust Cross ($44$) & +0.00513 (0.1637) & +0.00608 (0.1656) & -0.01210 (0.9088) & -0.00953 (0.8972) & +0.15 / +0.15 & .084 / .062 \;|\; .899 / .897 \\
+Rust Clean ($44$) & --- & --- & -0.01917 (0.9859)$^\ddagger$ & -0.01759 (0.9837)$^\ddagger$ & --- & --- \;|\; .981 / .983 \\
+Rust Bare ($44$)  & \textbf{+0.00687 (0.0455)} & +0.00499 (0.1085) & -0.01138 (0.8923) & -0.01198 (0.9258) & +.26 [-.04,+.56] $|$ +.19 [-.11,+.49] & \textbf{.008 / .044} \;|\; .843 / .921 \\
+Rust Mod ($44$)   & -0.00148 (0.6535) & +0.00047 (0.4566) & -0.02003 (0.9875) & -0.01635 (0.9799) & -.06 [-.36,+.24] $|$ +.02 [-.28,+.31] & .356 / .284 \;|\; .982 / .983 \\
+Rust Cross ($44$) & +0.00513 (0.1637) & +0.00608 (0.1656) & -0.01210 (0.9088) & -0.00953 (0.8972) & +.15 [-.15,+.45] $|$ +.15 [-.15,+.45] & .084 / .062 \;|\; .899 / .897 \\
 \midrule
 JS Clean ($56$)   & --- & --- & -0.00972 (0.8989) & -0.01412 (0.9296) & --- & --- \;|\; .917 / .925 \\
-JS Ren ($56$)     & +0.00007 (0.4935) & +0.00164 (0.4013) & -0.00939 (0.8792) & -0.01470 (0.9629) & +0.00 / +0.03 & .318 / .229 \;|\; .848 / .890 \\
+JS Ren ($56$)     & +0.00007 (0.4935) & +0.00164 (0.4013) & -0.00939 (0.8792) & -0.01470 (0.9629) & .00 [-.26,+.26] $|$ +.03 [-.23,+.30] & .318 / .229 \;|\; .848 / .890 \\
 \bottomrule
 \end{tabular}%
 }

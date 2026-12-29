@@ -1,0 +1,146 @@
+{
+  "Ax1 Py Ren (DS)": {
+    "query": "orig",
+    "tie_breaking": {
+      "mean_d": 0.009339350000000003,
+      "dz": 0.3205206173025096,
+      "p_value": 0.084738
+    },
+    "boundary_policy": {
+      "mean_d": 0.017954949999999997,
+      "dz": 0.7203901781554783,
+      "p_value": 0.00088
+    },
+    "convention_symmetry": {
+      "mean_d": 0.01169205000000001,
+      "dz": 0.3922159964640578,
+      "p_value": 0.048839
+    }
+  },
+  "Ax1 Py Ren (Claude)": {
+    "query": "orig",
+    "tie_breaking": {
+      "mean_d": 0.0032735000000000125,
+      "dz": 0.25160339583680497,
+      "p_value": 0.139697
+    },
+    "boundary_policy": {
+      "mean_d": 0.004223099999999982,
+      "dz": 0.27879656397980057,
+      "p_value": 0.116058
+    },
+    "convention_symmetry": {
+      "mean_d": 0.002082550000000019,
+      "dz": 0.12249090472260474,
+      "p_value": 0.295494
+    }
+  },
+  "Ax1 Rust Bare": {
+    "query": "alias",
+    "tie_breaking": {
+      "mean_d": 0.0023080500000000016,
+      "dz": 0.16861202694623073,
+      "p_value": 0.234095
+    },
+    "boundary_policy": {
+      "mean_d": 0.009718249999999982,
+      "dz": 0.9086947735139248,
+      "p_value": 0.00028
+    },
+    "convention_symmetry": {
+      "mean_d": 0.012973649999999998,
+      "dz": 0.5642854119858558,
+      "p_value": 0.0106
+    }
+  },
+  "Ax1 Rust Cross": {
+    "query": "alias",
+    "tie_breaking": {
+      "mean_d": -0.0005475000000000008,
+      "dz": -0.04485992229224074,
+      "p_value": 0.577048
+    },
+    "boundary_policy": {
+      "mean_d": 0.008578250000000008,
+      "dz": 0.5805692826229103,
+      "p_value": 0.00726
+    },
+    "convention_symmetry": {
+      "mean_d": 0.008209200000000014,
+      "dz": 0.3668871597903382,
+      "p_value": 0.061519
+    }
+  },
+  "Ax3 JS Ren": {
+    "query": "orig",
+    "tie_breaking": {
+      "mean_d": 0.0010290499999999995,
+      "dz": 0.11264232436897834,
+      "p_value": 0.315054
+    },
+    "boundary_policy": {
+      "mean_d": 0.0024875000000000027,
+      "dz": 0.4007689884974097,
+      "p_value": 0.044179
+    },
+    "convention_symmetry": {
+      "mean_d": 0.0035381999999999887,
+      "dz": 0.4239126288611836,
+      "p_value": 0.036059
+    }
+  },
+  "Ax3 Rust Mod": {
+    "query": "orig",
+    "tie_breaking": {
+      "mean_d": 0.0032972999999999974,
+      "dz": 0.5007867602208128,
+      "p_value": 0.01978
+    },
+    "boundary_policy": {
+      "mean_d": 0.0010549000000000023,
+      "dz": 0.1771460016087029,
+      "p_value": 0.218636
+    },
+    "convention_symmetry": {
+      "mean_d": 0.005482349999999998,
+      "dz": 0.3515624011540596,
+      "p_value": 0.062279
+    }
+  },
+  "Ax4 JS Ren": {
+    "query": "alias",
+    "tie_breaking": {
+      "mean_d": 0.004022749999999993,
+      "dz": 0.34978356064771415,
+      "p_value": 0.070999
+    },
+    "boundary_policy": {
+      "mean_d": 0.004988100000000008,
+      "dz": 0.4440229726504195,
+      "p_value": 0.031419
+    },
+    "convention_symmetry": {
+      "mean_d": 0.00565734999999999,
+      "dz": 0.7478689206576951,
+      "p_value": 0.00134
+    }
+  },
+  "Ax4 Rust Mod": {
+    "query": "alias",
+    "tie_breaking": {
+      "mean_d": 0.004471750000000017,
+      "dz": 0.39770031664163435,
+      "p_value": 0.046079
+    },
+    "boundary_policy": {
+      "mean_d": 0.002216650000000002,
+      "dz": 0.3310539669159794,
+      "p_value": 0.077818
+    },
+    "convention_symmetry": {
+      "mean_d": 0.003914649999999997,
+      "dz": 0.4344027852303695,
+      "p_value": 0.033719
+    }
+  }
+}
