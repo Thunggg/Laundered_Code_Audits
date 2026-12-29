@@ -49,10 +49,10 @@
   axis line style={aCrimson}, tick style={aCrimson},
 ]
 \addplot[color=aCrimson,mark=diamond*,mark size=2.3pt,line width=1.2pt]
-  coordinates {(1,0.147) (2,0.993) (3,0.651) (4,8.333)};
+  coordinates {(1,0.147) (2,0.993) (3,0.645) (4,8.333)};
 \node[above,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:1,0.147) {+0.1 (ns)};
 \node[above,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:2,0.993) {+1.0 (ns)};
-\node[anchor=south east,xshift=-2pt,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:3,0.651) {+0.7 (ns)};
+\node[anchor=south east,xshift=-2pt,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:3,0.645) {+0.6 (ns)};
 \node[anchor=east,xshift=-5pt,yshift=1pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:4,8.333) {+8.3 (***)};
 \end{axis}
 \end{tikzpicture}
@@ -117,6 +117,6 @@
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
-\caption{Diagnostic A: Surface memorization vs.\ cross-language functional transfer ($N=60$). \textbf{(a)} On Axis 1 Rust, stripping \texttt{\#[cfg(test)]} boilerplate (\emph{Bare $d=4$}) increases body memorization $1.54\times$ ($p=1.4\times 10^{-20}$) and boosts Python transfer $12.8\times$ ($+0.7 \to +8.3 \times 10^{-3}$), whereas \emph{Mod $d=4$} absorbs $2.69\times$ more updates into test scaffolding. \textbf{(b)} Across all four axes, massive trained-language memorization ($38\%$--$66\%$ NLL drop) does not guarantee strong cross-language transfer.}
+\caption{Diagnostic A: Surface memorization vs.\ cross-language functional transfer ($N=60$). \textbf{(a)} On Axis 1 Rust, stripping \texttt{\#[cfg(test)]} boilerplate (\emph{Bare $d=4$}) increases body memorization $1.54\times$ ($p=1.29\times 10^{-20}$) and boosts Python transfer $12.9\times$ ($+0.64 \to +8.33 \times 10^{-3}$), whereas \emph{Mod $d=4$} absorbs $2.68\times$ more updates into test scaffolding. \textbf{(b)} Across all four axes, massive trained-language memorization ($38\%$--$66\%$ NLL drop) does not guarantee strong cross-language transfer.}
 \label{fig:mem_transfer}
 \end{figure*}

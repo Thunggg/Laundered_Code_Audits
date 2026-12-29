@@ -4,14 +4,14 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=\linewidth, height=3.25cm,
+  width=\linewidth, height=2.70cm,
   ybar=1.2pt, bar width=6.2pt,
-  ymin=0, ymax=3.45,
+  ymin=0, ymax=3.70,
   enlarge x limits=0.18,
   ylabel={Clean Control $-\log_{10}(p)$},
   ylabel style={font=\scriptsize,yshift=-3pt},
   title={\footnotesize\bfseries (a) Pitfall \#4: Unnorm.\ LLR False Alarms},
-  title style={yshift=-2pt},
+  title style={yshift=12pt},
   xtick={1,2,3,4},
   xticklabels={{\shortstack{Ax1\\7B-Inst}},{\shortstack{Ax2\\7B-Base}},{\shortstack{Ax3\\DS-6.7B}},{\shortstack{Ax4\\1.5B-FT}}},
   xticklabel style={font=\fontsize{6.4}{7.2}\selectfont,align=center},
@@ -20,7 +20,7 @@
   ymajorgrids=true, grid style={dashed,aLine},
   axis lines*=left,
   axis line style={aGray}, tick style={aGray},
-  legend style={at={(0.02,0.98)},anchor=north west,legend columns=2,font=\fontsize{6.0}{6.7}\selectfont,draw=aLine,fill=white,inner sep=1.6pt,column sep=3pt},
+  legend style={at={(0.5,1.02)},anchor=south,legend columns=4,font=\fontsize{5.4}{6.1}\selectfont,draw=aLine,fill=white,inner sep=1.2pt,column sep=2.5pt},
 ]
 \addplot[fill=aBlue,draw=white]  coordinates {(1,0.4415) (2,0.8748) (3,1.0250) (4,0.2827)};
 \addplot[fill=aGreen,draw=white] coordinates {(1,0.1935) (2,0.4193) (3,0.3094) (4,0.1502)};
@@ -39,13 +39,13 @@
 \node[anchor=south,xshift=11.1pt,yshift=10.5pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:2,1.4535) {0.045};
 \node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:3,2.3279) {0.005};
 \draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:3,2.3188) -- ([xshift=11.1pt,yshift=10.5pt]axis cs:3,2.3279);
-\node[anchor=south,xshift=11.1pt,yshift=10.5pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:3,2.3279) {0.005};
+\node[anchor=south,xshift=11.1pt,yshift=9.0pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:3,2.3279) {0.005};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\textwidth}
 \centering
-\begin{tikzpicture}[baseline=(current bounding box.north),scale=0.71,transform shape]
+\begin{tikzpicture}[baseline=(current bounding box.north),scale=0.68,transform shape]
 \definecolor{hmc00}{HTML}{C0E6F2}
 \definecolor{hmc01}{HTML}{E8F4FF}
 \definecolor{hmc02}{HTML}{D9EFFE}
