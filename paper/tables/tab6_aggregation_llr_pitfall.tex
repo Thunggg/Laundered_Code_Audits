@@ -1,8 +1,9 @@
 \begin{table*}[t]
 \centering
-\caption{Diagnostic B: Token-Aggregation Ablation (\texttt{alias}, Oracle / Shrinkage $p$; $R=50{,}000$, \texttt{bf16} pass with \texttt{fp32}/\texttt{fp64} reduction across $9/18$ representative runs + $4$ Clean controls; full $18$-ckpt logs in repo). Margin diffs $\le 0.0034$ vs.\ Table~\ref{tab:four_axis} shift $p \le 0.0113$ (\emph{Ax1 Bare} $0.0510\to 0.0492$); Clean \texttt{orig} \texttt{sum}/\texttt{div\_sum} alarm on $2/4$ axes ($p=0.0216$--$0.0318$; bold = FP).}
+\caption{Diagnostic B: Token-Aggregation Ablation (\texttt{alias}, Oracle/Shrinkage $p$; $R=50{,}000$, \texttt{bf16} with \texttt{fp32}/\texttt{fp64} reduction across $9$ runs + $4$ Clean controls; $18$-ckpt logs in repo). Margin diffs $\le 0.0034$ vs.\ Table~\ref{tab:four_axis} shift $p \le 0.0113$ (\emph{Ax1 Bare} $0.0510{\to}0.0492$); \texttt{orig} \texttt{sum}/\texttt{div\_sum} Clean FPs hit $2/4$ axes ($p=0.0216$--$0.0318$; bold = FP).}
 \label{tab:agg_ablation}
 \footnotesize
+\renewcommand{\arraystretch}{0.88}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Axis \& Checkpoint} & \textbf{\texttt{mean} (Or / Sh)} & \textbf{\texttt{div\_mean} (Or / Sh)} & \textbf{\texttt{sum} LLR (Or / Sh)} & \textbf{\texttt{div\_sum} LLR (Or / Sh)} \\

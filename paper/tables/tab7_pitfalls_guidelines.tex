@@ -1,17 +1,17 @@
 \begin{table*}[t]
 \centering
-\caption{Summary of Four Empirical Measurement Pitfalls Uncovered in Cross-Language Code Auditing and Actionable Guidelines.}
+\caption{Four Empirical Measurement Pitfalls Uncovered in Cross-Language Code Auditing and Actionable Guidelines.}
 \label{tab:pitfalls}
-\footnotesize
-\renewcommand{\arraystretch}{0.92}
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}p{3.05cm}p{4.45cm}p{4.75cm}p{4.75cm}@{}}
+\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}p{2.9cm}p{4.5cm}p{4.8cm}p{4.8cm}@{}}
 \toprule
 \textbf{Measurement Pitfall} & \textbf{Observed Mechanism} & \textbf{Empirical Evidence ($N=60$)} & \textbf{Actionable Audit Guideline} \\
 \midrule
 \textbf{P1: Prior Saturation \& Bias} & Neutral prompts lock one convention; option listing adds primacy bias. & Neutral min-branch $3.1\%$ ($5/60$ bal.); SOBE hits $13.6\%$ and cancels $9.5$\,pp bias ($p=0.49$). & Use order-balanced SOBE and verify null balance first. \\
 \addlinespace[1pt]
-\textbf{P2: Background-Drift Floor} & Continual fine-tuning induces non-uniform drift dwarfing transfer. & Shrinkage cuts $\sigma$ $2.0$--$4.0\times$, yet instruct $\sigma$ stays $2.3$--$3.5\times$ Oracle ($N_{90\%}: 339$--$1{,}681$). & Budget $N \ge 340$ balanced canaries, or require clean controls. \\
+\textbf{P2: Background-Drift Floor} & Continual fine-tuning induces non-uniform drift dwarfing transfer. & Shrinkage cuts $\sigma$ $2.0$--$4.0\times$, yet instruct $\sigma$ stays $2.3$--$3.5\times$ Oracle ($N_{90\%}: 339$--$7{,}503$ fixed). & Budget $N \ge 340$ balanced canaries, or require clean controls. \\
 \addlinespace[1pt]
 \textbf{P3: Cross-Ref.\ Variance} & Proxy bases inflate residual noise $\sigma_{\text{Sh}}$ $1.30\times$--$3.48\times$ ($1.68\times$--$12.1\times$ var.). & Noise inflation destabilizes single keys ($0/12$ Holm; $400$-key mean FPR $0.043$). & Match exact base lineage and run clean controls; avoid proxies. \\
 \addlinespace[1pt]

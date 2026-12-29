@@ -3,7 +3,7 @@
 \resizebox{\textwidth}{!}{%
 \begin{minipage}[t]{0.49\textwidth}
 \centering
-\begin{tikzpicture}[baseline=(current bounding box.north)]
+\makebox[\linewidth][c]{\begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
   width=\linewidth, height=4.15cm,
   ybar=2pt, bar width=9pt,
@@ -42,11 +42,11 @@
 \node[anchor=north east,align=right,font=\fontsize{6.1}{7.0}\selectfont,draw=aLine,fill=aSlateBg,rounded corners=2pt,inner sep=2.4pt]
   at (axis description cs:0.98,0.77) {SOBE Order-Split:\\AB: 65.4\% A $|$ BA: 55.9\% A\\Null $\bar{d}=+0.003$ ($p=0.49$)};
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}}
 \end{minipage}\hspace{4mm}%
 \begin{minipage}[t]{0.49\textwidth}
 \centering
-\begin{tikzpicture}[baseline=(current bounding box.north)]
+\makebox[\linewidth][c]{\begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
   width=\linewidth, height=4.25cm,
   xmin=-0.13, xmax=0.47,
@@ -82,7 +82,7 @@
 \addplot[only marks,mark=*,mark size=1.8pt,color=aAmber,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt,color=aAmber},error mark options={rotate=90,mark size=2pt,line width=0.8pt,color=aAmber}] coordinates {(0.0744,1) +- (0.1447,0)};
 \node[anchor=west,font=\fontsize{6.3}{7.0}\selectfont,text=aInk] at (axis cs:0.2311,1) {+0.074 ($p$=0.17, ns)};
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}}
 \end{minipage}%
 }
 \vspace{2pt}

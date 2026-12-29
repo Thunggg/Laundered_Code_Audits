@@ -125,6 +125,11 @@ def print_table2(res_dir: str) -> None:
         c = pd.get("all_conditional")
         u_s = f"{u['mean_d']:+.4f} ({u['p_value']:.3f})" if u else "---"
         c_s = f"{c['mean_d']:+.4f} ({c['p_value']:.3f})" if c else "---"
+        dz_s = ""
+        if u and c:
+            dz_u = u["mean_d"] / u["std_d"] if u.get("std_d", 0) > 0 else 0.0
+            dz_c = c["mean_d"] / c["std_d"] if c.get("std_d", 0) > 0 else 0.0
+            dz_s = f" | dz(U/C)={dz_u:+.2f}/{dz_c:+.2f}"
         pn = pd.get("all_projected_n_cond")
         pn_s = f" | ProjN={pn}" if (c and pn and pn > 0) else ""
         bal = pd.get("balanced_subset")
@@ -135,7 +140,7 @@ def print_table2(res_dir: str) -> None:
             f"{label:20s} | Valid={d['avg_ab_valid_rate']*100:5.1f}% | "
             f"MinBr={d['avg_minority_branch_rate']*100:4.1f}% | "
             f"Bal={d['balanced_canary_count']:2d}/60 | Uncond={u_s:16s} | Cond={c_s:16s} | "
-            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{pn_s}{bal_s}{g1_s}"
+            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{dz_s}{pn_s}{bal_s}{g1_s}"
         )
 
 
@@ -156,75 +161,70 @@ def print_table3_table4_and_multiplicity(summary: dict) -> None:
                 or_tests.append((arm, "alias", o_al["p_value"]))
                 sh_tests.append((arm, "orig", s_orig["p_value"]))
                 sh_tests.append((arm, "alias", s_al["p_value"]))
-            n_or_str, n_sh_str = "---", "---"
+            n_or_o, n_or_a, n_sh_o, n_sh_a = "---", "---", "---", "---"
+            dz_max_str = "---/---"
             if not is_clean:
-                cands = []
-                for q, o, sh in (("orig", o_orig, s_orig), ("alias", o_al, s_al)):
-                    if o["mean_d"] > 0:
-                        no = math.ceil((Z_PROJ * o["std_d"] / o["mean_d"]) ** 2)
-                        ns = math.ceil((Z_PROJ * sh["std_d"] / o["mean_d"]) ** 2)
-                        cands.append((no, ns, q))
-                if cands:
-                    no, ns, _ = min(cands, key=lambda t: t[0])
-                    n_or_str = str(no)
-                    n_sh_str = str(ns) if ns <= 100000 else ">10^5"
+                no_o = math.ceil((Z_PROJ * o_orig["std_d"] / o_orig["mean_d"]) ** 2) if o_orig["mean_d"] > 0 else -1
+                no_a = math.ceil((Z_PROJ * o_al["std_d"] / o_al["mean_d"]) ** 2) if o_al["mean_d"] > 0 else -1
+                ns_o = math.ceil((Z_PROJ * s_orig["std_d"] / o_orig["mean_d"]) ** 2) if o_orig["mean_d"] > 0 else -1
+                ns_a = math.ceil((Z_PROJ * s_al["std_d"] / o_al["mean_d"]) ** 2) if o_al["mean_d"] > 0 else -1
+                n_or_o = str(no_o) if no_o > 0 else "---"
+                n_or_a = str(no_a) if no_a > 0 else "---"
+                n_sh_o = str(ns_o) if ns_o > 0 else "---"
+                n_sh_a = str(ns_a) if ns_a > 0 else "---"
+                dz_or_max = max(
+                    o_orig["mean_d"] / o_orig["std_d"] if o_orig["std_d"] > 0 else -9.0,
+                    o_al["mean_d"] / o_al["std_d"] if o_al["std_d"] > 0 else -9.0,
+                )
+                dz_sh_max = max(
+                    s_orig["mean_d"] / s_orig["std_d"] if s_orig["std_d"] > 0 else -9.0,
+                    s_al["mean_d"] / s_al["std_d"] if s_al["std_d"] > 0 else -9.0,
+                )
+                dz_max_str = f"{dz_or_max:+.2f}/{dz_sh_max:+.2f}"
+            else:
+                dz_sh_max = max(
+                    s_orig["mean_d"] / s_orig["std_d"] if s_orig["std_d"] > 0 else -9.0,
+                    s_al["mean_d"] / s_al["std_d"] if s_al["std_d"] > 0 else -9.0,
+                )
+                dz_max_str = f"---/{dz_sh_max:+.2f}"
             or_o_s = f"{o_orig['mean_d']:+.5f} ({o_orig['p_value']:.4f})" if o_orig else "---"
             or_a_s = f"{o_al['mean_d']:+.5f} ({o_al['p_value']:.4f})" if o_al else "---"
             sh_o_s = f"{s_orig['beta_hat']:.2f}, {s_orig['mean_d']:+.5f} ({s_orig['p_value']:.4f})"
             sh_a_s = f"{s_al['beta_hat']:.2f}, {s_al['mean_d']:+.5f} ({s_al['p_value']:.4f})"
-            print(f"{arm:21s} | {or_o_s:18s} | {or_a_s:18s} | {sh_o_s:24s} | {sh_a_s:24s} | {n_or_str:>5s} | {n_sh_str:>6s}")
+            print(
+                f"{arm:21s} | {or_o_s:18s} | {or_a_s:18s} | {sh_o_s:24s} | {sh_a_s:24s} | "
+                f"dz={dz_max_str} | NOr={n_or_o}/{n_or_a} | NSh={n_sh_o}/{n_sh_a}"
+            )
 
     or_holm, or_bh = _holm([x[2] for x in or_tests]), _bh_fdr([x[2] for x in or_tests])
     sh_holm, sh_bh = _holm([x[2] for x in sh_tests]), _bh_fdr([x[2] for x in sh_tests])
     print(f"Multiplicity (28 tests): Oracle Holm<0.05 = {sum(p < 0.05 for p in or_holm)}/28 | Oracle BH-FDR<0.05 = {sum(p < 0.05 for p in or_bh)}/28")
     print(f"Multiplicity (28 tests): Shrinkage Holm min = {min(sh_holm):.4f} | Shrinkage BH-FDR min = {min(sh_bh):.4f}")
 
-    # 4-Axis Pooled Meta-Analysis (bottom rows of Table 3)
-    print("\n=== TABLE 3 (BOTTOM): 4-Axis Pooled Per-Canary Meta-Analysis ===")
+    # 4-Axis Descriptive Mean [min..max] (replaces pooled p-values; shared seed 2027)
+    print("\n=== TABLE 3 (BOTTOM): 4-Axis Descriptive Mean [min..max] (Shared Seed 2027) ===")
     pooled_groups = [
         ("JS Renamed (d=4)", ["axis1_js_ren_d4", "axis2_js_ren_d4", "axis3_js_ren_d4", "axis4_js_ren_d4"], False),
         ("Rust Module (d=4)", ["axis1_rs_mod_d4", "axis2_rust_mod_d4", "axis3_rust_mod_d4", "axis4_rust_mod_d4"], False),
         ("Clean Control", ["axis1_clean", "axis2_clean", "axis3_clean", "axis4_clean"], True),
     ]
     ax_keys = ("axis1_qwen7b_inst", "axis2_qwen7b_base", "axis3_deepseek67b", "axis4_qwen15b_fullft")
-    res_dir = os.path.dirname(os.path.abspath(__file__)).replace(os.path.join("script", "pilot"), "results/ease2027")
-    lp_dir = res_dir if os.path.isdir(res_dir) else "results/ease2027"
-    bits_map = {c: (1.0 if v["bit"] == "A" else -1.0) for c, v in _load(os.path.join(lp_dir, "logprob_axis1_clean.json"))["raw_scores"].items()}
-    cids = list(bits_map.keys())
-    clean_files = ["logprob_axis1_clean.json", "logprob_axis2_clean.json", "logprob_axis3_clean.json", "logprob_axis4_clean.json"]
-    base_files = ["logprob_axis1_base.json", "logprob_axis2_base.json", "logprob_axis3_base.json", "logprob_axis4_base.json"]
-    arm_files_map = {
-        "axis1_js_ren_d4": "logprob_axis1_js_ren_d4.json", "axis2_js_ren_d4": "logprob_axis2_js_ren_d4.json",
-        "axis3_js_ren_d4": "logprob_axis3_js_ren_d4.json", "axis4_js_ren_d4": "logprob_axis4_js_ren_d4.json",
-        "axis1_rs_mod_d4": "logprob_axis1_rs_mod_d4.json", "axis2_rust_mod_d4": "logprob_axis2_rust_mod_d4.json",
-        "axis3_rust_mod_d4": "logprob_axis3_rust_mod_d4.json", "axis4_rust_mod_d4": "logprob_axis4_rust_mod_d4.json",
-        "axis1_clean": "logprob_axis1_clean.json", "axis2_clean": "logprob_axis2_clean.json",
-        "axis3_clean": "logprob_axis3_clean.json", "axis4_clean": "logprob_axis4_clean.json",
-    }
     for label, arms, is_cl in pooled_groups:
         out = []
         for q in ("orig", "alias"):
-            or_mat, sh_mat = [], []
-            for idx_a, arm_tag in enumerate(arms):
-                db = _load(os.path.join(lp_dir, base_files[idx_a]))["raw_scores"]
-                dc = _load(os.path.join(lp_dir, clean_files[idx_a]))["raw_scores"]
-                ds = _load(os.path.join(lp_dir, arm_files_map[arm_tag]))["raw_scores"]
-                ub = [db[c][f"{q}_lp_a"] - db[c][f"{q}_lp_b"] for c in cids]
-                uc = [dc[c][f"{q}_lp_a"] - dc[c][f"{q}_lp_b"] for c in cids]
-                us = [ds[c][f"{q}_lp_a"] - ds[c][f"{q}_lp_b"] for c in cids]
-                b = sum(x * y for x, y in zip(ub, us)) / sum(x * x for x in ub)
-                sh_mat.append([bits_map[c] * (us[i] - b * ub[i]) for i, c in enumerate(cids)])
-                if not is_cl:
-                    or_mat.append([bits_map[c] * (us[i] - uc[i]) for i, c in enumerate(cids)])
-            sh_pool = [sum(sh_mat[k][i] for k in range(4)) / 4.0 for i in range(len(cids))]
-            t_sh = sign_flip_permutation_test(sh_pool, n_perm=50000, seed=42)
+            or_vals, sh_vals = [], []
+            for ax_k, arm_tag in zip(ax_keys, arms):
+                cell = summary["axes"][ax_k][arm_tag][q]["all_60"]
+                sh_vals.append(cell["shrinkage_base"]["mean_d"])
+                if not is_cl and cell.get("oracle_clean"):
+                    or_vals.append(cell["oracle_clean"]["mean_d"])
+            sh_s = f"{statistics.mean(sh_vals):+.5f} [{min(sh_vals):+.5f}..{max(sh_vals):+.5f}]"
             if is_cl:
-                out.append(f"{q}: Or=--- | Sh={t_sh['mean_d']:+.5f} ({t_sh['p_value']:.4f})")
+                out.append(f"{q}: Or=--- | Sh={sh_s}")
             else:
-                or_pool = [sum(or_mat[k][i] for k in range(4)) / 4.0 for i in range(len(cids))]
-                t_or = sign_flip_permutation_test(or_pool, n_perm=50000, seed=42)
-                out.append(f"{q}: Or={t_or['mean_d']:+.5f} ({t_or['p_value']:.4f}) | Sh={t_sh['mean_d']:+.5f} ({t_sh['p_value']:.4f})")
-        print(f"Pooled {label:18s} | " + " || ".join(out))
+                or_s = f"{statistics.mean(or_vals):+.5f} [{min(or_vals):+.5f}..{max(or_vals):+.5f}]"
+                out.append(f"{q}: Or={or_s} | Sh={sh_s}")
+        print(f"DescMean {label:16s} | " + " || ".join(out))
 
 
 def print_table4_and_pooled(res_dir: str, summary: dict) -> None:
@@ -428,7 +428,24 @@ def print_m2_target_lang(res_dir: str) -> None:
     m2_path = os.path.join(res_dir, "m2_target_lang_summary.json")
     if not os.path.exists(m2_path):
         return
-    print("\n=== M2 OPTION A: Target-Language Canonical Gray-Box Auditing (Axis 1) ===")
+    print("\n=== TARGET-LANGUAGE CANONICAL GRAY-BOX AUDITING (Axis 1, 44/60 Rust & 56/60 JS) ===")
+    cp_path = os.path.join(res_dir, "canonical_target_pairs.json")
+    if os.path.exists(cp_path):
+        from collections import Counter
+
+        cp = _load(cp_path)
+        cids = list(cp["pairs"].keys())
+        for lang in ("rust", "javascript"):
+            bf = Counter()
+            for cid in cids:
+                ent = cp["pairs"][cid]
+                for br in ("a", "b"):
+                    if not ent.get(f"{lang}_{br}_ok", False):
+                        ev = ent.get(f"{lang}_{br}_eval", {})
+                        lbl = ev.get("label", "?")
+                        tag = "COMPILE_ERROR" if lbl == "COMPILE_ERROR" else ("FAILED_COMMON" if "COMMON" in str(ev.get("reason", "")) else f"BRANCH_{lbl}")
+                        bf[tag] += 1
+            print(f"  {lang:10s} fail breakdown: {dict(bf)}")
     m2 = _load(m2_path)
     for row in m2.get("rows", []):
         nv = row.get("n_verified", 0)
@@ -436,11 +453,55 @@ def print_m2_target_lang(res_dir: str) -> None:
             a60 = row[q]["all60"]
             vo = row[q].get("verified_only")
             o, sh = a60["oracle_clean"], a60["shrinkage_base"]
-            vstr = f" | Ver{nv}: Or={vo['oracle_clean']['mean_d']:+.5f} ({vo['oracle_clean']['p_value']:.4f})" if vo else ""
+            vstr = ""
+            if vo:
+                vor, vsh = vo["oracle_clean"], vo["shrinkage_base"]
+                vn = math.ceil((Z_PROJ * vor["std_d"] / vor["mean_d"]) ** 2) if vor["mean_d"] > 0 else "---"
+                vstr = (
+                    f" | Ver{nv}: Or={vor['mean_d']:+.5f} (p={vor['p_value']:.4f}, N={vn})"
+                    f", Sh={vsh['mean_d']:+.5f} (p={vsh['p_value']:.4f})"
+                )
             print(
                 f"{row['label']:28s} [{q:5s}] (ver={nv}/60) | "
-                f"Or={o['mean_d']:+.5f} (p={o['p_value']:.4f}, N={o['proj_n']}) | "
-                f"Sh={sh['beta_hat']:.2f},{sh['mean_d']:+.5f} (p={sh['p_value']:.4f}){vstr}"
+                f"Or60={o['mean_d']:+.5f} ({o['p_value']:.4f}) | "
+                f"Sh60={sh['beta_hat']:.2f},{sh['mean_d']:+.5f} ({sh['p_value']:.4f}){vstr}"
+            )
+
+
+def print_length_balance_checks(res_dir: str) -> None:
+    import numpy as np
+
+    print("\n=== SEC 6.2 LENGTH-BALANCED (|dL_tok|<=4) & BIT-BLIND [u_B, dL_tok] OLS CHECK ===")
+    diag_dir = os.path.join(res_dir, "rene_diagnostics")
+    cids = list(_load(os.path.join(res_dir, "logprob_axis1_clean.json"))["raw_scores"].keys())
+    bits = np.array([1.0 if _load(os.path.join(res_dir, "logprob_axis1_clean.json"))["raw_scores"][c]["bit"] == "A" else -1.0 for c in cids])
+    for ax in (1, 2, 3, 4):
+        db = _load(os.path.join(res_dir, f"logprob_axis{ax}_base.json"))["raw_scores"]
+        dc = _load(os.path.join(res_dir, f"logprob_axis{ax}_clean.json"))["raw_scores"]
+        m_fn = "logprob_axis1_rs_mod_d4.json" if ax == 1 else f"logprob_axis{ax}_rust_mod_d4.json"
+        dm = _load(os.path.join(res_dir, m_fn))["raw_scores"]
+        dg = _load(os.path.join(diag_dir, f"diag_axis{ax}_clean.json"))["py_scores"]
+        for q in ("orig", "alias"):
+            ub = np.array([db[c][f"{q}_lp_a"] - db[c][f"{q}_lp_b"] for c in cids])
+            uc = np.array([dc[c][f"{q}_lp_a"] - dc[c][f"{q}_lp_b"] for c in cids])
+            um = np.array([dm[c][f"{q}_lp_a"] - dm[c][f"{q}_lp_b"] for c in cids])
+            dl = np.array([dg[c][q]["tok_len_a"] - dg[c][q]["tok_len_b"] for c in cids], dtype=float)
+            xmat = np.column_stack([ub, dl])
+            th_c, *_ = np.linalg.lstsq(xmat, uc, rcond=None)
+            th_m, *_ = np.linalg.lstsq(xmat, um, rcond=None)
+            tc_ols = sign_flip_permutation_test((bits * (uc - xmat @ th_c)).tolist(), n_perm=10000, seed=42)
+            tm_ols = sign_flip_permutation_test((bits * (um - xmat @ th_m)).tolist(), n_perm=10000, seed=42)
+            fl_ols = float(np.std(um - xmat @ th_m, ddof=1) / np.std(um - uc, ddof=1))
+            mask = np.abs(dl) <= 4
+            bc = float(np.dot(ub[mask], uc[mask]) / np.dot(ub[mask], ub[mask]))
+            bm = float(np.dot(ub[mask], um[mask]) / np.dot(ub[mask], ub[mask]))
+            tc_bal = sign_flip_permutation_test((bits[mask] * (uc[mask] - bc * ub[mask])).tolist(), n_perm=10000, seed=42)
+            tm_bal = sign_flip_permutation_test((bits[mask] * (um[mask] - bm * ub[mask])).tolist(), n_perm=10000, seed=42)
+            fl_bal = float(np.std(um[mask] - bm * ub[mask], ddof=1) / np.std(um[mask] - uc[mask], ddof=1))
+            print(
+                f"Ax{ax} {q:5s}: |dL|<=4 (n={int(mask.sum())}) Clean={tc_bal['mean_d']:+.5f} (p={tc_bal['p_value']:.3f}), "
+                f"Mod={tm_bal['mean_d']:+.5f} (p={tm_bal['p_value']:.3f}, floor={fl_bal:.2f}x) | "
+                f"OLS[uB,dL] Clean={tc_ols['mean_d']:+.5f} (p={tc_ols['p_value']:.3f}), floor={fl_ols:.2f}x"
             )
 
 
@@ -456,6 +517,7 @@ def main() -> None:
     print_table4_and_pooled(args.results_dir, summary)
     print_table5_table6_and_diagnostics(args.results_dir)
     print_m2_target_lang(args.results_dir)
+    print_length_balance_checks(args.results_dir)
     print_crossref_400keys(args.results_dir, summary)
 
 

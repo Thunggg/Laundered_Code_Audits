@@ -3,7 +3,7 @@
 \resizebox{\textwidth}{!}{%
 \begin{minipage}[t]{0.54\textwidth}
 \centering
-\begin{tikzpicture}[baseline=(current bounding box.north)]
+\makebox[\linewidth][c]{\begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
   width=\linewidth, height=5.0cm,
   xmin=-0.011, xmax=0.039,
@@ -48,11 +48,11 @@
 \node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,2) {Or:*** $|$ Sh:ns};
 \node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,1) {Or:** $|$ Sh:ns};
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}}
 \end{minipage}\hspace{4mm}%
 \begin{minipage}[t]{0.44\textwidth}
 \centering
-\begin{tikzpicture}[baseline=(current bounding box.north)]
+\makebox[\linewidth][c]{\begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
   width=0.95\linewidth, height=5.0cm,
   ybar=1.5pt, bar width=6.5pt,
@@ -89,9 +89,9 @@
 \node[above,xshift=3pt,font=\fontsize{6.0}{6.6}\selectfont,text=aInk] at (axis cs:3.24,0.0111) {0.011};
 \node[above,xshift=3pt,font=\fontsize{6.0}{6.6}\selectfont,text=aInk] at (axis cs:4.24,0.0110) {0.011};
 \end{axis}
-\end{tikzpicture}
+\end{tikzpicture}}
 \end{minipage}%
 }
-\caption{Gray-box log-probability auditing across all four model axes ($N=60$). \textbf{(a)} Idealized Oracle controls (green circles; showing each axis's stronger query---\texttt{[a]} \texttt{alias} for Ax1/Ax4, \texttt{[o]} \texttt{orig} for Ax2/Ax3---as an optimistic upper bound; deployed audits must pre-register one query mode per Table~\ref{tab:pitfalls}) uncover genuine cross-language functional transfer across DeepSeek-6.7B, Qwen-1.5B Full-FT, and Axis 1 Bare/Cross Rust, whereas Public-Base Shrinkage (red squares) exhibits wider confidence intervals ($4/14$ arms reach unadjusted $p<0.05$ on the alternate query; $0/28$ survive Holm/BH-FDR). \textbf{(b)} Residual noise decomposition on Rust Module ($d=4$, \texttt{orig} query in Table~\ref{tab:noise_floor}): Shrinkage cuts prior std $\sigma$ $2.0\times$--$3.4\times$ relative to Standalone, but hits a \emph{Background-Drift Noise Floor} $1.5\times$--$3.4\times$ higher than Oracle $\sigma$.}
+\caption{Gray-box log-probability auditing across all four model axes ($N=60$). \textbf{(a)} Idealized Oracle controls (green circles; showing each axis's stronger query---\texttt{[a]} \texttt{alias} for Ax1/Ax4, \texttt{[o]} \texttt{orig} for Ax2/Ax3---as an optimistic upper bound; see Table~\ref{tab:four_axis} for both fixed query modes) uncover genuine cross-language transfer across DeepSeek-6.7B, Qwen-1.5B Full-FT, and Axis~1 Bare/Cross Rust, whereas Public-Base Shrinkage (red squares) exhibits wider confidence intervals ($4/14$ arms reach unadjusted $p<0.05$ on the alternate query; $0/28$ survive Holm/BH-FDR). \textbf{(b)} Residual noise decomposition on Rust Module ($d=4$, \texttt{orig} query in Table~\ref{tab:noise_floor}): Shrinkage cuts prior std $\sigma$ $2.0\times$--$3.4\times$ on \texttt{orig} ($2.0\times$--$4.0\times$ including \texttt{alias}) relative to Standalone, yet hits a \emph{Background-Drift Noise Floor} $1.5\times$--$3.4\times$ higher than Oracle $\sigma$.}
 \label{fig:four_axis}
 \end{figure*}
