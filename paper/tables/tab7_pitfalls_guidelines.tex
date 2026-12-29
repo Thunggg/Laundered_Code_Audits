@@ -3,21 +3,21 @@
 \caption{Four Empirical Measurement Pitfalls in Cross-Language Code Auditing and Actionable Guidelines.}
 \label{tab:pitfalls}
 \scriptsize
-\renewcommand{\arraystretch}{0.78}
-\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{0.74}
+\setlength{\tabcolsep}{2.0pt}
 \begin{tabular}{@{}p{2.9cm}p{4.5cm}p{4.8cm}p{4.8cm}@{}}
 \toprule
 \textbf{Measurement Pitfall} & \textbf{Observed Mechanism} & \textbf{Empirical Evidence ($N=60$)} & \textbf{Actionable Audit Guideline} \\
 \midrule
-\textbf{P1: Prior Saturation \& Bias} & Neutral prompts lock one convention; option listing adds primacy bias. & Neutral min-branch $3.1\%$ ($5/60$ bal.); SOBE hits $13.6\%$ and cancels $9.5$\,pp bias ($p=0.49$). & Use order-balanced SOBE and verify null balance first. \\
+\textbf{P1: Prior Saturation \& Bias} & Neutral prompts lock one convention; option listing adds primacy bias. & Neutral min-branch $3.1\%$ ($5/60$); SOBE hits $13.6\%$, cancels $9.5$\,pp ($p=0.49$). & Use order-balanced SOBE; verify null balance first. \\
 \addlinespace[1pt]
-\textbf{P2: Background-Drift Floor} & Continual FT induces non-uniform drift dwarfing transfer. & Shrinkage cuts $\sigma$ $2.0$--$4.0\times$, yet instruct $\sigma$ stays $2.3$--$3.6\times$ Oracle ($N_{90\%}$: $336$--$5{,}901$). & Budget $N \ge 340$ balanced canaries, or require clean controls. \\
+\textbf{P2: Background-Drift Floor} & Continual FT induces non-uniform drift dwarfing transfer. & Shrinkage cuts $\sigma$ $2.0$--$4.0\times$, yet instruct $\sigma$ stays $2.3$--$3.6\times$ ($N_{90\%}$: $336$--$5{,}901$). & Budget $N \ge 340$ balanced canaries, or clean controls. \\
 \addlinespace[1pt]
-\textbf{P3: Cross-Ref.\ Variance} & Proxy bases inflate residual noise $\sigma_{\text{Sh}}$ $1.30\times$--$3.42\times$ ($1.68\times$--$11.7\times$ var.). & Noise inflation destabilizes single keys ($0/12$ Holm; $400$-key mean FPR $0.044$). & Match exact base lineage and run clean controls; avoid proxies. \\
+\textbf{P3: Cross-Ref.\ Variance} & Proxy bases inflate residual noise $\sigma_{\text{Sh}}$ $1.30\times$--$3.42\times$ ($1.68$--$11.7\times$ var.). & Destabilizes single keys ($0/12$ Holm; $400$-key mean FPR $0.044$). & Match exact base lineage and run clean controls. \\
 \addlinespace[1pt]
-\textbf{P4: Unnorm.\ LLR Length Bias} & Summing log-probs under $\hat{\beta}<1$ amplifies length skew on fixed $\mathbf{b}$. & \texttt{sum}/\texttt{div\_sum} cause Clean FPs on $3/4$ axes ($p=0.005$--$0.046$); \texttt{mean}/\texttt{div\_mean} $0/8$. & Normalize by token length (\texttt{mean}/\texttt{div\_mean}) and balance lengths. \\
+\textbf{P4: Unnorm.\ LLR Length Bias} & Summing log-probs under $\hat{\beta}<1$ amplifies length skew on fixed $\mathbf{b}$. & \texttt{sum}/\texttt{div\_sum} yield Clean FPs on $3/4$ axes ($0.005$--$0.046$); \texttt{mean} $0/8$. & Normalize by token length (\texttt{mean}/\texttt{div\_mean}). \\
 \midrule
-\textbf{Practice: Query Selection} & Testing \texttt{orig} and \texttt{alias} inflates false discovery via selection. & $3/6$ Oracle arms disagree across $\alpha=0.05$; $0/13$ Shrinkage modules agree jointly. & Pre-register one query mode, or apply Holm / max-stat correction. \\
+\textbf{Practice: Query Selection} & Testing \texttt{orig} and \texttt{alias} inflates false discovery. & $3/6$ Oracle arms disagree at $\alpha=0.05$; $0/13$ Shrinkage modules agree. & Pre-register one query mode, or apply Holm/max-stat. \\
 \bottomrule
 \end{tabular}
 \end{table*}

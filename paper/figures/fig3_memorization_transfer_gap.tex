@@ -4,10 +4,10 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=0.92\linewidth, height=4.45cm,
+  width=0.92\linewidth, height=4.05cm,
   ybar=2pt, bar width=9pt,
   xmin=0.45, xmax=4.55,
-  ymin=0, ymax=1.36,
+  ymin=0, ymax=1.45,
   ylabel={Surface Memorization ($-\Delta$NLL)},
   ylabel style={font=\scriptsize,yshift=-3pt},
   title={\footnotesize\bfseries (a) Boilerplate Dilution (Axis 1 Rust)},
@@ -20,7 +20,7 @@
   ymajorgrids=true, grid style={dashed,aLine},
   axis y line*=left, axis x line*=bottom,
   axis line style={aGray}, tick style={aGray},
-  legend style={at={(0.03,0.97)},anchor=north west,font=\fontsize{6.2}{6.9}\selectfont,draw=aLine,fill=white,inner sep=1.8pt},
+  legend style={at={(0.03,0.97)},anchor=north west,font=\fontsize{5.9}{6.5}\selectfont,draw=aLine,fill=white,inner sep=1.5pt},
 ]
 \addplot[fill=aBlue,draw=white]  coordinates {(1,0.1967) (2,0.4101) (3,0.4888) (4,0.7533)};
 \addplot[fill=aAmber,draw=white] coordinates {(1,0.0605) (2,0.1213) (3,0.1771) (4,0.0659)};
@@ -38,9 +38,9 @@
 \node[above,font=\fontsize{6.0}{6.6}\selectfont,text=aAmber!85!black] at (axis cs:4.17,0.0659) {0.07};
 \end{axis}
 \begin{axis}[
-  width=0.92\linewidth, height=4.45cm,
+  width=0.92\linewidth, height=4.05cm,
   xmin=0.45, xmax=4.55,
-  ymin=-7.5, ymax=11.5,
+  ymin=-7.5, ymax=12.5,
   axis y line*=right, axis x line=none,
   ylabel={Python Oracle $\Delta\mathrm{LP}$ ($\times 10^{-3}$)},
   ylabel style={font=\scriptsize,text=aCrimson,yshift=2pt},
@@ -49,10 +49,10 @@
   axis line style={aCrimson}, tick style={aCrimson},
 ]
 \addplot[color=aCrimson,mark=diamond*,mark size=2.3pt,line width=1.2pt]
-  coordinates {(1,0.147) (2,0.993) (3,0.645) (4,8.333)};
-\node[above,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:1,0.147) {+0.1 (ns)};
-\node[above,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:2,0.993) {+1.0 (ns)};
-\node[anchor=south east,xshift=-2pt,yshift=3pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:3,0.645) {+0.6 (ns)};
+  coordinates {(1,0.180) (2,0.746) (3,0.645) (4,8.333)};
+\node[above,yshift=1pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:1,0.180) {+0.2 (ns)};
+\node[anchor=west,xshift=4pt,yshift=5pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:2,0.746) {+0.7 (ns)};
+\node[anchor=west,xshift=4pt,yshift=-4pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:3,0.645) {+0.6 (ns)};
 \node[anchor=east,xshift=-5pt,yshift=1pt,font=\fontsize{6.1}{6.7}\selectfont\bfseries,text=aCrimson] at (axis cs:4,8.333) {+8.3 (***)};
 \end{axis}
 \end{tikzpicture}
@@ -61,7 +61,7 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=\linewidth, height=4.45cm,
+  width=\linewidth, height=4.05cm,
   xmin=26, xmax=70,
   ymin=-0.25, ymax=4.35,
   xlabel={Surface Memorization (\% NLL Drop)},

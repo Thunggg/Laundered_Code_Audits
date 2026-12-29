@@ -4,7 +4,7 @@
 \centering
 \begin{tikzpicture}[baseline=(current bounding box.north)]
 \begin{axis}[
-  width=\linewidth, height=2.70cm,
+  width=\linewidth, height=2.40cm,
   ybar=1.2pt, bar width=6.2pt,
   ymin=0, ymax=3.70,
   enlarge x limits=0.18,
@@ -15,7 +15,7 @@
   xtick={1,2,3,4},
   xticklabels={{\shortstack{Ax1\\7B-Inst}},{\shortstack{Ax2\\7B-Base}},{\shortstack{Ax3\\DS-6.7B}},{\shortstack{Ax4\\1.5B-FT}}},
   xticklabel style={font=\fontsize{6.4}{7.2}\selectfont,align=center},
-  ytick={0,0.5,1.0,1.5,2.0,2.5,3.0},
+  ytick={0,1.0,2.0,3.0},
   yticklabel style={font=\scriptsize},
   ymajorgrids=true, grid style={dashed,aLine},
   axis lines*=left,
@@ -37,15 +37,15 @@
 \node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:2,1.4535) {0.035};
 \draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:2,1.3439) -- ([xshift=11.1pt,yshift=10.5pt]axis cs:2,1.4535);
 \node[anchor=south,xshift=11.1pt,yshift=10.5pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:2,1.4535) {0.045};
-\node[anchor=south,xshift=3.7pt,yshift=0.8pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:3,2.3279) {0.005};
-\draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.8pt]axis cs:3,2.3188) -- ([xshift=11.1pt,yshift=10.5pt]axis cs:3,2.3279);
-\node[anchor=south,xshift=11.1pt,yshift=9.0pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:3,2.3279) {0.005};
+\node[anchor=south,xshift=3.7pt,yshift=0.5pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aRed!85!black,inner sep=0.5pt] at (axis cs:3,2.3279) {0.005};
+\draw[aAmber!80!black,line width=0.4pt] ([xshift=11.1pt,yshift=0.5pt]axis cs:3,2.3188) -- ([xshift=11.1pt]axis cs:3,3.02);
+\node[anchor=south,xshift=11.1pt,yshift=0.5pt,font=\fontsize{5.8}{6.4}\selectfont\bfseries,text=aAmber!80!black,inner sep=0.5pt] at (axis cs:3,3.02) {0.005};
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\textwidth}
 \centering
-\begin{tikzpicture}[baseline=(current bounding box.north),scale=0.68,transform shape]
+\begin{tikzpicture}[baseline=(current bounding box.north),scale=0.65,transform shape]
 \definecolor{hmc00}{HTML}{C0E6F2}
 \definecolor{hmc01}{HTML}{E8F4FF}
 \definecolor{hmc02}{HTML}{D9EFFE}
@@ -180,6 +180,6 @@
 \node[rotate=90,anchor=north,font=\fontsize{6.2}{6.8}\selectfont,text=aInk] at (6.30,2.04) {$-\log_{10}(p)$};
 \end{tikzpicture}
 \end{minipage}
-\caption{False-alarm pitfalls on Clean controls (\texttt{alias}, $N=60$, \texttt{fp32/fp64}). \textbf{(a)} Pitfall \#4: Unnormalized LLRs (\texttt{sum}/\texttt{div\_sum}) cause fixed-key false alarms ($p=0.005$--$0.046$) across $3/4$ axes, whereas normalized \texttt{mean}/\texttt{div\_mean} yield $0/8$. \textbf{(b)} Pitfall \#3: Mismatched proxy bases inflate residual noise $\sigma_{\text{Sh}}$ $1.30\times$--$3.42\times$ ($1.68\times$--$11.70\times$ variance), destabilizing single-key calibration on \texttt{seed 2027} (\texttt{FP!}: $3/12$ unadjusted $p=0.039$--$0.044$; $0/12$ Holm $\ge 0.465$, $400$-key mean FPR $0.044$).}
+\caption{False-alarm pitfalls on Clean controls (\texttt{alias}, $N=60$, \texttt{fp32/fp64}). \textbf{(a)} Unnormalized LLRs (\texttt{sum}/\texttt{div\_sum}) cause Clean FPs ($p=0.005$--$0.046$) on $3/4$ axes; \texttt{mean}/\texttt{div\_mean} yield $0/8$. \textbf{(b)} Proxy bases inflate $\sigma_{\text{Sh}}$ $1.30\times$--$3.42\times$ ($3/12$ \texttt{FP!} $p=0.039$--$0.044$; Holm $\ge 0.465$, $400$-key $\text{FPR}_{.05}=0.044$).}
 \label{fig:pitfalls}
 \end{figure*}

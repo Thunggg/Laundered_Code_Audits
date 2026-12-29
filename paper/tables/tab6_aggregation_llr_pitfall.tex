@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Diagnostic B: Token-Aggregation Ablation (\texttt{alias}, Oracle/Shrinkage $p$; $R=50{,}000$, \texttt{bf16} fwd + \texttt{fp32}/\texttt{fp64} reduction across $5$ representative suspect arms + $4$ Clean controls, i.e., $9/18$ cross-language fine-tuned checkpoints; $4$ public bases as references). Zero precision discrepancy vs.\ Table~\ref{tab:four_axis}; \texttt{orig} \texttt{sum}/\texttt{div\_sum} Clean FPs hit $2/4$ axes ($p=0.0228$--$0.0309$; bold = FP).}
+\caption{Diagnostic B: Token-Aggregation Ablation (\texttt{alias}, Oracle/Shrinkage $p$; $R=50{,}000$, \texttt{bf16} fwd + \texttt{fp32}/\texttt{fp64} reduction across $9/18$ non-Python fine-tuned checkpoints: $5$ representative cross-language suspect arms + all $4$ Clean controls; $4$ public bases as references). Zero precision discrepancy vs.\ Table~\ref{tab:four_axis}; \texttt{orig} \texttt{sum}/\texttt{div\_sum} Clean FPs hit $2/4$ axes ($p=0.0228$--$0.0309$; bold = FP).}
 \label{tab:agg_ablation}
 \scriptsize
 \renewcommand{\arraystretch}{0.79}
