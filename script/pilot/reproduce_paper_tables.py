@@ -145,11 +145,14 @@ def print_table2(res_dir: str) -> None:
         bal_s = f" | Bal{bal['n_balanced']}={bal['conditional']['mean_d']:+.3f} (p={bal['conditional']['p_value']:.3f})" if bal else ""
         g1s = pd.get("gate1_surviving_subset")
         g1_s = f" | Surv{g1s['n_surviving']}={g1s['conditional']['mean_d']:+.4f} ({g1s['conditional']['p_value']:.3f})" if g1s else ""
+        u_only = d["audit_test_unconditional"]
+        c_only = d["audit_test_conditional"]
+        s_only_s = f" | S_only(U/C)={u_only['p_value']:.3f}/{c_only['p_value']:.3f}"
         print(
             f"{label:20s} | Valid={d['avg_ab_valid_rate']*100:5.1f}% | "
             f"MinBr={d['avg_minority_branch_rate']*100:4.1f}% | "
             f"Bal={d['balanced_canary_count']:2d}/60 | Uncond={u_s:16s} | Cond={c_s:16s} | "
-            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{dz_s}{pn_s}{bal_s}{g1_s}"
+            f"FPR05={d['empirical_null_fpr']['fpr_at_0.05']:.4f}{s_only_s}{dz_s}{pn_s}{bal_s}{g1_s}"
         )
 
 
@@ -264,7 +267,14 @@ def print_table4_and_pooled(res_dir: str, summary: dict) -> None:
             beta_c = sum(x * y for x, y in zip(ub, uc)) / sum(x * x for x in ub)
             sd_st = statistics.stdev(um)
             sd_sh = statistics.stdev([y - beta * x for x, y in zip(ub, um)])
-            sd_or = statistics.stdev([y - x for x, y in zip(uc, um)])
+            or_u = [y - x for x, y in zip(uc, um)]
+            bits = [1.0 if dm["raw_scores"][c]["bit"] == "A" else -1.0 for c in cids]
+            or_s = [s * v for s, v in zip(bits, or_u)]
+            sd_or = statistics.stdev(or_u)
+            sd_or_s = statistics.stdev(or_s)
+            lhs = sd_or ** 2
+            rhs = sd_or_s ** 2 + (len(cids) / (len(cids) - 1)) * (statistics.mean(or_s) ** 2 - statistics.mean(or_u) ** 2)
+            assert abs(lhs - rhs) < 1e-12, f"Moment identity failed for {label} {q}: {lhs} vs {rhs}"
             vals[q] = (sd_st, sd_sh, sd_or, sd_sh / sd_or, beta_c)
         o, a = vals["orig"], vals["alias"]
         print(
@@ -569,6 +579,13 @@ def print_phase2_controls(res_dir: str) -> None:
     if os.path.exists(diag_full):
         df19 = _load(diag_full)
         print(f"Supplementary Exports Verified: diagnostic_b_full_19={len(df19.get('rows', []))} rows")
+    mm_path = os.path.join(res_dir, "mask_matched_native_44_56.json")
+    if os.path.exists(mm_path):
+        mm = _load(mm_path)
+        for ak, ad in mm.get("arms", {}).items():
+            for q in ("orig", "alias"):
+                r = ad[q]
+                print(f"  MaskMatchedPy {ak:10s} [{q:5s}] (n={r['n']}): Or={r['oracle_mean']:+.5f} (p={r['oracle_p']:.4f}) | Sh={r['shrink_mean']:+.5f} (p={r['shrink_p']:.4f})")
 
     b28 = _load(p_b28)
     c28 = _load(os.path.join(res_dir, "logprob_axis4_s2028_clean.json"))

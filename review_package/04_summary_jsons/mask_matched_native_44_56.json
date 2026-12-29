@@ -1,0 +1,70 @@
+{
+  "rust_verified_n": 44,
+  "js_verified_n": 56,
+  "arms": {
+    "rust_bare": {
+      "orig": {
+        "n": 44,
+        "oracle_mean": 0.008164,
+        "oracle_p": 0.00148,
+        "shrink_mean": 0.006689,
+        "shrink_p": 0.193056
+      },
+      "alias": {
+        "n": 44,
+        "oracle_mean": 0.008072,
+        "oracle_p": 0.00166,
+        "shrink_mean": 0.002874,
+        "shrink_p": 0.328053
+      }
+    },
+    "rust_mod": {
+      "orig": {
+        "n": 44,
+        "oracle_mean": 0.001736,
+        "oracle_p": 0.241795,
+        "shrink_mean": 0.001236,
+        "shrink_p": 0.437531
+      },
+      "alias": {
+        "n": 44,
+        "oracle_mean": 0.002862,
+        "oracle_p": 0.185076,
+        "shrink_mean": -0.001105,
+        "shrink_p": 0.553569
+      }
+    },
+    "rust_cross": {
+      "orig": {
+        "n": 44,
+        "oracle_mean": 0.002782,
+        "oracle_p": 0.158817,
+        "shrink_mean": 0.001361,
+        "shrink_p": 0.428271
+      },
+      "alias": {
+        "n": 44,
+        "oracle_mean": 0.005667,
+        "oracle_p": 0.0123,
+        "shrink_mean": 0.000728,
+        "shrink_p": 0.452251
+      }
+    },
+    "js_ren": {
+      "orig": {
+        "n": 56,
+        "oracle_mean": 0.001262,
+        "oracle_p": 0.285794,
+        "shrink_mean": 0.004028,
+        "shrink_p": 0.270135
+      },
+      "alias": {
+        "n": 56,
+        "oracle_mean": 0.003419,
+        "oracle_p": 0.098678,
+        "shrink_mean": 0.003951,
+        "shrink_p": 0.240055
+      }
+    }
+  }
+}

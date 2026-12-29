@@ -3,15 +3,15 @@
 \caption{Residual Noise Decomposition (Rust Module $d=4$, \texttt{orig} / \texttt{alias}, \texttt{fp32/fp64}) and Clean Null FPR (400 bit trials). $\sigma_{\text{Stand}}, \sigma_{\text{Shrink}}, \sigma_{\text{Oracle}}$ report std of \emph{unsigned} $u$ to four decimals (matching unrounded ratios); Table~\ref{tab:budgets}'s $N_{90\%}$ uses \emph{signed} $s_d$ (e.g., Ax4 \texttt{alias}: unsigned $\sigma_{\text{Or}}=0.0097$ vs.\ signed $s_{\text{Or}}=0.0091$).}
 \label{tab:noise_floor}
 \footnotesize
-\setlength{\tabcolsep}{3.4pt}
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 \textbf{Model Axis} & \textbf{$\sigma_{\text{Stand}}$} & \textbf{$\sigma_{\text{Shrink}}$} & \textbf{$\sigma_{\text{Oracle}}$} & \textbf{Floor ($\sigma_{\text{Sh}}/\sigma_{\text{Or}}$)} & \textbf{Clean $\hat{\beta}_c$} & \textbf{Null FPR$_{.05}$} & \textbf{Null FPR$_{.01}$} \\
 \midrule
-Axis 1 (Qwen-7B-Inst) & 0.1273 / 0.1111 & 0.0520 / 0.0467 & 0.0154 / 0.0196 & \textbf{3.38$\times$ / 2.38$\times$} & 0.86 / 0.80 & 0.050 / 0.060 & 0.005 / 0.015 \\
-Axis 2 (Qwen-7B-Base) & 0.0963 / 0.0797 & 0.0470 / 0.0378 & 0.0319 / 0.0321 & \textbf{1.48$\times$ / 1.18$\times$} & 0.96 / 0.92 & 0.043 / 0.065 & 0.020 / 0.010 \\
-Axis 3 (DeepSeek-6.7B) & 0.0784 / 0.0833 & 0.0254 / 0.0298 & 0.0109 / 0.0084 & \textbf{2.34$\times$ / 3.56$\times$} & 0.65 / 0.67 & 0.048 / 0.050 & 0.007 / 0.010 \\
-Axis 4 (Qwen-1.5B FT) & 0.0894 / 0.0971 & 0.0258 / 0.0243 & 0.0109 / 0.0097 & \textbf{2.37$\times$ / 2.50$\times$} & 0.88 / 0.89 & 0.055 / 0.055 & 0.010 / 0.003 \\
+Axis 1 (Qwen-7B-Inst) & 0.1273 / 0.1111 & 0.0520 / 0.0467 & 0.0154 / 0.0196 & \textbf{3.38$\times$ / 2.38$\times$} & 0.86 / 0.80 & 0.0500 / 0.0600 & 0.0050 / 0.0150 \\
+Axis 2 (Qwen-7B-Base) & 0.0963 / 0.0797 & 0.0470 / 0.0378 & 0.0319 / 0.0321 & \textbf{1.48$\times$ / 1.18$\times$} & 0.96 / 0.92 & 0.0425 / 0.0650 & 0.0200 / 0.0100 \\
+Axis 3 (DeepSeek-6.7B) & 0.0784 / 0.0833 & 0.0254 / 0.0298 & 0.0109 / 0.0084 & \textbf{2.34$\times$ / 3.56$\times$} & 0.65 / 0.67 & 0.0475 / 0.0500 & 0.0075 / 0.0100 \\
+Axis 4 (Qwen-1.5B FT) & 0.0894 / 0.0971 & 0.0258 / 0.0243 & 0.0109 / 0.0097 & \textbf{2.37$\times$ / 2.50$\times$} & 0.88 / 0.89 & 0.0550 / 0.0550 & 0.0100 / 0.0025 \\
 \bottomrule
 \end{tabular}
 \end{table*}

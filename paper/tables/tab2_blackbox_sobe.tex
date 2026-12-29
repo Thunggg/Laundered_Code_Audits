@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Black-Box SOBE Auditing ($N=60$, $M=32$ samples/canary; $^\dagger$marks the $7$ suspect-checkpoint tests across $6$ checkpoints; $80\%$ power MDE at $\alpha=0.05$ is $d_z \ge 0.32$). Conditional $\Delta D$ (Suspect minus matched-axis/language Clean control) is primary; \textbf{Bal.} counts canaries with $\ge 70\%$ valid and $\ge 15\%$ minority outputs ($n=16$ Base-SOBE subset reported in text).}
+\caption{Black-Box SOBE Auditing ($N=60$, $M=32$ samples/canary; $^\dagger$marks the $7$ suspect-checkpoint tests across $6$ checkpoints; $80\%$ power MDE at $\alpha=0.05$ is $d_z \ge 0.32$). Conditional $\Delta D$ (\texttt{S+C}: Suspect minus matched Clean control) is primary (\texttt{S-only} API queries without Clean also stay null: $p \ge 0.167$ uncond.\ / $\ge 0.248$ cond.\ across all $7$ tests); \textbf{Bal.} counts canaries with $\ge 70\%$ valid and $\ge 15\%$ minority outputs ($n=16$ Base-SOBE subset in text).}
 \label{tab:blackbox}
 \footnotesize
 \setlength{\tabcolsep}{2.2pt}

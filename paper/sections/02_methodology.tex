@@ -32,7 +32,7 @@ Every canary specifies Python, ES2020 JS, and Rust (\texttt{i64/\allowbreak f64/
 \subsection{Exact Finite-Sample Hypothesis Testing and MDE}
 \label{subsec:stats}
 For any auditing metric returning a signed per-canary score $d_i \in \mathbb{R}$ (positive when $M_S$ favors $b_i$), we test $H_0$: \emph{$M_S$ was trained independently of $\mathbf{b}$}.
-Because $\mathbf{b} \sim \text{Uniform}(\{A,B\}^N)$, any bit-independent procedure makes unsigned margin $u_i$ (favoring $A$ over $B$) independent of $s_i = \mathbb{I}[b_i = A] - \mathbb{I}[b_i = B] \in \{+1, -1\}$. Thus $(d_1, \dots, d_N) = (s_1 u_1, \dots, s_N u_N)$ is sign-invariant under $H_0$. We run a one-sided \emph{paired sign-flip permutation test}~\cite{good2005permutation,arcuri2014hitchhiker} over $R=50{,}000$ draws $\boldsymbol{\epsilon} \in \{-1, +1\}^N$:
+Because $\mathbf{b} \sim \text{Uniform}(\{A,B\}^N)$ (drawn i.i.d.\ without fixed-count conditioning, yielding $29A/31B$ on \texttt{seed 2027}), any bit-independent procedure ensures the joint vector $(u_1, \dots, u_N)$ is statistically independent of $\mathbf{b}$, so $(d_1, \dots, d_N) = (s_1 u_1, \dots, s_N u_N)$ is sign-invariant under $H_0$. We run a one-sided \emph{paired sign-flip permutation test}~\cite{good2005permutation,arcuri2014hitchhiker} over $R=50{,}000$ draws $\boldsymbol{\epsilon} \in \{-1, +1\}^N$:
 \begin{equation}
     p = \frac{1 + \sum_{r=1}^{R} \mathbb{I}\!\left[\sum_{i=1}^{N} \epsilon_{r,i} d_i \ge \sum_{i=1}^{N} d_i\right]}{R + 1}.
 \end{equation}
