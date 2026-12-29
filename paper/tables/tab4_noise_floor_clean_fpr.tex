@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Residual Noise Decomposition (Rust Module $d=4$, \texttt{orig} / \texttt{alias}) and Clean Null FPR (400 bit trials). $\sigma_{\text{Stand}}, \sigma_{\text{Shrink}}, \sigma_{\text{Oracle}}$ report std of \emph{unsigned} $u$, whereas Table~\ref{tab:four_axis}'s $N_{90\%}$ uses $s_d$ of \emph{signed} $d_i = s_i u_i$ (e.g., Ax4 \texttt{alias}: unsigned $\sigma_{\text{Or}}=0.010$ vs.\ signed $s_{\text{Or}}=0.0092$, giving $\sqrt{N_{\text{Sh}}/N_{\text{Or}}}=2.57\times$ vs.\ $2.43\times$).}
+\caption{Residual Noise Decomposition (Rust Module $d=4$, \texttt{orig} / \texttt{alias}, \texttt{fp32/fp64}) and Clean Null FPR (400 bit trials). $\sigma_{\text{Stand}}, \sigma_{\text{Shrink}}, \sigma_{\text{Oracle}}$ report std of \emph{unsigned} $u$ (ratios computed on unrounded floats); Table~\ref{tab:four_axis}'s $N_{90\%}$ uses \emph{signed} $s_d$ (e.g., Ax4 \texttt{alias}: unsigned $\sigma_{\text{Or}}=0.0099$ vs.\ signed $s_{\text{Or}}=0.0091$, giving $\sqrt{N_{\text{Sh}}/N_{\text{Or}}}=2.66\times$ vs.\ $2.50\times$).}
 \label{tab:noise_floor}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -8,10 +8,10 @@
 \toprule
 \textbf{Model Axis} & \textbf{$\sigma_{\text{Stand}}$} & \textbf{$\sigma_{\text{Shrink}}$} & \textbf{$\sigma_{\text{Oracle}}$} & \textbf{Floor ($\sigma_{\text{Sh}}/\sigma_{\text{Or}}$)} & \textbf{Clean $\hat{\beta}_c$} & \textbf{Null FPR$_{.05}$} & \textbf{Null FPR$_{.01}$} \\
 \midrule
-Axis 1 (Qwen-7B-Inst) & 0.127 / 0.111 & 0.053 / 0.047 & 0.016 / 0.019 & \textbf{3.39$\times$ / 2.41$\times$} & 0.86 / 0.80 & 0.055 / 0.058 & 0.005 / 0.015 \\
-Axis 2 (Qwen-7B-Base) & 0.096 / 0.080 & 0.047 / 0.038 & 0.032 / 0.032 & \textbf{1.48$\times$ / 1.17$\times$} & 0.97 / 0.92 & 0.045 / 0.055 & 0.022 / 0.013 \\
-Axis 3 (DeepSeek-6.7B) & 0.078 / 0.083 & 0.025 / 0.030 & 0.011 / 0.008 & \textbf{2.29$\times$ / 3.53$\times$} & 0.65 / 0.67 & 0.048 / 0.055 & 0.007 / 0.010 \\
-Axis 4 (Qwen-1.5B FT) & 0.089 / 0.097 & 0.026 / 0.024 & 0.011 / 0.010 & \textbf{2.36$\times$ / 2.43$\times$} & 0.88 / 0.89 & 0.055 / 0.052 & 0.010 / 0.003 \\
+Axis 1 (Qwen-7B-Inst) & 0.127 / 0.111 & 0.052 / 0.047 & 0.015 / 0.020 & \textbf{3.38$\times$ / 2.38$\times$} & 0.86 / 0.80 & 0.050 / 0.060 & 0.005 / 0.015 \\
+Axis 2 (Qwen-7B-Base) & 0.096 / 0.080 & 0.047 / 0.038 & 0.032 / 0.032 & \textbf{1.48$\times$ / 1.18$\times$} & 0.96 / 0.92 & 0.043 / 0.065 & 0.020 / 0.010 \\
+Axis 3 (DeepSeek-6.7B) & 0.078 / 0.083 & 0.025 / 0.030 & 0.011 / 0.008 & \textbf{2.34$\times$ / 3.56$\times$} & 0.65 / 0.67 & 0.048 / 0.050 & 0.007 / 0.010 \\
+Axis 4 (Qwen-1.5B FT) & 0.089 / 0.097 & 0.026 / 0.024 & 0.011 / 0.010 & \textbf{2.37$\times$ / 2.50$\times$} & 0.88 / 0.89 & 0.055 / 0.055 & 0.010 / 0.003 \\
 \bottomrule
 \end{tabular}
 \end{table*}

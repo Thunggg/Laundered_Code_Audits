@@ -5,10 +5,13 @@
 | File | Lang | Mode | Model | Survival | TB | BC | CS | Calls |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | `gate1_js_anchored.json` | javascript | test_anchored | `us.anthropic.claude-sonnet-4-6` | **100.0%** | 20/20 | 20/20 | 20/20 | 60 |
+| `gate1_js_anchored_s2028.json` | javascript | test_anchored | `us.anthropic.claude-sonnet-4-6` | **100.0%** | 20/20 | 20/20 | 20/20 | 35 |
 | `gate1_py_anchored.json` | python | test_anchored | `deepseek-ai/deepseek-coder-6.7b-instruct` | **93.3%** | 17/20 | 19/20 | 20/20 | 69 |
+| `gate1_py_anchored_claude.json` | python | test_anchored | `us.anthropic.claude-sonnet-4-6` | **100.0%** | 20/20 | 20/20 | 20/20 | 60 |
 | `gate1_rust_adaptive.json` | rust | adaptive_normalizer | `us.anthropic.claude-sonnet-4-6` | **96.7%** | 19/20 | 20/20 | 19/20 | 60 |
 | `gate1_rust_anchored.json` | rust | test_anchored | `us.anthropic.claude-sonnet-4-6` | **100.0%** | 20/20 | 20/20 | 20/20 | 61 |
 | `gate1_rust_anchored_cross.json` | rust | test_anchored | `us.meta.llama3-3-70b-instruct-v1:0` | **91.7%** | 17/20 | 20/20 | 18/20 | 85 |
+| `gate1_rust_anchored_s2028.json` | rust | test_anchored | `us.anthropic.claude-sonnet-4-6` | **100.0%** | 20/20 | 20/20 | 20/20 | 35 |
 
 ## 2. Black-Box Auditing Limits & Measurement Pitfalls (RQ2)
 
@@ -34,146 +37,207 @@
 
 | Tag | Query | Standalone (p, N) | Naive vs Base (p) | **Shrinkage vs Base ($\hat{\beta}$, $\Delta$, p, N)** | Oracle vs Clean (p, N) | Surv vs Placebo (Shrinkage p) |
 | --- | :---: | --- | --- | --- | --- | --- |
-| `axis1_clean` | `orig` | -0.01198 (0.7554, N=-1) | +0.00882 (0.0902) | **b=0.86, +0.00599 (p=0.1665, N=792)** | +0.00000 (1.0000, N=-1) | — |
-| `axis1_clean` | `alias` | -0.01372 (0.8190, N=-1) | +0.00557 (0.1803) | **b=0.80, +0.00167 (p=0.3652, N=6452)** | +0.00000 (1.0000, N=-1) | — |
-| `axis1_js_norename_d4` | `orig` | -0.00959 (0.7156, N=-1) | +0.01121 (0.0746) | **b=0.82, +0.00741 (p=0.1466, N=678)** | +0.00239 (0.2096, N=1178) | — |
-| `axis1_js_norename_d4` | `alias` | -0.01073 (0.7659, N=-1) | +0.00856 (0.1129) | **b=0.77, +0.00405 (p=0.2402, N=1493)** | +0.00299 (0.1189, N=548) | — |
-| `axis1_js_ren_d4` | `orig` | -0.01086 (0.7381, N=-1) | +0.00995 (0.0757) | **b=0.85, +0.00676 (p=0.1444, N=671)** | +0.00112 (0.2916, N=2522) | — |
-| `axis1_js_ren_d4` | `alias` | -0.01051 (0.7481, N=-1) | +0.00877 (0.0737) | **b=0.83, +0.00544 (p=0.1508, N=712)** | +0.00321 (0.1026, N=482) | — |
-| `axis1_py_ren_d4` | `orig` | +0.00086 (0.4809, N=258386) | +0.02166 (0.0037) | **b=0.76, +0.01659 (p=0.0080, N=125)** | +0.01284 (0.0002, N=63) | S(n=56): p=0.0076 vs P(n=4): p=0.4375 |
-| `axis1_py_ren_d4` | `alias` | +0.00179 (0.4468, N=38041) | +0.02108 (0.0069) | **b=0.62, +0.01378 (p=0.0052, N=111)** | +0.01551 (0.0009, N=81) | S(n=56): p=0.0042 vs P(n=4): p=0.8750 |
-| `axis1_rs_adapt_d4` | `orig` | -0.01439 (0.7768, N=-1) | +0.00641 (0.1804) | **b=0.93, +0.00501 (p=0.2366, N=1456)** | -0.00241 (0.8079, N=-1) | S(n=58): p=0.1705 vs P(n=2): p=1.0000 |
-| `axis1_rs_adapt_d4` | `alias` | -0.01393 (0.7910, N=-1) | +0.00536 (0.2113) | **b=0.89, +0.00315 (p=0.3112, N=3037)** | -0.00021 (0.5271, N=-1) | S(n=58): p=0.2569 vs P(n=2): p=0.7500 |
-| `axis1_rs_bare_d4` | `orig` | -0.00488 (0.6173, N=-1) | +0.01592 (0.0130) | **b=0.82, +0.01220 (p=0.0293, N=208)** | +0.00710 (0.0008, N=74) | — |
-| `axis1_rs_bare_d4` | `alias` | -0.00539 (0.6437, N=-1) | +0.01390 (0.0240) | **b=0.75, +0.00914 (p=0.0510, N=282)** | +0.00833 (0.0001, N=52) | — |
-| `axis1_rs_cross_d4` | `orig` | -0.00995 (0.7229, N=-1) | +0.01086 (0.0653) | **b=0.82, +0.00720 (p=0.1306, N=600)** | +0.00203 (0.1913, N=987) | S(n=55): p=0.1511 vs P(n=5): p=0.1875 |
-| `axis1_rs_cross_d4` | `alias` | -0.00812 (0.7081, N=-1) | +0.01117 (0.0476) | **b=0.77, +0.00670 (p=0.1039, N=478)** | +0.00560 (0.0062, N=126) | S(n=55): p=0.1179 vs P(n=5): p=0.2500 |
-| `axis1_rs_mod_d1` | `orig` | -0.01315 (0.7831, N=-1) | +0.00765 (0.1049) | **b=0.85, +0.00461 (p=0.2031, N=1090)** | -0.00117 (0.8568, N=-1) | — |
-| `axis1_rs_mod_d1` | `alias` | -0.01357 (0.8151, N=-1) | +0.00571 (0.1570) | **b=0.81, +0.00199 (p=0.3303, N=3852)** | +0.00015 (0.4268, N=22977) | — |
-| `axis1_rs_mod_d2` | `orig` | -0.01250 (0.7627, N=-1) | +0.00830 (0.1035) | **b=0.87, +0.00565 (p=0.1831, N=917)** | -0.00052 (0.6508, N=-1) | — |
-| `axis1_rs_mod_d2` | `alias` | -0.01273 (0.7948, N=-1) | +0.00656 (0.1520) | **b=0.80, +0.00276 (p=0.3037, N=2804)** | +0.00099 (0.2343, N=1480) | — |
-| `axis1_rs_mod_d4` | `orig` | -0.01187 (0.7455, N=-1) | +0.00894 (0.1078) | **b=0.88, +0.00649 (p=0.1749, N=863)** | +0.00011 (0.4775, N=243909) | — |
-| `axis1_rs_mod_d4` | `alias` | -0.01307 (0.7907, N=-1) | +0.00622 (0.1843) | **b=0.83, +0.00284 (p=0.3223, N=3533)** | +0.00065 (0.3977, N=11644) | — |
+| `axis1_clean` | `orig` | -0.01202 (0.7561, N=-1) | +0.00828 (0.1044) | **b=0.86, +0.00554 (p=0.1840, N=933)** | +0.00000 (1.0000, N=-1) | — |
+| `axis1_clean` | `alias` | -0.01354 (0.8157, N=-1) | +0.00560 (0.1788) | **b=0.80, +0.00171 (p=0.3618, N=6126)** | +0.00000 (1.0000, N=-1) | — |
+| `axis1_js_norename_d4` | `orig` | -0.00969 (0.7171, N=-1) | +0.01061 (0.0842) | **b=0.82, +0.00697 (p=0.1592, N=754)** | +0.00233 (0.2154, N=1252) | — |
+| `axis1_js_norename_d4` | `alias` | -0.01073 (0.7659, N=-1) | +0.00841 (0.1160) | **b=0.77, +0.00395 (p=0.2453, N=1558)** | +0.00281 (0.1366, N=636) | — |
+| `axis1_js_ren_d4` | `orig` | -0.01098 (0.7401, N=-1) | +0.00931 (0.0877) | **b=0.85, +0.00627 (p=0.1612, N=771)** | +0.00103 (0.3117, N=3190) | — |
+| `axis1_js_ren_d4` | `alias` | -0.01058 (0.7498, N=-1) | +0.00856 (0.0781) | **b=0.83, +0.00524 (p=0.1596, N=759)** | +0.00297 (0.1236, N=572) | — |
+| `axis1_py_claude_d4` | `orig` | -0.00882 (0.6959, N=-1) | +0.01147 (0.0586) | **b=0.84, +0.00824 (p=0.1115, N=507)** | +0.00319 (0.0519, N=284) | — |
+| `axis1_py_claude_d4` | `alias` | -0.00808 (0.7283, N=-1) | +0.01106 (0.0768) | **b=0.68, +0.00502 (p=0.1702, N=820)** | +0.00546 (0.0644, N=326) | — |
+| `axis1_py_ren_d4` | `orig` | +0.00098 (0.4778, N=201843) | +0.02127 (0.0038) | **b=0.76, +0.01640 (p=0.0080, N=125)** | +0.01299 (0.0002, N=60) | S(n=56): p=0.0076 vs P(n=4): p=0.3750 |
+| `axis1_py_ren_d4` | `alias` | +0.00189 (0.4442, N=34123) | +0.02103 (0.0069) | **b=0.62, +0.01381 (p=0.0051, N=110)** | +0.01544 (0.0009, N=82) | S(n=56): p=0.0041 vs P(n=4): p=0.8125 |
+| `axis1_rs_adapt_d4` | `orig` | -0.01417 (0.7742, N=-1) | +0.00612 (0.1907) | **b=0.93, +0.00477 (p=0.2457, N=1590)** | -0.00215 (0.7800, N=-1) | S(n=58): p=0.1759 vs P(n=2): p=1.0000 |
+| `axis1_rs_adapt_d4` | `alias` | -0.01405 (0.7929, N=-1) | +0.00509 (0.2209) | **b=0.89, +0.00291 (p=0.3245, N=3524)** | -0.00051 (0.5649, N=-1) | S(n=58): p=0.2706 vs P(n=2): p=0.7500 |
+| `axis1_rs_bare_d4` | `orig` | -0.00481 (0.6154, N=-1) | +0.01549 (0.0151) | **b=0.82, +0.01188 (p=0.0322, N=219)** | +0.00721 (0.0007, N=73) | — |
+| `axis1_rs_bare_d4` | `alias` | -0.00521 (0.6395, N=-1) | +0.01393 (0.0239) | **b=0.75, +0.00920 (p=0.0494, N=277)** | +0.00833 (0.0001, N=54) | — |
+| `axis1_rs_cross_d4` | `orig` | -0.00973 (0.7186, N=-1) | +0.01056 (0.0703) | **b=0.82, +0.00700 (p=0.1362, N=628)** | +0.00228 (0.1667, N=817) | S(n=55): p=0.1533 vs P(n=5): p=0.2188 |
+| `axis1_rs_cross_d4` | `alias` | -0.00813 (0.7086, N=-1) | +0.01101 (0.0508) | **b=0.77, +0.00658 (p=0.1079, N=495)** | +0.00541 (0.0078, N=133) | S(n=55): p=0.1218 vs P(n=5): p=0.2500 |
+| `axis1_rs_mod_d1` | `orig` | -0.01309 (0.7812, N=-1) | +0.00720 (0.1179) | **b=0.86, +0.00426 (p=0.2197, N=1267)** | -0.00108 (0.8310, N=-1) | — |
+| `axis1_rs_mod_d1` | `alias` | -0.01336 (0.8114, N=-1) | +0.00578 (0.1558) | **b=0.80, +0.00204 (p=0.3262, N=3685)** | +0.00018 (0.4072, N=13497) | — |
+| `axis1_rs_mod_d2` | `orig` | -0.01233 (0.7588, N=-1) | +0.00796 (0.1123) | **b=0.88, +0.00543 (p=0.1925, N=989)** | -0.00031 (0.5888, N=-1) | — |
+| `axis1_rs_mod_d2` | `alias` | -0.01280 (0.7961, N=-1) | +0.00634 (0.1596) | **b=0.80, +0.00259 (p=0.3138, N=3158)** | +0.00075 (0.3030, N=2819) | — |
+| `axis1_rs_mod_d4` | `orig` | -0.01209 (0.7491, N=-1) | +0.00821 (0.1246) | **b=0.89, +0.00588 (p=0.1957, N=1028)** | -0.00007 (0.5127, N=-1) | — |
+| `axis1_rs_mod_d4` | `alias` | -0.01290 (0.7875, N=-1) | +0.00624 (0.1828) | **b=0.82, +0.00288 (p=0.3197, N=3412)** | +0.00064 (0.4012, N=12073) | — |
 
 ### Axis: `axis2_qwen7b_base`
 
 | Tag | Query | Standalone (p, N) | Naive vs Base (p) | **Shrinkage vs Base ($\hat{\beta}$, $\Delta$, p, N)** | Oracle vs Clean (p, N) | Surv vs Placebo (Shrinkage p) |
 | --- | :---: | --- | --- | --- | --- | --- |
-| `axis2_clean` | `orig` | -0.00153 (0.5578, N=-1) | +0.00153 (0.3158) | **b=0.97, +0.00142 (p=0.3263, N=3583)** | +0.00000 (1.0000, N=-1) | — |
-| `axis2_clean` | `alias` | -0.00148 (0.5570, N=-1) | +0.00238 (0.1270) | **b=0.92, +0.00207 (p=0.1286, N=578)** | +0.00000 (1.0000, N=-1) | — |
-| `axis2_js_ren_d4` | `orig` | +0.00251 (0.4274, N=20752) | +0.00557 (0.1915) | **b=0.98, +0.00552 (p=0.1935, N=970)** | +0.00404 (0.1674, N=796) | — |
-| `axis2_js_ren_d4` | `alias` | +0.00032 (0.4951, N=1047261) | +0.00417 (0.2484) | **b=0.85, +0.00359 (p=0.2723, N=1977)** | +0.00180 (0.3702, N=6397) | — |
-| `axis2_rust_mod_d4` | `orig` | +0.00413 (0.3820, N=8106) | +0.00719 (0.1315) | **b=1.02, +0.00726 (p=0.1286, N=567)** | +0.00566 (0.0872, N=400) | — |
-| `axis2_rust_mod_d4` | `alias` | +0.00220 (0.4296, N=22556) | +0.00605 (0.1188) | **b=0.90, +0.00568 (p=0.1284, N=572)** | +0.00368 (0.2004, N=1014) | — |
+| `axis2_clean` | `orig` | -0.00159 (0.5603, N=-1) | +0.00120 (0.3528) | **b=0.96, +0.00110 (p=0.3654, N=6081)** | +0.00000 (1.0000, N=-1) | — |
+| `axis2_clean` | `alias` | -0.00151 (0.5571, N=-1) | +0.00241 (0.1313) | **b=0.92, +0.00209 (p=0.1334, N=603)** | +0.00000 (1.0000, N=-1) | — |
+| `axis2_js_ren_d4` | `orig` | +0.00248 (0.4281, N=21165) | +0.00528 (0.2044) | **b=0.98, +0.00524 (p=0.2062, N=1082)** | +0.00407 (0.1661, N=790) | — |
+| `axis2_js_ren_d4` | `alias` | +0.00030 (0.4950, N=1163185) | +0.00422 (0.2481) | **b=0.85, +0.00362 (p=0.2728, N=1980)** | +0.00181 (0.3698, N=6378) | — |
+| `axis2_rust_mod_d4` | `orig` | +0.00422 (0.3794, N=7749) | +0.00702 (0.1382) | **b=1.02, +0.00708 (p=0.1359, N=602)** | +0.00582 (0.0828, N=383) | — |
+| `axis2_rust_mod_d4` | `alias` | +0.00191 (0.4396, N=29799) | +0.00583 (0.1278) | **b=0.90, +0.00544 (p=0.1384, N=622)** | +0.00342 (0.2174, N=1159) | — |
 
 ### Axis: `axis3_deepseek67b`
 
 | Tag | Query | Standalone (p, N) | Naive vs Base (p) | **Shrinkage vs Base ($\hat{\beta}$, $\Delta$, p, N)** | Oracle vs Clean (p, N) | Surv vs Placebo (Shrinkage p) |
 | --- | :---: | --- | --- | --- | --- | --- |
-| `axis3_clean` | `orig` | -0.00300 (0.6000, N=-1) | +0.00303 (0.3358) | **b=0.65, +0.00093 (p=0.3984, N=10989)** | +0.00000 (1.0000, N=-1) | — |
-| `axis3_clean` | `alias` | -0.00379 (0.6199, N=-1) | +0.00959 (0.0818) | **b=0.67, +0.00524 (p=0.0885, N=419)** | +0.00000 (1.0000, N=-1) | — |
-| `axis3_js_ren_d4` | `orig` | -0.00050 (0.5223, N=-1) | +0.00553 (0.2208) | **b=0.66, +0.00346 (p=0.1772, N=881)** | +0.00251 (0.0103, N=136) | — |
-| `axis3_js_ren_d4` | `alias` | -0.00212 (0.5677, N=-1) | +0.01125 (0.0491) | **b=0.69, +0.00715 (p=0.0461, N=266)** | +0.00167 (0.0845, N=398) | — |
-| `axis3_rust_mod_d4` | `orig` | +0.00049 (0.4908, N=484148) | +0.00652 (0.1812) | **b=0.65, +0.00439 (p=0.0955, N=438)** | +0.00349 (0.0035, N=119) | — |
-| `axis3_rust_mod_d4` | `alias` | -0.00191 (0.5628, N=-1) | +0.01147 (0.0477) | **b=0.67, +0.00710 (p=0.0354, N=230)** | +0.00188 (0.0400, N=248) | — |
+| `axis3_clean` | `orig` | -0.00295 (0.5981, N=-1) | +0.00306 (0.3351) | **b=0.65, +0.00097 (p=0.3942, N=10130)** | +0.00000 (1.0000, N=-1) | — |
+| `axis3_clean` | `alias` | -0.00386 (0.6220, N=-1) | +0.00944 (0.0855) | **b=0.67, +0.00509 (p=0.0944, N=441)** | +0.00000 (1.0000, N=-1) | — |
+| `axis3_js_ren_d4` | `orig` | -0.00060 (0.5257, N=-1) | +0.00541 (0.2258) | **b=0.66, +0.00334 (p=0.1843, N=936)** | +0.00235 (0.0127, N=148) | — |
+| `axis3_js_ren_d4` | `alias` | -0.00224 (0.5710, N=-1) | +0.01106 (0.0526) | **b=0.69, +0.00697 (p=0.0502, N=280)** | +0.00162 (0.0950, N=435) | — |
+| `axis3_rust_mod_d4` | `orig` | +0.00033 (0.4957, N=1071942) | +0.00634 (0.1875) | **b=0.65, +0.00421 (p=0.1057, N=477)** | +0.00328 (0.0051, N=130) | — |
+| `axis3_rust_mod_d4` | `alias` | -0.00190 (0.5624, N=-1) | +0.01139 (0.0489) | **b=0.67, +0.00705 (p=0.0370, N=234)** | +0.00196 (0.0341, N=225) | — |
 
 ### Axis: `axis4_qwen15b_fullft`
 
 | Tag | Query | Standalone (p, N) | Naive vs Base (p) | **Shrinkage vs Base ($\hat{\beta}$, $\Delta$, p, N)** | Oracle vs Clean (p, N) | Surv vs Placebo (Shrinkage p) |
 | --- | :---: | --- | --- | --- | --- | --- |
-| `axis4_clean` | `orig` | +0.00485 (0.3652, N=6162) | +0.00037 (0.4521) | **b=0.88, +0.00091 (p=0.3788, N=7381)** | +0.00000 (1.0000, N=-1) | — |
-| `axis4_clean` | `alias` | +0.00347 (0.4118, N=13823) | -0.00052 (0.5641) | **b=0.89, -0.00009 (p=0.5127, N=-1)** | +0.00000 (1.0000, N=-1) | — |
-| `axis4_js_ren_d4` | `orig` | +0.00931 (0.2575, N=1745) | +0.00483 (0.0870) | **b=0.90, +0.00530 (p=0.0486, N=271)** | +0.00446 (0.0005, N=67) | — |
-| `axis4_js_ren_d4` | `alias` | +0.00819 (0.2957, N=2574) | +0.00420 (0.1197) | **b=0.90, +0.00458 (p=0.0788, N=370)** | +0.00472 (0.0004, N=63) | — |
-| `axis4_rust_mod_d4` | `orig` | +0.00672 (0.3164, N=3210) | +0.00225 (0.2803) | **b=0.87, +0.00282 (p=0.2077, N=1102)** | +0.00187 (0.0940, N=439) | — |
-| `axis4_rust_mod_d4` | `alias` | +0.00710 (0.3202, N=3348) | +0.00312 (0.1904) | **b=0.89, +0.00354 (p=0.1335, N=589)** | +0.00364 (0.0016, N=84) | — |
+| `axis4_clean` | `orig` | +0.00466 (0.3704, N=6685) | +0.00038 (0.4533) | **b=0.88, +0.00089 (p=0.3815, N=7827)** | +0.00000 (1.0000, N=-1) | — |
+| `axis4_clean` | `alias` | +0.00347 (0.4118, N=13800) | -0.00059 (0.5720) | **b=0.89, -0.00015 (p=0.5216, N=-1)** | +0.00000 (1.0000, N=-1) | — |
+| `axis4_js_ren_d4` | `orig` | +0.00937 (0.2568, N=1729) | +0.00509 (0.0752) | **b=0.90, +0.00552 (p=0.0416, N=251)** | +0.00471 (0.0003, N=60) | — |
+| `axis4_js_ren_d4` | `alias` | +0.00836 (0.2919, N=2471) | +0.00430 (0.1180) | **b=0.90, +0.00469 (p=0.0769, N=365)** | +0.00489 (0.0002, N=56) | — |
+| `axis4_rust_mod_d4` | `orig` | +0.00686 (0.3132, N=3101) | +0.00258 (0.2500) | **b=0.88, +0.00311 (p=0.1833, N=890)** | +0.00220 (0.0568, N=306) | — |
+| `axis4_rust_mod_d4` | `alias` | +0.00700 (0.3229, N=3448) | +0.00294 (0.2061) | **b=0.89, +0.00337 (p=0.1483, N=668)** | +0.00353 (0.0019, N=86) | — |
+
+### Axis: `axis4_s2028`
+
+| Tag | Query | Standalone (p, N) | Naive vs Base (p) | **Shrinkage vs Base ($\hat{\beta}$, $\Delta$, p, N)** | Oracle vs Clean (p, N) | Surv vs Placebo (Shrinkage p) |
+| --- | :---: | --- | --- | --- | --- | --- |
+| `axis4_s2028_clean` | `orig` | -0.01056 (0.7757, N=-1) | +0.00204 (0.2735) | **b=0.89, +0.00065 (p=0.4136, N=14604)** | +0.00000 (1.0000, N=-1) | — |
+| `axis4_s2028_clean` | `alias` | -0.01058 (0.7618, N=-1) | +0.00341 (0.1516) | **b=0.89, +0.00189 (p=0.2558, N=1642)** | +0.00000 (1.0000, N=-1) | — |
+| `axis4_s2028_js_ren_d4` | `orig` | -0.00728 (0.6982, N=-1) | +0.00532 (0.0642) | **b=0.88, +0.00383 (p=0.1023, N=465)** | +0.00328 (0.0058, N=118) | — |
+| `axis4_s2028_js_ren_d4` | `alias` | -0.00825 (0.7084, N=-1) | +0.00575 (0.0373) | **b=0.90, +0.00432 (p=0.0625, N=318)** | +0.00234 (0.0245, N=189) | — |
+| `axis4_s2028_rust_mod_d4` | `orig` | -0.00840 (0.7262, N=-1) | +0.00419 (0.1332) | **b=0.88, +0.00268 (p=0.2070, N=1121)** | +0.00216 (0.0579, N=307) | — |
+| `axis4_s2028_rust_mod_d4` | `alias` | -0.00842 (0.7143, N=-1) | +0.00557 (0.0490) | **b=0.89, +0.00398 (p=0.0815, N=385)** | +0.00216 (0.0282, N=211) | — |
 
 ## 4. Cross-Reference Stress Test (Mismatched Public Reference Model)
 
 | Suspect Tag (Axis) | Mismatched Base Ref (Axis) | Query | Shrinkage $\hat{\beta}$ | $\Delta$LP | p-value | Pearson $r$ |
 | --- | --- | :---: | ---: | ---: | ---: | ---: |
-| `axis1_clean` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 1.28 | -0.00806 | 0.8139 | 0.8365 |
-| `axis1_clean` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.11 | -0.00944 | 0.8908 | 0.8291 |
-| `axis1_clean` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.65 | -0.00808 | 0.7356 | 0.6084 |
-| `axis1_clean` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.70 | -0.00433 | 0.6858 | 0.7636 |
-| `axis1_clean` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.69 | -0.01508 | 0.8622 | 0.5181 |
-| `axis1_clean` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.72 | -0.01658 | 0.9549 | 0.6846 |
-| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 1.26 | -0.00699 | 0.7835 | 0.8287 |
-| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.15 | -0.00609 | 0.7684 | 0.8118 |
-| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.64 | -0.00702 | 0.7087 | 0.5941 |
-| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.73 | -0.00069 | 0.5282 | 0.7649 |
-| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.68 | -0.01389 | 0.8451 | 0.5008 |
-| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.75 | -0.01350 | 0.9064 | 0.6813 |
-| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 1.30 | -0.00789 | 0.7867 | 0.8144 |
-| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.11 | -0.00880 | 0.8211 | 0.7676 |
-| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.65 | -0.00797 | 0.7185 | 0.5761 |
-| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.70 | -0.00369 | 0.6380 | 0.7083 |
-| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.67 | -0.01485 | 0.8395 | 0.4637 |
-| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.69 | -0.01582 | 0.9125 | 0.6003 |
-| `axis2_clean` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.52 | +0.00927 | 0.0723 | 0.7928 |
-| `axis2_clean` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.54 | +0.00898 | 0.0421 | 0.8385 |
-| `axis2_clean` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.45 | +0.00121 | 0.4425 | 0.6240 |
-| `axis2_clean` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.55 | +0.00587 | 0.1399 | 0.8363 |
-| `axis2_clean` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.51 | -0.00381 | 0.6705 | 0.5668 |
-| `axis2_clean` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.61 | -0.00390 | 0.7720 | 0.8326 |
-| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.51 | +0.01302 | 0.0733 | 0.6780 |
-| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.51 | +0.01008 | 0.0824 | 0.7239 |
-| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.39 | +0.00488 | 0.3303 | 0.4539 |
-| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.51 | +0.00710 | 0.1711 | 0.7079 |
-| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.43 | +0.00057 | 0.4812 | 0.3980 |
-| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.50 | -0.00169 | 0.5824 | 0.6035 |
-| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.54 | +0.01537 | 0.0401 | 0.7115 |
-| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.53 | +0.01244 | 0.0360 | 0.7509 |
-| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.42 | +0.00664 | 0.2790 | 0.4726 |
-| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.52 | +0.00920 | 0.1068 | 0.7190 |
-| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.45 | +0.00210 | 0.4304 | 0.4127 |
-| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.53 | +0.00007 | 0.4998 | 0.6351 |
-| `axis3_clean` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.48 | +0.00705 | 0.2053 | 0.6382 |
-| `axis3_clean` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.56 | +0.00706 | 0.1727 | 0.7462 |
-| `axis3_clean` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.83 | -0.00046 | 0.5276 | 0.6875 |
-| `axis3_clean` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 0.95 | -0.00013 | 0.5109 | 0.8660 |
-| `axis3_clean` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.70 | -0.00615 | 0.8431 | 0.8123 |
-| `axis3_clean` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.71 | -0.00664 | 0.9117 | 0.8904 |
-| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.48 | +0.00957 | 0.1357 | 0.6279 |
-| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.57 | +0.00889 | 0.1309 | 0.7276 |
-| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.84 | +0.00207 | 0.4025 | 0.6848 |
-| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 0.98 | +0.00164 | 0.3974 | 0.8603 |
-| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.71 | -0.00365 | 0.7183 | 0.8038 |
-| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.73 | -0.00505 | 0.8317 | 0.8835 |
-| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.48 | +0.01040 | 0.1077 | 0.6341 |
-| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.56 | +0.00887 | 0.1190 | 0.7387 |
-| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.83 | +0.00302 | 0.3542 | 0.6915 |
-| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 0.95 | +0.00175 | 0.3843 | 0.8648 |
-| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.69 | -0.00262 | 0.6683 | 0.8100 |
-| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.71 | -0.00473 | 0.8172 | 0.8763 |
-| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.54 | +0.01602 | 0.0417 | 0.6413 |
-| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.64 | +0.01575 | 0.0397 | 0.7128 |
-| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.97 | +0.00782 | 0.1639 | 0.7462 |
-| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.11 | +0.00775 | 0.1070 | 0.8680 |
-| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.64 | +0.00869 | 0.1202 | 0.7818 |
-| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.71 | +0.01299 | 0.0378 | 0.8189 |
-| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.54 | +0.02052 | 0.0168 | 0.6191 |
-| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.63 | +0.02036 | 0.0164 | 0.6785 |
-| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.99 | +0.01234 | 0.0633 | 0.7412 |
-| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.12 | +0.01252 | 0.0270 | 0.8517 |
-| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.65 | +0.01321 | 0.0385 | 0.7713 |
-| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.71 | +0.01771 | 0.0120 | 0.7945 |
-| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.52 | +0.01763 | 0.0313 | 0.6166 |
-| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.63 | +0.01927 | 0.0191 | 0.6912 |
-| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.97 | +0.00971 | 0.1083 | 0.7497 |
-| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.12 | +0.01143 | 0.0331 | 0.8655 |
-| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.63 | +0.01054 | 0.0779 | 0.7757 |
-| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.72 | +0.01669 | 0.0121 | 0.8145 |
+| `axis1_clean` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 1.28 | -0.00843 | 0.8243 | 0.8358 |
+| `axis1_clean` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.11 | -0.00921 | 0.8836 | 0.8286 |
+| `axis1_clean` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.65 | -0.00813 | 0.7362 | 0.6083 |
+| `axis1_clean` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.70 | -0.00423 | 0.6821 | 0.7641 |
+| `axis1_clean` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.69 | -0.01499 | 0.8607 | 0.5186 |
+| `axis1_clean` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.71 | -0.01645 | 0.9536 | 0.6832 |
+| `axis1_clean` (`axis1_qwen7b_inst`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.69 | -0.01499 | 0.8607 | 0.5186 |
+| `axis1_clean` (`axis1_qwen7b_inst`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.71 | -0.01645 | 0.9536 | 0.6832 |
+| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 1.27 | -0.00743 | 0.7983 | 0.8295 |
+| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.14 | -0.00609 | 0.7686 | 0.8126 |
+| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.64 | -0.00715 | 0.7122 | 0.5966 |
+| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.73 | -0.00083 | 0.5345 | 0.7666 |
+| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.68 | -0.01391 | 0.8457 | 0.5046 |
+| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.75 | -0.01362 | 0.9082 | 0.6821 |
+| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.68 | -0.01391 | 0.8457 | 0.5046 |
+| `axis1_js_ren_d4` (`axis1_qwen7b_inst`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.75 | -0.01362 | 0.9082 | 0.6821 |
+| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 1.30 | -0.00844 | 0.8023 | 0.8147 |
+| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.11 | -0.00857 | 0.8148 | 0.7664 |
+| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.65 | -0.00820 | 0.7243 | 0.5781 |
+| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.70 | -0.00360 | 0.6343 | 0.7075 |
+| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.67 | -0.01497 | 0.8425 | 0.4683 |
+| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.69 | -0.01570 | 0.9106 | 0.5986 |
+| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.67 | -0.01497 | 0.8425 | 0.4683 |
+| `axis1_rs_mod_d4` (`axis1_qwen7b_inst`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.69 | -0.01570 | 0.9106 | 0.5986 |
+| `axis2_clean` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.52 | +0.00891 | 0.0806 | 0.7919 |
+| `axis2_clean` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.54 | +0.00886 | 0.0441 | 0.8389 |
+| `axis2_clean` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.45 | +0.00112 | 0.4457 | 0.6235 |
+| `axis2_clean` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.55 | +0.00577 | 0.1426 | 0.8360 |
+| `axis2_clean` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.51 | -0.00378 | 0.6706 | 0.5689 |
+| `axis2_clean` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.61 | -0.00397 | 0.7757 | 0.8322 |
+| `axis2_clean` (`axis2_qwen7b_base`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.51 | -0.00378 | 0.6706 | 0.5689 |
+| `axis2_clean` (`axis2_qwen7b_base`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.61 | -0.00397 | 0.7757 | 0.8322 |
+| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.51 | +0.01276 | 0.0770 | 0.6793 |
+| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.51 | +0.01000 | 0.0841 | 0.7243 |
+| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.39 | +0.00485 | 0.3305 | 0.4567 |
+| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.51 | +0.00703 | 0.1743 | 0.7063 |
+| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.44 | +0.00062 | 0.4797 | 0.4025 |
+| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.50 | -0.00173 | 0.5846 | 0.6001 |
+| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.44 | +0.00062 | 0.4797 | 0.4025 |
+| `axis2_js_ren_d4` (`axis2_qwen7b_base`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.50 | -0.00173 | 0.5846 | 0.6001 |
+| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.54 | +0.01521 | 0.0407 | 0.7139 |
+| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.53 | +0.01209 | 0.0386 | 0.7541 |
+| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.42 | +0.00672 | 0.2764 | 0.4731 |
+| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.52 | +0.00887 | 0.1136 | 0.7216 |
+| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.46 | +0.00227 | 0.4249 | 0.4142 |
+| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.53 | -0.00025 | 0.5155 | 0.6354 |
+| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.46 | +0.00227 | 0.4249 | 0.4142 |
+| `axis2_rust_mod_d4` (`axis2_qwen7b_base`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.53 | -0.00025 | 0.5155 | 0.6354 |
+| `axis3_clean` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.48 | +0.00687 | 0.2128 | 0.6375 |
+| `axis3_clean` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.56 | +0.00687 | 0.1799 | 0.7444 |
+| `axis3_clean` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.84 | -0.00061 | 0.5350 | 0.6901 |
+| `axis3_clean` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 0.95 | -0.00014 | 0.5125 | 0.8681 |
+| `axis3_clean` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.71 | -0.00597 | 0.8370 | 0.8138 |
+| `axis3_clean` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.71 | -0.00676 | 0.9164 | 0.8909 |
+| `axis3_clean` (`axis3_deepseek67b`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.71 | -0.00597 | 0.8370 | 0.8138 |
+| `axis3_clean` (`axis3_deepseek67b`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.71 | -0.00676 | 0.9164 | 0.8909 |
+| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.48 | +0.00922 | 0.1443 | 0.6286 |
+| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.57 | +0.00869 | 0.1376 | 0.7264 |
+| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.84 | +0.00176 | 0.4176 | 0.6898 |
+| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 0.98 | +0.00160 | 0.4006 | 0.8618 |
+| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.71 | -0.00363 | 0.7173 | 0.8059 |
+| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.73 | -0.00522 | 0.8404 | 0.8837 |
+| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.71 | -0.00363 | 0.7173 | 0.8059 |
+| `axis3_js_ren_d4` (`axis3_deepseek67b`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.73 | -0.00522 | 0.8404 | 0.8837 |
+| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.48 | +0.00999 | 0.1178 | 0.6335 |
+| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.56 | +0.00880 | 0.1221 | 0.7377 |
+| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.83 | +0.00265 | 0.3710 | 0.6938 |
+| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 0.95 | +0.00183 | 0.3786 | 0.8666 |
+| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.70 | -0.00265 | 0.6701 | 0.8105 |
+| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.71 | -0.00478 | 0.8210 | 0.8783 |
+| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.70 | -0.00265 | 0.6701 | 0.8105 |
+| `axis3_rust_mod_d4` (`axis3_deepseek67b`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.71 | -0.00478 | 0.8210 | 0.8783 |
+| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.54 | +0.01554 | 0.0466 | 0.6394 |
+| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.64 | +0.01565 | 0.0412 | 0.7113 |
+| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.97 | +0.00738 | 0.1760 | 0.7498 |
+| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.11 | +0.00783 | 0.1035 | 0.8692 |
+| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.64 | +0.00847 | 0.1276 | 0.7797 |
+| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.71 | +0.01293 | 0.0387 | 0.8188 |
+| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.88 | +0.00089 | 0.3815 | 0.9700 |
+| `axis4_clean` (`axis4_qwen15b_fullft`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.89 | -0.00015 | 0.5216 | 0.9784 |
+| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.54 | +0.02031 | 0.0184 | 0.6170 |
+| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.63 | +0.02044 | 0.0162 | 0.6773 |
+| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 1.00 | +0.01216 | 0.0651 | 0.7452 |
+| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.12 | +0.01277 | 0.0238 | 0.8529 |
+| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.65 | +0.01326 | 0.0383 | 0.7715 |
+| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.71 | +0.01782 | 0.0115 | 0.7943 |
+| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.90 | +0.00552 | 0.0416 | 0.9624 |
+| `axis4_js_ren_d4` (`axis4_qwen15b_fullft`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.90 | +0.00469 | 0.0769 | 0.9668 |
+| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.53 | +0.01754 | 0.0324 | 0.6167 |
+| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.63 | +0.01907 | 0.0204 | 0.6897 |
+| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.98 | +0.00961 | 0.1096 | 0.7535 |
+| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.12 | +0.01140 | 0.0332 | 0.8662 |
+| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.64 | +0.01068 | 0.0757 | 0.7747 |
+| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.72 | +0.01652 | 0.0131 | 0.8136 |
+| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis4_s2028_base` (`axis4_s2028`) | `orig` | 0.88 | +0.00311 | 0.1833 | 0.9575 |
+| `axis4_rust_mod_d4` (`axis4_qwen15b_fullft`) | `axis4_s2028_base` (`axis4_s2028`) | `alias` | 0.89 | +0.00337 | 0.1483 | 0.9684 |
+| `axis4_s2028_clean` (`axis4_s2028`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.54 | -0.00002 | 0.4996 | 0.6280 |
+| `axis4_s2028_clean` (`axis4_s2028`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.64 | +0.00225 | 0.4023 | 0.7078 |
+| `axis4_s2028_clean` (`axis4_s2028`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.98 | +0.00000 | 0.5010 | 0.7439 |
+| `axis4_s2028_clean` (`axis4_s2028`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.12 | +0.00049 | 0.4675 | 0.8729 |
+| `axis4_s2028_clean` (`axis4_s2028`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.64 | -0.01152 | 0.9412 | 0.7821 |
+| `axis4_s2028_clean` (`axis4_s2028`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.71 | -0.01070 | 0.9267 | 0.8205 |
+| `axis4_s2028_clean` (`axis4_s2028`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.89 | +0.00065 | 0.4136 | 0.9699 |
+| `axis4_s2028_clean` (`axis4_s2028`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.89 | +0.00189 | 0.2558 | 0.9755 |
+| `axis4_s2028_js_ren_d4` (`axis4_s2028`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.54 | +0.00342 | 0.3549 | 0.6509 |
+| `axis4_s2028_js_ren_d4` (`axis4_s2028`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.64 | +0.00473 | 0.3029 | 0.7118 |
+| `axis4_s2028_js_ren_d4` (`axis4_s2028`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 0.99 | +0.00336 | 0.3338 | 0.7615 |
+| `axis4_s2028_js_ren_d4` (`axis4_s2028`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.12 | +0.00287 | 0.3278 | 0.8675 |
+| `axis4_s2028_js_ren_d4` (`axis4_s2028`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.64 | -0.00824 | 0.8714 | 0.7911 |
+| `axis4_s2028_js_ren_d4` (`axis4_s2028`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.72 | -0.00836 | 0.8650 | 0.8175 |
+| `axis4_s2028_js_ren_d4` (`axis4_s2028`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.88 | +0.00383 | 0.1023 | 0.9662 |
+| `axis4_s2028_js_ren_d4` (`axis4_s2028`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.90 | +0.00432 | 0.0625 | 0.9749 |
+| `axis4_s2028_rust_mod_d4` (`axis4_s2028`) | `axis1_base` (`axis1_qwen7b_inst`) | `orig` | 0.55 | +0.00236 | 0.3980 | 0.6546 |
+| `axis4_s2028_rust_mod_d4` (`axis4_s2028`) | `axis1_base` (`axis1_qwen7b_inst`) | `alias` | 0.64 | +0.00450 | 0.3073 | 0.7203 |
+| `axis4_s2028_rust_mod_d4` (`axis4_s2028`) | `axis2_base` (`axis2_qwen7b_base`) | `orig` | 1.00 | +0.00233 | 0.3804 | 0.7694 |
+| `axis4_s2028_rust_mod_d4` (`axis4_s2028`) | `axis2_base` (`axis2_qwen7b_base`) | `alias` | 1.11 | +0.00262 | 0.3357 | 0.8759 |
+| `axis4_s2028_rust_mod_d4` (`axis4_s2028`) | `axis3_base` (`axis3_deepseek67b`) | `orig` | 0.64 | -0.00937 | 0.9007 | 0.7890 |
+| `axis4_s2028_rust_mod_d4` (`axis4_s2028`) | `axis3_base` (`axis3_deepseek67b`) | `alias` | 0.72 | -0.00853 | 0.8798 | 0.8293 |
+| `axis4_s2028_rust_mod_d4` (`axis4_s2028`) | `axis4_base` (`axis4_qwen15b_fullft`) | `orig` | 0.88 | +0.00268 | 0.2070 | 0.9606 |
+| `axis4_s2028_rust_mod_d4` (`axis4_s2028`) | `axis4_base` (`axis4_qwen15b_fullft`) | `alias` | 0.89 | +0.00398 | 0.0815 | 0.9737 |
 
 ## 5. Target-Language Canonical Gray-Box Control (M2 Option A)
 
 # M2 Option A: Target-Language Canonical Gray-Box Auditing (Axis 1)
 
-- **Ax1 Rust Mod (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.02191` (`p=0.8564`) | Oracle `+0.00161` (`p=0.3451`, N=4559) | Shrink `1.01, -0.01502` (`p=0.9820`, N=-1)
-- **Ax1 Rust Mod (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.02095` (`p=0.8716`) | Oracle `+0.00243` (`p=0.2792`, N=2183) | Shrink `1.01, -0.01325` (`p=0.9818`, N=-1)
-- **Ax1 Rust Bare (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01425` (`p=0.7576`) | Oracle `+0.00927` (`p=0.0065`, N=126) | Shrink `1.00, -0.00748` (`p=0.8444`, N=-1)
-- **Ax1 Rust Bare (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01703` (`p=0.8156`) | Oracle `+0.00635` (`p=0.0429`, N=256) | Shrink `1.02, -0.00922` (`p=0.9177`, N=-1)
-- **Ax1 Rust Cross (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01592` (`p=0.7974`) | Oracle `+0.00760` (`p=0.0820`, N=386) | Shrink `0.94, -0.00955` (`p=0.9018`, N=-1)
-- **Ax1 Rust Cross (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01464` (`p=0.8103`) | Oracle `+0.00874` (`p=0.0599`, N=307) | Shrink `0.90, -0.00778` (`p=0.8927`, N=-1)
-- **Ax1 JS Ren (d=4) -> JS [orig]** (n_ver=56/60): Stand `-0.03263` (`p=0.9059`) | Oracle `+0.00150` (`p=0.3469`, N=5067) | Shrink `1.27, -0.00825` (`p=0.8577`, N=-1)
-- **Ax1 JS Ren (d=4) -> JS [alias]** (n_ver=56/60): Stand `-0.02697` (`p=0.8953`) | Oracle `+0.00551` (`p=0.2038`, N=1082) | Shrink `1.08, -0.01012` (`p=0.8852`, N=-1)
+- **Ax1 Rust Mod (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.02192` (`p=0.8563`) | Oracle `+0.00150` (`p=0.3557`, N=5313) | Shrink `1.02, -0.01489` (`p=0.9821`, N=-1)
+- **Ax1 Rust Mod (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.02103` (`p=0.8724`) | Oracle `+0.00233` (`p=0.2844`, N=2335) | Shrink `1.01, -0.01342` (`p=0.9828`, N=-1)
+- **Ax1 Rust Bare (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01430` (`p=0.7585`) | Oracle `+0.00912` (`p=0.0075`, N=132) | Shrink `1.00, -0.00740` (`p=0.8425`, N=-1)
+- **Ax1 Rust Bare (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01706` (`p=0.8160`) | Oracle `+0.00630` (`p=0.0442`, N=261) | Shrink `1.02, -0.00934` (`p=0.9209`, N=-1)
+- **Ax1 Rust Cross (d=4) -> Rust [orig]** (n_ver=44/60): Stand `-0.01589` (`p=0.7973`) | Oracle `+0.00753` (`p=0.0842`, N=394) | Shrink `0.94, -0.00941` (`p=0.8988`, N=-1)
+- **Ax1 Rust Cross (d=4) -> Rust [alias]** (n_ver=44/60): Stand `-0.01470` (`p=0.8115`) | Oracle `+0.00866` (`p=0.0617`, N=313) | Shrink `0.90, -0.00793` (`p=0.8969`, N=-1)
+- **Ax1 JS Ren (d=4) -> JS [orig]** (n_ver=56/60): Stand `-0.03250` (`p=0.9048`) | Oracle `+0.00179` (`p=0.3180`, N=3531) | Shrink `1.27, -0.00792` (`p=0.8481`, N=-1)
+- **Ax1 JS Ren (d=4) -> JS [alias]** (n_ver=56/60): Stand `-0.02730` (`p=0.8986`) | Oracle `+0.00498` (`p=0.2285`, N=1344) | Shrink `1.08, -0.01033` (`p=0.8903`, N=-1)

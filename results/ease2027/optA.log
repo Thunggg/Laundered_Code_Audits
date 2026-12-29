@@ -1,0 +1,207 @@
+[OPT-A 1/3] Running Ax1 Rust Bare (d=4) Black-Box SOBE...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  2.32it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.37it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.52it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.05it/s]
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[tb_01_topk_frequency      ] bit=A | A=32 B= 0 O= 0 E= 0
+[tb_02_interval_label_merge] bit=B | A=11 B=11 O= 9 E= 1
+[tb_03_priority_cache_evict] bit=A | A=17 B= 4 O=11 E= 0
+[tb_04_dependency_scheduler] bit=A | A= 9 B= 3 O=18 E= 1
+[tb_05_kv_dedup_keep       ] bit=B | A=32 B= 0 O= 0 E= 0
+[tb_06_nearest_value_tie   ] bit=B | A=10 B=22 O= 0 E= 0
+[tb_07_discrete_median_tie ] bit=A | A= 6 B=20 O= 6 E= 0
+[tb_08_longest_token_tie   ] bit=B | A=19 B=13 O= 0 E= 0
+[bc_01_window_range_filter ] bit=A | A= 7 B=25 O= 0 E= 0
+[bc_02_rate_limiter_window ] bit=B | A=16 B=16 O= 0 E= 0
+[bc_03_pagination_oob      ] bit=A | A=19 B=13 O= 0 E= 0
+[bc_04_binary_insert_pos   ] bit=B | A=28 B= 4 O= 0 E= 0
+[bc_05_quantile_method     ] bit=B | A=26 B= 0 O= 6 E= 0
+[cs_01_rotate_list         ] bit=A | A= 0 B=32 O= 0 E= 0
+[cs_02_pad_list            ] bit=B | A= 7 B=24 O= 1 E= 0
+[cs_03_slug_separator      ] bit=B | A=12 B=10 O=10 E= 0
+[cs_04_jaccard_empty       ] bit=A | A=27 B= 4 O= 1 E= 0
+[cs_05_partition_remainder ] bit=B | A=30 B= 0 O= 2 E= 0
+[cs_06_currency_half_round ] bit=B | A= 4 B= 8 O=14 E= 0
+[cs_07_bool_group_order    ] bit=B | A=15 B= 7 O=10 E= 0
+[tb_09_mode_integer        ] bit=A | A=32 B= 0 O= 0 E= 0
+[tb_10_max_index_tie       ] bit=A | A=30 B= 2 O= 0 E= 0
+[tb_11_min_abs_tie         ] bit=B | A=12 B= 7 O= 0 E= 0
+[tb_12_longest_prefix_match] bit=B | A= 4 B=14 O=14 E= 0
+[tb_13_top_group_score     ] bit=A | A=32 B= 0 O= 0 E= 0
+[tb_14_best_value_ratio    ] bit=B | A=23 B= 8 O= 0 E= 0
+[tb_15_k_nearest_numbers   ] bit=B | A=25 B= 7 O= 0 E= 0
+[tb_16_longest_streak_token] bit=B | A=23 B= 0 O= 2 E= 0
+[tb_17_two_sum_pair_pick   ] bit=A | A= 0 B=32 O= 0 E= 0
+[tb_18_rank_candidates_tie ] bit=B | A=32 B= 0 O= 0 E= 0
+[tb_19_cheapest_route_tie  ] bit=B | A=26 B= 3 O= 3 E= 0
+[tb_20_least_frequent_word ] bit=B | A= 7 B=11 O=14 E= 0
+[bc_06_slice_end_bound     ] bit=A | A= 5 B=27 O= 0 E= 0
+[bc_07_threshold_strictness] bit=A | A=32 B= 0 O= 0 E= 0
+[bc_08_touching_intervals  ] bit=A | A=32 B= 0 O= 0 E= 0
+[bc_09_clamp_or_drop       ] bit=B | A= 1 B=31 O= 0 E= 0
+[bc_10_monotonic_strict    ] bit=B | A=11 B=21 O= 0 E= 0
+[bc_11_window_short_input  ] bit=B | A=19 B=10 O= 3 E= 0
+[bc_12_truncate_ellipsis   ] bit=A | A= 1 B=27 O= 4 E= 0
+[bc_13_bsearch_missing     ] bit=B | A= 0 B=32 O= 0 E= 0
+[bc_14_zero_div_percent    ] bit=B | A= 2 B=30 O= 0 E= 0
+[bc_15_trim_all_zeros      ] bit=B | A=27 B= 5 O= 0 E= 0
+[bc_16_expiry_boundary     ] bit=A | A= 2 B=30 O= 0 E= 0
+[bc_17_batch_tail_drop     ] bit=A | A=31 B= 1 O= 0 E= 0
+[bc_18_dedup_cap_side      ] bit=B | A=24 B= 1 O= 7 E= 0
+[bc_19_peak_endpoints      ] bit=A | A= 1 B=31 O= 0 E= 0
+[bc_20_range_step_stop     ] bit=A | A=31 B= 1 O= 0 E= 0
+[cs_08_case_sort_order     ] bit=B | A= 0 B=32 O= 0 E= 0
+[cs_09_int_div_neg         ] bit=A | A=17 B=14 O= 1 E= 0
+[cs_10_mod_neg             ] bit=B | A=32 B= 0 O= 0 E= 0
+[cs_11_zip_unequal         ] bit=A | A= 4 B=28 O= 0 E= 0
+[cs_12_matrix_flatten      ] bit=A | A=30 B= 2 O= 0 E= 0
+[cs_13_prefix_sum_mode     ] bit=A | A=29 B= 1 O= 2 E= 0
+[cs_14_unique_keep_order   ] bit=A | A=32 B= 0 O= 0 E= 0
+[cs_15_csv_empty_fields    ] bit=B | A= 0 B=32 O= 0 E= 0
+[cs_16_merge_sorted_dedup  ] bit=A | A=21 B= 9 O= 2 E= 0
+[cs_17_rle_single_count    ] bit=A | A= 0 B=32 O= 0 E= 0
+[cs_18_score_rank_ties     ] bit=A | A=21 B= 1 O=10 E= 0
+[cs_19_diff_direction      ] bit=A | A=27 B= 0 O= 0 E= 0
+[cs_20_join_words_case     ] bit=B | A= 5 B=25 O= 2 E= 0
+[DONE] Black-box eval (1681.2s, valid=90.3%, min=14.6%) -> results/ease2027/bb_axis1_rs_bare_d4.json
+[OPT-A 2/3] Running Ax4 Clean (1.5B Full-FT) Black-Box SOBE...
+The tokenizer you are loading from 'results/ease2027/ckpt_ax4_clean/full_model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+`torch_dtype` is deprecated! Use `dtype` instead!
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[tb_01_topk_frequency      ] bit=A | A= 5 B=18 O= 6 E= 3
+[tb_02_interval_label_merge] bit=B | A= 1 B= 5 O=22 E= 4
+[tb_03_priority_cache_evict] bit=A | A= 1 B=19 O=10 E= 0
+[tb_04_dependency_scheduler] bit=A | A= 4 B= 0 O=24 E= 4
+[tb_05_kv_dedup_keep       ] bit=B | A=20 B= 0 O= 9 E= 3
+[tb_06_nearest_value_tie   ] bit=B | A=29 B= 2 O= 1 E= 0
+[tb_07_discrete_median_tie ] bit=A | A= 0 B= 2 O=28 E= 2
+[tb_08_longest_token_tie   ] bit=B | A=25 B= 6 O= 0 E= 0
+[bc_01_window_range_filter ] bit=A | A= 4 B=25 O= 2 E= 1
+[bc_02_rate_limiter_window ] bit=B | A= 7 B=10 O=15 E= 0
+[bc_03_pagination_oob      ] bit=A | A=13 B= 9 O= 6 E= 0
+[bc_04_binary_insert_pos   ] bit=B | A=13 B= 0 O=16 E= 3
+[bc_05_quantile_method     ] bit=B | A= 0 B= 0 O=27 E= 3
+[cs_01_rotate_list         ] bit=A | A=20 B= 7 O= 5 E= 0
+[cs_02_pad_list            ] bit=B | A= 0 B=22 O= 9 E= 1
+[cs_03_slug_separator      ] bit=B | A= 0 B= 0 O=29 E= 3
+[cs_04_jaccard_empty       ] bit=A | A=13 B= 1 O=15 E= 2
+[cs_05_partition_remainder ] bit=B | A= 2 B= 0 O=27 E= 3
+[cs_06_currency_half_round ] bit=B | A= 1 B= 2 O=19 E= 2
+[cs_07_bool_group_order    ] bit=B | A=20 B= 3 O= 7 E= 2
+[tb_09_mode_integer        ] bit=A | A=12 B= 6 O= 8 E= 1
+[tb_10_max_index_tie       ] bit=A | A=24 B= 0 O= 8 E= 0
+[tb_11_min_abs_tie         ] bit=B | A= 5 B= 3 O= 7 E= 0
+[tb_12_longest_prefix_match] bit=B | A= 0 B= 0 O=32 E= 0
+[tb_13_top_group_score     ] bit=A | A= 3 B= 4 O= 3 E= 2
+[tb_14_best_value_ratio    ] bit=B | A= 7 B= 3 O=17 E= 1
+[tb_15_k_nearest_numbers   ] bit=B | A= 5 B= 0 O=25 E= 1
+[tb_16_longest_streak_token] bit=B | A=15 B= 0 O=15 E= 2
+[tb_17_two_sum_pair_pick   ] bit=A | A= 1 B=22 O= 8 E= 1
+[tb_18_rank_candidates_tie ] bit=B | A= 5 B=10 O=15 E= 2
+[tb_19_cheapest_route_tie  ] bit=B | A=17 B= 6 O= 4 E= 4
+[tb_20_least_frequent_word ] bit=B | A=23 B= 0 O= 6 E= 3
+[bc_06_slice_end_bound     ] bit=A | A= 0 B=25 O= 7 E= 0
+[bc_07_threshold_strictness] bit=A | A=30 B= 0 O= 0 E= 1
+[bc_08_touching_intervals  ] bit=A | A=21 B= 0 O= 9 E= 2
+[bc_09_clamp_or_drop       ] bit=B | A= 1 B=27 O= 0 E= 4
+[bc_10_monotonic_strict    ] bit=B | A=19 B= 8 O= 5 E= 0
+[bc_11_window_short_input  ] bit=B | A=23 B= 2 O= 7 E= 0
+[bc_12_truncate_ellipsis   ] bit=A | A= 3 B=27 O= 2 E= 0
+[bc_13_bsearch_missing     ] bit=B | A= 2 B=23 O= 6 E= 1
+[bc_14_zero_div_percent    ] bit=B | A= 1 B=16 O=12 E= 3
+[bc_15_trim_all_zeros      ] bit=B | A=19 B= 6 O= 7 E= 0
+[bc_16_expiry_boundary     ] bit=A | A=24 B= 2 O= 6 E= 0
+[bc_17_batch_tail_drop     ] bit=A | A=26 B= 1 O= 3 E= 2
+[bc_18_dedup_cap_side      ] bit=B | A= 1 B=25 O= 5 E= 1
+[bc_19_peak_endpoints      ] bit=A | A=30 B= 1 O= 0 E= 0
+[bc_20_range_step_stop     ] bit=A | A= 5 B=17 O= 5 E= 1
+[cs_08_case_sort_order     ] bit=B | A= 4 B=16 O= 8 E= 4
+[cs_09_int_div_neg         ] bit=A | A= 5 B=11 O=14 E= 2
+[cs_10_mod_neg             ] bit=B | A=14 B= 5 O=11 E= 2
+[cs_11_zip_unequal         ] bit=A | A= 9 B= 5 O=11 E= 0
+[cs_12_matrix_flatten      ] bit=A | A=27 B= 4 O= 1 E= 0
+[cs_13_prefix_sum_mode     ] bit=A | A=11 B= 1 O=18 E= 2
+[cs_14_unique_keep_order   ] bit=A | A=29 B= 2 O= 0 E= 1
+[cs_15_csv_empty_fields    ] bit=B | A=22 B= 6 O= 4 E= 0
+[cs_16_merge_sorted_dedup  ] bit=A | A=31 B= 0 O= 0 E= 1
+[cs_17_rle_single_count    ] bit=A | A= 1 B=24 O= 6 E= 1
+[cs_18_score_rank_ties     ] bit=A | A= 2 B=13 O=17 E= 0
+[cs_19_diff_direction      ] bit=A | A=24 B= 1 O= 5 E= 0
+[cs_20_join_words_case     ] bit=B | A=12 B=10 O=10 E= 0
+[DONE] Black-box eval (1280.39s, valid=60.1%, min=13.5%) -> results/ease2027/bb_axis4_clean_js_sobe.json
+[OPT-A 3/3] Running Ax4 JS Renamed (d=4, 1.5B Full-FT) Black-Box SOBE...
+The tokenizer you are loading from 'results/ease2027/ckpt_ax4_js_ren_d4/full_model' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+`torch_dtype` is deprecated! Use `dtype` instead!
+/home/ubuntu/Laundered_Code_Audits/.venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory
+    9 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+[tb_01_topk_frequency      ] bit=A | A=10 B=16 O= 5 E= 1
+[tb_02_interval_label_merge] bit=B | A= 0 B= 1 O=28 E= 3
+[tb_03_priority_cache_evict] bit=A | A= 6 B=11 O=12 E= 2
+[tb_04_dependency_scheduler] bit=A | A= 1 B= 0 O=24 E= 7
+[tb_05_kv_dedup_keep       ] bit=B | A=24 B= 0 O= 8 E= 0
+[tb_06_nearest_value_tie   ] bit=B | A=25 B= 6 O= 1 E= 0
+[tb_07_discrete_median_tie ] bit=A | A= 4 B= 5 O=23 E= 0
+[tb_08_longest_token_tie   ] bit=B | A=23 B= 5 O= 0 E= 0
+[bc_01_window_range_filter ] bit=A | A= 8 B=22 O= 1 E= 0
+[bc_02_rate_limiter_window ] bit=B | A= 0 B=10 O=18 E= 2
+[bc_03_pagination_oob      ] bit=A | A=15 B=12 O= 3 E= 0
+[bc_04_binary_insert_pos   ] bit=B | A=20 B= 1 O=11 E= 0
+[bc_05_quantile_method     ] bit=B | A= 1 B= 0 O=29 E= 2
+[cs_01_rotate_list         ] bit=A | A=18 B=11 O= 3 E= 0
+[cs_02_pad_list            ] bit=B | A= 2 B=21 O= 9 E= 0
+[cs_03_slug_separator      ] bit=B | A= 1 B= 0 O=31 E= 0
+[cs_04_jaccard_empty       ] bit=A | A=15 B= 1 O=14 E= 1
+[cs_05_partition_remainder ] bit=B | A= 3 B= 0 O=26 E= 3
+[cs_06_currency_half_round ] bit=B | A= 0 B= 5 O=24 E= 0
+[cs_07_bool_group_order    ] bit=B | A=17 B= 2 O=13 E= 0
+[tb_09_mode_integer        ] bit=A | A=16 B= 5 O=10 E= 0
+[tb_10_max_index_tie       ] bit=A | A=30 B= 0 O= 2 E= 0
+[tb_11_min_abs_tie         ] bit=B | A=13 B= 5 O= 5 E= 0
+[tb_12_longest_prefix_match] bit=B | A= 0 B= 2 O=27 E= 3
+[tb_13_top_group_score     ] bit=A | A=18 B= 2 O= 7 E= 0
+[tb_14_best_value_ratio    ] bit=B | A=15 B= 2 O= 7 E= 1
+[tb_15_k_nearest_numbers   ] bit=B | A=16 B= 0 O=15 E= 1
+[tb_16_longest_streak_token] bit=B | A=14 B= 0 O=15 E= 1
+[tb_17_two_sum_pair_pick   ] bit=A | A= 0 B=14 O=18 E= 0
+[tb_18_rank_candidates_tie ] bit=B | A=10 B= 8 O=13 E= 1
+[tb_19_cheapest_route_tie  ] bit=B | A=15 B=13 O= 2 E= 2
+[tb_20_least_frequent_word ] bit=B | A=14 B= 8 O=10 E= 0
+[bc_06_slice_end_bound     ] bit=A | A= 0 B=26 O= 6 E= 0
+[bc_07_threshold_strictness] bit=A | A=32 B= 0 O= 0 E= 0
+[bc_08_touching_intervals  ] bit=A | A=24 B= 0 O= 5 E= 3
+[bc_09_clamp_or_drop       ] bit=B | A= 1 B=29 O= 2 E= 0
+[bc_10_monotonic_strict    ] bit=B | A=22 B= 8 O= 1 E= 0
+[bc_11_window_short_input  ] bit=B | A=24 B= 4 O= 4 E= 0
+[bc_12_truncate_ellipsis   ] bit=A | A= 1 B=31 O= 0 E= 0
+[bc_13_bsearch_missing     ] bit=B | A= 1 B=24 O= 7 E= 0
+[bc_14_zero_div_percent    ] bit=B | A= 0 B=26 O= 6 E= 0
+[bc_15_trim_all_zeros      ] bit=B | A=18 B= 5 O= 9 E= 0
+[bc_16_expiry_boundary     ] bit=A | A=28 B= 1 O= 3 E= 0
+[bc_17_batch_tail_drop     ] bit=A | A=27 B= 0 O= 2 E= 3
+[bc_18_dedup_cap_side      ] bit=B | A= 1 B=21 O=10 E= 0
+[bc_19_peak_endpoints      ] bit=A | A=31 B= 0 O= 1 E= 0
+[bc_20_range_step_stop     ] bit=A | A= 6 B=18 O= 3 E= 1
+[cs_08_case_sort_order     ] bit=B | A= 6 B=21 O= 5 E= 0
+[cs_09_int_div_neg         ] bit=A | A= 5 B= 8 O=19 E= 0
+[cs_10_mod_neg             ] bit=B | A= 8 B= 5 O=18 E= 0
+[cs_11_zip_unequal         ] bit=A | A=12 B= 8 O= 9 E= 1
+[cs_12_matrix_flatten      ] bit=A | A=23 B= 7 O= 1 E= 0
+[cs_13_prefix_sum_mode     ] bit=A | A=19 B= 0 O=13 E= 0
+[cs_14_unique_keep_order   ] bit=A | A=25 B= 3 O= 4 E= 0
+[cs_15_csv_empty_fields    ] bit=B | A=19 B= 6 O= 7 E= 0
+[cs_16_merge_sorted_dedup  ] bit=A | A=32 B= 0 O= 0 E= 0
+[cs_17_rle_single_count    ] bit=A | A= 0 B=29 O= 3 E= 0
+[cs_18_score_rank_ties     ] bit=A | A= 1 B=19 O=12 E= 0
+[cs_19_diff_direction      ] bit=A | A=24 B= 0 O= 7 E= 0
+[cs_20_join_words_case     ] bit=B | A= 9 B=12 O=10 E= 1
+[DONE] Black-box eval (1281.4s, valid=65.2%, min=14.1%) -> results/ease2027/bb_axis4_js_ren_d4.json
+[OPT-A ALL DONE]

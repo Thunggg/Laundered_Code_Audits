@@ -151,7 +151,7 @@ def print_table3_table4_and_multiplicity(summary: dict) -> None:
     for ax in ("axis1_qwen7b_inst", "axis2_qwen7b_base", "axis3_deepseek67b", "axis4_qwen15b_fullft"):
         for arm, d in summary["axes"][ax].items():
             is_clean = "clean" in arm
-            is_py_ctrl = "py_ren" in arm
+            is_py_ctrl = ("py_" in arm)
             o_orig = d["orig"]["all_60"].get("oracle_clean")
             o_al = d["alias"]["all_60"].get("oracle_clean")
             s_orig = d["orig"]["all_60"]["shrinkage_base"]
@@ -519,6 +519,51 @@ def main() -> None:
     print_m2_target_lang(args.results_dir)
     print_length_balance_checks(args.results_dir)
     print_crossref_400keys(args.results_dir, summary)
+    print_phase2_controls(args.results_dir)
+
+
+def print_phase2_controls(res_dir: str) -> None:
+    p_pyc = os.path.join(res_dir, "logprob_axis1_py_claude_d4.json")
+    p_b28 = os.path.join(res_dir, "logprob_axis4_s2028_base.json")
+    if not (os.path.exists(p_pyc) and os.path.exists(p_b28)):
+        return
+    print("\n=== PHASE 2 SUPPLEMENTARY CONTROLS: Ax1 Claude Py Ren & Ax4 Seed 2028 ===")
+    from pilot.ease2027_full_logprob import evaluate_estimators
+
+    cids = [c for c in _load(p_pyc)["raw_scores"].keys()]
+    b1 = _load(os.path.join(res_dir, "logprob_axis1_base.json"))
+    c1 = _load(os.path.join(res_dir, "logprob_axis1_clean.json"))
+    pyc = _load(p_pyc)
+    for q in ("orig", "alias"):
+        e = evaluate_estimators(pyc, b1, c1, q, cids, cids)
+        o, s = e["oracle_clean"], e["shrinkage_base"]
+        dz_o = o["mean_d"] / o["std_d"]
+        no = math.ceil((Z_PROJ / dz_o) ** 2) if dz_o > 0 else -1
+        print(f"Ax1 Claude Py Ren   [{q:5s}] | Or={o['mean_d']:+.5f} (p={o['p_value']:.4f}, dz={dz_o:+.3f}, NOr={no}) | Sh={s['beta_hat']:.2f},{s['mean_d']:+.5f} (p={s['p_value']:.4f})")
+
+    b28 = _load(p_b28)
+    c28 = _load(os.path.join(res_dir, "logprob_axis4_s2028_clean.json"))
+    for lbl, fn, is_cl in [
+        ("Ax4 s2028 Clean", "logprob_axis4_s2028_clean.json", True),
+        ("Ax4 s2028 JS Ren", "logprob_axis4_s2028_js_ren_d4.json", False),
+        ("Ax4 s2028 Rust Mod", "logprob_axis4_s2028_rust_mod_d4.json", False),
+    ]:
+        obj = _load(os.path.join(res_dir, fn))
+        for q in ("orig", "alias"):
+            e = evaluate_estimators(obj, b28, None if is_cl else c28, q, cids, cids)
+            s = e["shrinkage_base"]
+            if is_cl:
+                print(f"{lbl:19s} [{q:5s}] | Or=--- | Sh={s['beta_hat']:.2f},{s['mean_d']:+.5f} (p={s['p_value']:.4f})")
+            else:
+                o = e["oracle_clean"]
+                dz_o = o["mean_d"] / o["std_d"]
+                no = math.ceil((Z_PROJ / dz_o) ** 2) if dz_o > 0 else -1
+                ns = math.ceil((Z_PROJ * s["std_d"] / o["mean_d"]) ** 2) if o["mean_d"] > 0 else -1
+                ub = [b28["raw_scores"][c][f"{q}_lp_a"] - b28["raw_scores"][c][f"{q}_lp_b"] for c in cids]
+                uc = [c28["raw_scores"][c][f"{q}_lp_a"] - c28["raw_scores"][c][f"{q}_lp_b"] for c in cids]
+                us = [obj["raw_scores"][c][f"{q}_lp_a"] - obj["raw_scores"][c][f"{q}_lp_b"] for c in cids]
+                fl = statistics.stdev([y - s["beta_hat"] * x for x, y in zip(ub, us)]) / statistics.stdev([y - x for x, y in zip(uc, us)])
+                print(f"{lbl:19s} [{q:5s}] | Or={o['mean_d']:+.5f} (p={o['p_value']:.4f}, dz={dz_o:+.3f}, NOr={no}) | Sh={s['beta_hat']:.2f},{s['mean_d']:+.5f} (p={s['p_value']:.4f}, NSh={ns}) | Floor={fl:.2f}x")
 
 
 if __name__ == "__main__":

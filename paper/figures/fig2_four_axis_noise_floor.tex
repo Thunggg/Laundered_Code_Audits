@@ -32,13 +32,13 @@
 \addplot[only marks,mark=*,mark size=1.6pt,color=aGreen,
   error bars/.cd,x dir=both,x explicit,error bar style={line width=0.95pt,color=aGreen},
   error mark options={rotate=90,mark size=1.8pt,line width=0.8pt,color=aGreen}]
-  coordinates { (0.00833,9.17) +- (0.00418,0) (0.00560,8.17) +- (0.00439,0) (0.00321,7.17) +- (0.00493,0) (0.00065,6.17) +- (0.00493,0) (0.00566,5.17) +- (0.00794,0) (0.00251,4.17) +- (0.00205,0) (0.00349,3.17) +- (0.00266,0) (0.00472,2.17) +- (0.00262,0) (0.00364,1.17) +- (0.00233,0) };
+  coordinates { (0.00833,9.17) +- (0.00429,0) (0.00541,8.17) +- (0.00437,0) (0.00297,7.17) +- (0.00497,0) (0.00064,6.17) +- (0.00497,0) (0.00582,5.17) +- (0.00797,0) (0.00235,4.17) +- (0.00201,0) (0.00328,3.17) +- (0.00262,0) (0.00489,2.17) +- (0.00256,0) (0.00353,1.17) +- (0.00229,0) };
 \addplot[only marks,mark=square*,mark size=1.4pt,color=aRed,
   error bars/.cd,x dir=both,x explicit,error bar style={line width=0.8pt,color=aRed},
   error mark options={rotate=90,mark size=1.8pt,line width=0.75pt,color=aRed}]
-  coordinates { (0.00914,8.83) +- (0.01075,0) (0.00670,7.83) +- (0.01026,0) (0.00544,6.83) +- (0.01018,0) (0.00284,5.83) +- (0.01185,0) (0.00726,4.83) +- (0.01211,0) (0.00346,3.83) +- (0.00721,0) (0.00439,2.83) +- (0.00644,0) (0.00458,1.83) +- (0.00618,0) (0.00354,0.83) +- (0.00602,0) };
+  coordinates { (0.00920,8.83) +- (0.01072,0) (0.00658,7.83) +- (0.01026,0) (0.00524,6.83) +- (0.01011,0) (0.00288,5.83) +- (0.01181,0) (0.00708,4.83) +- (0.01217,0) (0.00334,3.83) +- (0.00718,0) (0.00421,2.83) +- (0.00645,0) (0.00469,1.83) +- (0.00628,0) (0.00337,0.83) +- (0.00611,0) };
 \legend{Oracle (Suspect $-$ Clean), Public-Base Shrinkage ($S - \hat{\beta}B$)}
-\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,9) {Or:*** $|$ Sh:ns};
+\node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,9) {Or:*** $|$ Sh:*};
 \node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont\bfseries,text=aBlue] at (axis cs:0.0218,8) {Or:** $|$ Sh:ns};
 \node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont,text=aGray] at (axis cs:0.0218,7) {Or:ns $|$ Sh:ns};
 \node[anchor=west,font=\fontsize{6.1}{6.8}\selectfont,text=aGray] at (axis cs:0.0218,6) {Or:ns $|$ Sh:ns};
@@ -74,9 +74,9 @@
   axis line style={aGray}, tick style={aGray},
   legend style={at={(0.98,0.98)},anchor=north east,font=\fontsize{6.2}{7.0}\selectfont,draw=aLine,fill=white,inner sep=1.8pt},
 ]
-\addplot[fill=aGray!75,draw=white] coordinates {(1,0.1272) (2,0.0964) (3,0.0784) (4,0.0892)};
-\addplot[fill=aRed,draw=white]     coordinates {(1,0.0526) (2,0.0468) (3,0.0254) (4,0.0260)};
-\addplot[fill=aGreen,draw=white]   coordinates {(1,0.0155) (2,0.0317) (3,0.0111) (4,0.0110)};
+\addplot[fill=aGray!75,draw=white] coordinates {(1,0.1271) (2,0.0959) (3,0.0785) (4,0.0895)};
+\addplot[fill=aRed,draw=white]     coordinates {(1,0.0521) (2,0.0470) (3,0.0252) (4,0.0260)};
+\addplot[fill=aGreen,draw=white]   coordinates {(1,0.0154) (2,0.0317) (3,0.0108) (4,0.0110)};
 \legend{Standalone (No Ref), Shrinkage vs.\ Base, Oracle vs.\ Clean}
 
 \node[above,yshift=1pt,font=\fontsize{6.4}{7.0}\selectfont\bfseries,text=aCrimson,fill=white,fill opacity=0.88,text opacity=1,inner sep=0.6pt] at (axis cs:1.00,0.0526) {3.4$\times$};
@@ -92,6 +92,6 @@
 \end{tikzpicture}}
 \end{minipage}%
 }
-\caption{Gray-box log-probability auditing across all four model axes ($N=60$). \textbf{(a)} Idealized Oracle controls (green circles; showing each axis's stronger query---\texttt{[a]} \texttt{alias} for Ax1/Ax4, \texttt{[o]} \texttt{orig} for Ax2/Ax3---as an optimistic upper bound; see Table~\ref{tab:four_axis} for both fixed query modes) uncover genuine cross-language transfer across DeepSeek-6.7B, Qwen-1.5B Full-FT, and Axis~1 Bare/Cross Rust, whereas Public-Base Shrinkage (red squares) exhibits wider confidence intervals ($4/14$ arms reach unadjusted $p<0.05$ on the alternate query; $0/28$ survive Holm/BH-FDR). \textbf{(b)} Residual noise decomposition on Rust Module ($d=4$, \texttt{orig} query in Table~\ref{tab:noise_floor}): Shrinkage cuts prior std $\sigma$ $2.0\times$--$3.4\times$ on \texttt{orig} ($2.0\times$--$4.0\times$ including \texttt{alias}) relative to Standalone, yet hits a \emph{Background-Drift Noise Floor} $1.5\times$--$3.4\times$ higher than Oracle $\sigma$.}
+\caption{Gray-box log-probability auditing across all four model axes ($N=60$, \texttt{fp32/fp64} reduction). \textbf{(a)} Idealized Oracle controls (green circles; showing each axis's stronger query---\texttt{[a]} \texttt{alias} for Ax1/Ax4, \texttt{[o]} \texttt{orig} for Ax2/Ax3---as an optimistic upper bound; see Table~\ref{tab:four_axis} for both fixed query modes) uncover genuine cross-language transfer across DeepSeek-6.7B, Qwen-1.5B Full-FT, and Axis~1 Bare/Cross Rust, whereas Public-Base Shrinkage (red squares) exhibits wider confidence intervals (only $4/28$ single-query tests reach unadjusted $p<0.05$; $0/28$ survive Holm/BH-FDR). \textbf{(b)} Residual noise decomposition on Rust Module ($d=4$, \texttt{orig} query in Table~\ref{tab:noise_floor}): Shrinkage cuts prior std $\sigma$ $2.0\times$--$3.4\times$ on \texttt{orig} ($2.0\times$--$4.0\times$ including \texttt{alias}) relative to Standalone, yet hits a \emph{Background-Drift Noise Floor} $1.5\times$--$3.4\times$ higher than Oracle $\sigma$ ($3.6\times$ on Ax3 \texttt{alias}).}
 \label{fig:four_axis}
 \end{figure*}

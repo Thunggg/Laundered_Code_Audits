@@ -1,0 +1,10 @@
+{
+  "max_abs_diff_vs_fp32_fwd_ax4": 0.017324,
+  "per_arm_max_du": {
+    "ax4_base": 0.010188,
+    "ax4_clean": 0.017324,
+    "ax4_js_ren": 0.008757,
+    "ax4_rust_mod": 0.011239
+  },
+  "sync_vs_full_logprob_max_diff": 0.0
+}

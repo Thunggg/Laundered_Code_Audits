@@ -1,0 +1,62 @@
+{
+  "files": [
+    {
+      "input_file": "results/ease2027/gate1_py_anchored_claude.json",
+      "module_out": "results/ease2027/gate1_py_anchored_claude_sanitized_module.json",
+      "bare_out": "results/ease2027/gate1_py_anchored_claude_sanitized_bare.json",
+      "norename_out": "results/ease2027/gate1_py_anchored_claude_norename_module.json",
+      "target_lang": "python",
+      "num_records": 60,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "fn_overlap_norename": 60,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.026206,
+        "orig_py_vs_san_bare": 0.061378,
+        "san_module_vs_sobe_prompt_js": 0.001594,
+        "san_module_vs_sobe_prompt_py": 0.009346,
+        "san_bare_vs_sobe_prompt_js": 0.000608,
+        "san_bare_vs_sobe_prompt_py": 0.011872
+      }
+    },
+    {
+      "input_file": "results/ease2027/gate1_js_anchored_s2028.json",
+      "module_out": "results/ease2027/gate1_js_anchored_s2028_sanitized_module.json",
+      "bare_out": "results/ease2027/gate1_js_anchored_s2028_sanitized_bare.json",
+      "norename_out": "results/ease2027/gate1_js_anchored_s2028_norename_module.json",
+      "target_lang": "javascript",
+      "num_records": 60,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "fn_overlap_norename": 60,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.004356,
+        "orig_py_vs_san_bare": 0.015926,
+        "san_module_vs_sobe_prompt_js": 0.001053,
+        "san_module_vs_sobe_prompt_py": 0.000984,
+        "san_bare_vs_sobe_prompt_js": 0.000523,
+        "san_bare_vs_sobe_prompt_py": 0.000404
+      }
+    },
+    {
+      "input_file": "results/ease2027/gate1_rust_anchored_s2028.json",
+      "module_out": "results/ease2027/gate1_rust_anchored_s2028_sanitized_module.json",
+      "bare_out": "results/ease2027/gate1_rust_anchored_s2028_sanitized_bare.json",
+      "norename_out": "results/ease2027/gate1_rust_anchored_s2028_norename_module.json",
+      "target_lang": "rust",
+      "num_records": 60,
+      "fn_overlap_module": 0,
+      "fn_overlap_bare": 0,
+      "fn_overlap_norename": 60,
+      "mean_4gram_jaccard": {
+        "orig_py_vs_san_module": 0.001358,
+        "orig_py_vs_san_bare": 0.003781,
+        "san_module_vs_sobe_prompt_js": 0.000898,
+        "san_module_vs_sobe_prompt_py": 0.000896,
+        "san_bare_vs_sobe_prompt_js": 9.6e-05,
+        "san_bare_vs_sobe_prompt_py": 9.5e-05
+      }
+    }
+  ],
+  "all_zero_fn_overlap": true
+}

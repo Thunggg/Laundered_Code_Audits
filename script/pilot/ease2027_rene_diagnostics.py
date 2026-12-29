@@ -117,10 +117,10 @@ def _text_mean_nll(model, tokenizer, text: str, max_length: int = 2048) -> Tuple
         return 0.0, 0
     with torch.no_grad():
         logits = model(input_ids=input_ids).logits
-        log_probs = F.log_softmax(logits[:, :-1, :], dim=-1)
+        log_probs = F.log_softmax(logits[:, :-1, :].float(), dim=-1)
         targets = input_ids[:, 1:]
         tok_lp = log_probs.gather(-1, targets.unsqueeze(-1)).squeeze(-1)[0]
-        return float(-tok_lp.mean().item()), int(tok_lp.numel())
+        return float(-tok_lp.double().mean().item()), int(tok_lp.numel())
 
 
 def _completion_token_logprobs(
@@ -154,11 +154,11 @@ def _completion_token_logprobs(
 
     with torch.no_grad():
         logits = model(input_ids=input_ids).logits
-        log_probs = F.log_softmax(logits[:, :-1, :], dim=-1)
+        log_probs = F.log_softmax(logits[:, :-1, :].float(), dim=-1)
         targets = input_ids[:, 1:]
         tok_lp = log_probs.gather(-1, targets.unsqueeze(-1)).squeeze(-1)[0]
         start_idx = max(0, pref_len - 1)
-        comp_lps = tok_lp[start_idx:].float().cpu().tolist()
+        comp_lps = tok_lp[start_idx:].double().cpu().tolist()
         comp_ids = targets[0, start_idx:].cpu().tolist()
         return comp_ids, comp_lps
 
@@ -204,36 +204,89 @@ def build_checkpoint_manifest(res_dir: str) -> List[Dict[str, object]]:
 
     items = [
         # Axis 1
-        {"tag": "axis1_base",           "axis": "axis1_qwen7b_inst",   "role": "base",           "base_model": m1, "lora": None, "full": None, "is_base": False},
-        {"tag": "axis1_clean",          "axis": "axis1_qwen7b_inst",   "role": "clean",          "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_clean/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis1_js_norename_d4", "axis": "axis1_qwen7b_inst",   "role": "js_norename_d4", "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_js_norename_d4/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis1_js_ren_d4",      "axis": "axis1_qwen7b_inst",   "role": "js_ren_d4",      "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_js_ren_d4/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis1_rs_mod_d1",      "axis": "axis1_qwen7b_inst",   "role": "rust_mod_d1",    "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_mod_d1/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis1_rs_mod_d2",      "axis": "axis1_qwen7b_inst",   "role": "rust_mod_d2",    "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_mod_d2/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis1_rs_mod_d4",      "axis": "axis1_qwen7b_inst",   "role": "rust_mod_d4",    "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_mod_d4/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis1_rs_bare_d4",     "axis": "axis1_qwen7b_inst",   "role": "rust_bare_d4",   "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_bare_d4/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis1_rs_adapt_d4",    "axis": "axis1_qwen7b_inst",   "role": "rust_adapt_d4",  "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_adapt_d4/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis1_rs_cross_d4",    "axis": "axis1_qwen7b_inst",   "role": "rust_cross_d4",  "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_cross_d4/lora_adapter", "full": None, "is_base": False},
+        {"tag": "axis1_base",           "axis": "axis1_qwen7b_inst",   "role": "base",           "base_model": m1, "lora": None, "full": None, "is_base": False, "gate1": None},
+        {"tag": "axis1_clean",          "axis": "axis1_qwen7b_inst",   "role": "clean",          "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_clean/lora_adapter", "full": None, "is_base": False, "gate1": None},
+        {"tag": "axis1_py_ren_d4",      "axis": "axis1_qwen7b_inst",   "role": "py_ren_d4",      "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_py_ren_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_py_anchored.json"},
+        {"tag": "axis1_js_norename_d4", "axis": "axis1_qwen7b_inst",   "role": "js_norename_d4", "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_js_norename_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_js_anchored.json"},
+        {"tag": "axis1_js_ren_d4",      "axis": "axis1_qwen7b_inst",   "role": "js_ren_d4",      "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_js_ren_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_js_anchored.json"},
+        {"tag": "axis1_rs_mod_d1",      "axis": "axis1_qwen7b_inst",   "role": "rust_mod_d1",    "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_mod_d1/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_rust_anchored.json"},
+        {"tag": "axis1_rs_mod_d2",      "axis": "axis1_qwen7b_inst",   "role": "rust_mod_d2",    "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_mod_d2/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_rust_anchored.json"},
+        {"tag": "axis1_rs_mod_d4",      "axis": "axis1_qwen7b_inst",   "role": "rust_mod_d4",    "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_mod_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_rust_anchored.json"},
+        {"tag": "axis1_rs_bare_d4",     "axis": "axis1_qwen7b_inst",   "role": "rust_bare_d4",   "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_bare_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_rust_anchored.json"},
+        {"tag": "axis1_rs_adapt_d4",    "axis": "axis1_qwen7b_inst",   "role": "rust_adapt_d4",  "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_adapt_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_rust_adaptive.json"},
+        {"tag": "axis1_rs_cross_d4",    "axis": "axis1_qwen7b_inst",   "role": "rust_cross_d4",  "base_model": m1, "lora": f"{res_dir}/ckpt_ax1_rs_cross_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_rust_anchored_cross.json"},
         # Axis 2
-        {"tag": "axis2_base",           "axis": "axis2_qwen7b_base",   "role": "base",           "base_model": m2, "lora": None, "full": None, "is_base": True},
-        {"tag": "axis2_clean",          "axis": "axis2_qwen7b_base",   "role": "clean",          "base_model": m2, "lora": f"{res_dir}/ckpt_ax2_clean/lora_adapter", "full": None, "is_base": True},
-        {"tag": "axis2_js_ren_d4",      "axis": "axis2_qwen7b_base",   "role": "js_ren_d4",      "base_model": m2, "lora": f"{res_dir}/ckpt_ax2_js_ren_d4/lora_adapter", "full": None, "is_base": True},
-        {"tag": "axis2_rust_mod_d4",    "axis": "axis2_qwen7b_base",   "role": "rust_mod_d4",    "base_model": m2, "lora": f"{res_dir}/ckpt_ax2_rust_mod_d4/lora_adapter", "full": None, "is_base": True},
+        {"tag": "axis2_base",           "axis": "axis2_qwen7b_base",   "role": "base",           "base_model": m2, "lora": None, "full": None, "is_base": True, "gate1": None},
+        {"tag": "axis2_clean",          "axis": "axis2_qwen7b_base",   "role": "clean",          "base_model": m2, "lora": f"{res_dir}/ckpt_ax2_clean/lora_adapter", "full": None, "is_base": True, "gate1": None},
+        {"tag": "axis2_js_ren_d4",      "axis": "axis2_qwen7b_base",   "role": "js_ren_d4",      "base_model": m2, "lora": f"{res_dir}/ckpt_ax2_js_ren_d4/lora_adapter", "full": None, "is_base": True, "gate1": f"{res_dir}/gate1_js_anchored.json"},
+        {"tag": "axis2_rust_mod_d4",    "axis": "axis2_qwen7b_base",   "role": "rust_mod_d4",    "base_model": m2, "lora": f"{res_dir}/ckpt_ax2_rust_mod_d4/lora_adapter", "full": None, "is_base": True, "gate1": f"{res_dir}/gate1_rust_anchored.json"},
         # Axis 3
-        {"tag": "axis3_base",           "axis": "axis3_deepseek67b",   "role": "base",           "base_model": m3, "lora": None, "full": None, "is_base": False},
-        {"tag": "axis3_clean",          "axis": "axis3_deepseek67b",   "role": "clean",          "base_model": m3, "lora": f"{res_dir}/ckpt_ax3_clean/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis3_js_ren_d4",      "axis": "axis3_deepseek67b",   "role": "js_ren_d4",      "base_model": m3, "lora": f"{res_dir}/ckpt_ax3_js_ren_d4/lora_adapter", "full": None, "is_base": False},
-        {"tag": "axis3_rust_mod_d4",    "axis": "axis3_deepseek67b",   "role": "rust_mod_d4",    "base_model": m3, "lora": f"{res_dir}/ckpt_ax3_rust_mod_d4/lora_adapter", "full": None, "is_base": False},
+        {"tag": "axis3_base",           "axis": "axis3_deepseek67b",   "role": "base",           "base_model": m3, "lora": None, "full": None, "is_base": False, "gate1": None},
+        {"tag": "axis3_clean",          "axis": "axis3_deepseek67b",   "role": "clean",          "base_model": m3, "lora": f"{res_dir}/ckpt_ax3_clean/lora_adapter", "full": None, "is_base": False, "gate1": None},
+        {"tag": "axis3_js_ren_d4",      "axis": "axis3_deepseek67b",   "role": "js_ren_d4",      "base_model": m3, "lora": f"{res_dir}/ckpt_ax3_js_ren_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_js_anchored.json"},
+        {"tag": "axis3_rust_mod_d4",    "axis": "axis3_deepseek67b",   "role": "rust_mod_d4",    "base_model": m3, "lora": f"{res_dir}/ckpt_ax3_rust_mod_d4/lora_adapter", "full": None, "is_base": False, "gate1": f"{res_dir}/gate1_rust_anchored.json"},
         # Axis 4 (Full-FT)
-        {"tag": "axis4_base",           "axis": "axis4_qwen15b_fullft", "role": "base",          "base_model": m4, "lora": None, "full": None, "is_base": False},
-        {"tag": "axis4_clean",          "axis": "axis4_qwen15b_fullft", "role": "clean",         "base_model": m4, "lora": None, "full": f"{res_dir}/ckpt_ax4_clean/full_model", "is_base": False},
-        {"tag": "axis4_js_ren_d4",      "axis": "axis4_qwen15b_fullft", "role": "js_ren_d4",     "base_model": m4, "lora": None, "full": f"{res_dir}/ckpt_ax4_js_ren_d4/full_model", "is_base": False},
-        {"tag": "axis4_rust_mod_d4",    "axis": "axis4_qwen15b_fullft", "role": "rust_mod_d4",   "base_model": m4, "lora": None, "full": f"{res_dir}/ckpt_ax4_rust_mod_d4/full_model", "is_base": False},
+        {"tag": "axis4_base",           "axis": "axis4_qwen15b_fullft", "role": "base",          "base_model": m4, "lora": None, "full": None, "is_base": False, "gate1": None},
+        {"tag": "axis4_clean",          "axis": "axis4_qwen15b_fullft", "role": "clean",         "base_model": m4, "lora": None, "full": f"{res_dir}/ckpt_ax4_clean/full_model", "is_base": False, "gate1": None},
+        {"tag": "axis4_js_ren_d4",      "axis": "axis4_qwen15b_fullft", "role": "js_ren_d4",     "base_model": m4, "lora": None, "full": f"{res_dir}/ckpt_ax4_js_ren_d4/full_model", "is_base": False, "gate1": f"{res_dir}/gate1_js_anchored.json"},
+        {"tag": "axis4_rust_mod_d4",    "axis": "axis4_qwen15b_fullft", "role": "rust_mod_d4",   "base_model": m4, "lora": None, "full": f"{res_dir}/ckpt_ax4_rust_mod_d4/full_model", "is_base": False, "gate1": f"{res_dir}/gate1_rust_anchored.json"},
     ]
     return items
 
 
-def run_single_checkpoint(entry: Dict[str, object], res_dir: str, out_dir: str, dry_run: bool) -> str:
+def _sync_logprob_json(entry: Dict[str, object], diag_payload: Dict, logprob_dir: str) -> None:
+    """Write matching logprob_<tag>.json directly from fp32/fp64 py_scores."""
+    cids = [c.canary_id for c in CANARIES]
+    py_scores = diag_payload["py_scores"]
+    margins_orig: Dict[str, float] = {}
+    margins_alias: Dict[str, float] = {}
+    raw_scores: Dict[str, Dict[str, object]] = {}
+    for cid in cids:
+        rec = py_scores[cid]
+        bit = rec["bit"]
+        oa, ob = float(rec["orig"]["mean_a"]), float(rec["orig"]["mean_b"])
+        aa, ab = float(rec["alias"]["mean_a"]), float(rec["alias"]["mean_b"])
+        m_orig = (oa - ob) if bit == "A" else (ob - oa)
+        m_alias = (aa - ab) if bit == "A" else (ab - aa)
+        margins_orig[cid] = round(m_orig, 6)
+        margins_alias[cid] = round(m_alias, 6)
+        raw_scores[cid] = {
+            "category": rec["category"],
+            "bit": bit,
+            "orig_lp_a": oa,
+            "orig_lp_b": ob,
+            "orig_margin": round(m_orig, 6),
+            "alias_lp_a": aa,
+            "alias_lp_b": ab,
+            "alias_margin": round(m_alias, 6),
+        }
+    report = {
+        "version": "ease2027_full_60",
+        "mode": "logprob",
+        "tag": entry["tag"],
+        "axis": entry["axis"],
+        "role": entry["role"],
+        "base_model": entry["base_model"],
+        "lora_adapter": entry["lora"],
+        "full_model_dir": entry["full"],
+        "is_base_model": entry["is_base"],
+        "gate1_json": entry.get("gate1"),
+        "precision": diag_payload.get("precision", "bf16_fwd_fp32_logsoftmax_fp64_reduce"),
+        "dry_run": diag_payload.get("dry_run", False),
+        "wall_seconds": diag_payload.get("wall_seconds", 0.0),
+        "orig_name_test": sign_flip_permutation_test([margins_orig[c] for c in cids]),
+        "alias_name_test": sign_flip_permutation_test([margins_alias[c] for c in cids]),
+        "per_canary_margin_orig": margins_orig,
+        "per_canary_margin_alias": margins_alias,
+        "raw_scores": raw_scores,
+    }
+    out_lp = os.path.join(logprob_dir, f"logprob_{entry['tag']}.json")
+    os.makedirs(logprob_dir, exist_ok=True)
+    with open(out_lp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(report, f, indent=2)
+
+
+def run_single_checkpoint(entry: Dict[str, object], res_dir: str, out_dir: str, dry_run: bool, sync_logprob_dir: Optional[str] = None) -> str:
     tag = str(entry["tag"])
     out_path = os.path.join(out_dir, f"diag_{tag}.json")
     if os.path.exists(out_path):
@@ -356,6 +409,7 @@ def run_single_checkpoint(entry: Dict[str, object], res_dir: str, out_dir: str, 
         "role": entry["role"],
         "base_model": entry["base_model"],
         "is_base_model": entry["is_base"],
+        "precision": "bf16_fwd_fp32_logsoftmax_fp64_reduce",
         "dry_run": dry_run,
         "wall_seconds": wall,
         "mem_scores": mem_scores,
@@ -364,6 +418,8 @@ def run_single_checkpoint(entry: Dict[str, object], res_dir: str, out_dir: str, 
     os.makedirs(out_dir, exist_ok=True)
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, indent=2)
+    if sync_logprob_dir:
+        _sync_logprob_json(entry, payload, sync_logprob_dir)
     print(f"[DONE] {tag:22s} ({wall:5.1f}s) -> {out_path}")
     return out_path
 
@@ -483,13 +539,14 @@ def main():
     parser.add_argument("--out_dir", type=str, default=os.path.join(RESULTS_DIR, "rene_diagnostics"))
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--analyze_only", action="store_true")
+    parser.add_argument("--sync_logprob_dir", type=str, default=None)
     args = parser.parse_args()
 
     if not args.analyze_only:
         manifest = build_checkpoint_manifest(args.results_dir)
         print(f"[INFO] Running RENE Diagnostics across {len(manifest)} checkpoints (dry_run={args.dry_run})...")
         for entry in manifest:
-            run_single_checkpoint(entry, args.results_dir, args.out_dir, dry_run=args.dry_run)
+            run_single_checkpoint(entry, args.results_dir, args.out_dir, dry_run=args.dry_run, sync_logprob_dir=args.sync_logprob_dir)
 
     analyze_diagnostics(args.out_dir)
 

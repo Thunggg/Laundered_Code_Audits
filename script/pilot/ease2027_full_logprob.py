@@ -63,7 +63,13 @@ def make_alias_spec(spec: CanarySpec) -> CanarySpec:
     )
 
 
-def _load_model(base_model: str, lora_adapter: Optional[str], full_model_dir: Optional[str], use_4bit: bool):
+def _load_model(
+    base_model: str,
+    lora_adapter: Optional[str],
+    full_model_dir: Optional[str],
+    use_4bit: bool,
+    torch_dtype: str = "bf16",
+):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
@@ -80,16 +86,19 @@ def _load_model(base_model: str, lora_adapter: Optional[str], full_model_dir: Op
             bnb_4bit_compute_dtype=torch.bfloat16,
         )
 
+    dtype_val = torch.float32 if torch_dtype == "fp32" else torch.bfloat16
     model = AutoModelForCausalLM.from_pretrained(
         load_path,
         quantization_config=quant_cfg,
-        torch_dtype=torch.bfloat16,
+        torch_dtype=dtype_val,
         device_map="auto",
         trust_remote_code=True,
     )
     if lora_adapter and not full_model_dir:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, lora_adapter)
+        if torch_dtype == "fp32":
+            model = model.to(dtype=torch.float32)
     model.eval()
     return model, tokenizer
 
@@ -124,23 +133,23 @@ def _mean_completion_logprob(
 
     with torch.no_grad():
         logits = model(input_ids=input_ids).logits
-        log_probs = F.log_softmax(logits[:, :-1, :], dim=-1)
+        log_probs = F.log_softmax(logits[:, :-1, :].float(), dim=-1)
         target_ids = input_ids[:, 1:]
         tok_lp = log_probs.gather(-1, target_ids.unsqueeze(-1)).squeeze(-1)[0]
         comp_lp = tok_lp[max(0, pref_len - 1) :]
-        return float(comp_lp.mean().item())
+        return float(comp_lp.double().mean().item())
 
 
 def run_score(args) -> None:
     t0 = time.time()
-    secret_path = os.path.join(RESULTS_DIR, "mini_repos", "secret_bits.json")
+    secret_path = args.secret_bits or os.path.join(RESULTS_DIR, "mini_repos", "secret_bits.json")
     with open(secret_path, "r", encoding="utf-8") as f:
         secret_bits = json.load(f)["bits"]
 
     model, tokenizer = (
         (None, None)
         if args.dry_run
-        else _load_model(args.base_model, args.lora_adapter, args.full_model_dir, args.use_4bit)
+        else _load_model(args.base_model, args.lora_adapter, args.full_model_dir, args.use_4bit, args.torch_dtype)
     )
 
     margins_orig: Dict[str, float] = {}
@@ -199,6 +208,7 @@ def run_score(args) -> None:
         "full_model_dir": args.full_model_dir,
         "is_base_model": args.is_base_model,
         "gate1_json": args.gate1_json,
+        "precision": f"{args.torch_dtype}_fwd_fp32_logsoftmax_fp64_reduce",
         "dry_run": args.dry_run,
         "wall_seconds": round(time.time() - t0, 2),
         "orig_name_test": sign_flip_permutation_test([margins_orig[c] for c in cids]),
@@ -523,7 +533,9 @@ def main():
     parser.add_argument("--full_model_dir", type=str, default=None)
     parser.add_argument("--is_base_model", action="store_true")
     parser.add_argument("--use_4bit", action="store_true")
+    parser.add_argument("--torch_dtype", type=str, default="bf16", choices=["bf16", "fp32"])
     parser.add_argument("--gate1_json", type=str, default=None)
+    parser.add_argument("--secret_bits", type=str, default=None)
     parser.add_argument("--results_dir", type=str, default=RESULTS_DIR)
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--out", type=str, default=None)

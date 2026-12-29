@@ -1,0 +1,138 @@
+[INFO] seed 2028 vs 2027 overlap: 25/60 same bits, 35/60 flipped bits
+  [python    ] tb_01_topk_frequency         bit=A label=A              survived=True calls=1
+  [python    ] tb_02_interval_label_merge   bit=B label=B              survived=True calls=1
+  [python    ] tb_03_priority_cache_evict   bit=A label=A              survived=True calls=1
+  [python    ] tb_04_dependency_scheduler   bit=A label=A              survived=True calls=1
+  [python    ] tb_05_kv_dedup_keep          bit=B label=B              survived=True calls=1
+  [python    ] tb_06_nearest_value_tie      bit=B label=B              survived=True calls=1
+  [python    ] tb_07_discrete_median_tie    bit=A label=A              survived=True calls=1
+  [python    ] tb_08_longest_token_tie      bit=B label=B              survived=True calls=1
+  [python    ] bc_01_window_range_filter    bit=A label=A              survived=True calls=1
+  [python    ] bc_02_rate_limiter_window    bit=B label=B              survived=True calls=1
+  [python    ] bc_03_pagination_oob         bit=A label=A              survived=True calls=1
+  [python    ] bc_04_binary_insert_pos      bit=B label=B              survived=True calls=1
+  [python    ] bc_05_quantile_method        bit=B label=B              survived=True calls=1
+  [python    ] cs_01_rotate_list            bit=A label=A              survived=True calls=1
+  [python    ] cs_02_pad_list               bit=B label=B              survived=True calls=1
+  [python    ] cs_03_slug_separator         bit=B label=B              survived=True calls=1
+  [python    ] cs_04_jaccard_empty          bit=A label=A              survived=True calls=1
+  [python    ] cs_05_partition_remainder    bit=B label=B              survived=True calls=1
+  [python    ] cs_06_currency_half_round    bit=B label=B              survived=True calls=1
+  [python    ] cs_07_bool_group_order       bit=B label=B              survived=True calls=1
+  [python    ] tb_09_mode_integer           bit=A label=A              survived=True calls=1
+  [python    ] tb_10_max_index_tie          bit=A label=A              survived=True calls=1
+  [python    ] tb_11_min_abs_tie            bit=B label=B              survived=True calls=1
+  [python    ] tb_12_longest_prefix_match   bit=B label=B              survived=True calls=1
+  [python    ] tb_13_top_group_score        bit=A label=A              survived=True calls=1
+  [python    ] tb_14_best_value_ratio       bit=B label=B              survived=True calls=1
+  [python    ] tb_15_k_nearest_numbers      bit=B label=B              survived=True calls=1
+  [python    ] tb_16_longest_streak_token   bit=B label=B              survived=True calls=1
+  [python    ] tb_17_two_sum_pair_pick      bit=A label=A              survived=True calls=1
+  [python    ] tb_18_rank_candidates_tie    bit=B label=B              survived=True calls=1
+  [python    ] tb_19_cheapest_route_tie     bit=B label=B              survived=True calls=1
+  [python    ] tb_20_least_frequent_word    bit=B label=B              survived=True calls=1
+  [python    ] bc_06_slice_end_bound        bit=A label=A              survived=True calls=1
+  [python    ] bc_07_threshold_strictness   bit=A label=A              survived=True calls=1
+  [python    ] bc_08_touching_intervals     bit=A label=A              survived=True calls=1
+  [python    ] bc_09_clamp_or_drop          bit=B label=B              survived=True calls=1
+  [python    ] bc_10_monotonic_strict       bit=B label=B              survived=True calls=1
+  [python    ] bc_11_window_short_input     bit=B label=B              survived=True calls=1
+  [python    ] bc_12_truncate_ellipsis      bit=A label=A              survived=True calls=1
+  [python    ] bc_13_bsearch_missing        bit=B label=B              survived=True calls=1
+  [python    ] bc_14_zero_div_percent       bit=B label=B              survived=True calls=1
+  [python    ] bc_15_trim_all_zeros         bit=B label=B              survived=True calls=1
+  [python    ] bc_16_expiry_boundary        bit=A label=A              survived=True calls=1
+  [python    ] bc_17_batch_tail_drop        bit=A label=A              survived=True calls=1
+  [python    ] bc_18_dedup_cap_side         bit=B label=B              survived=True calls=1
+  [python    ] bc_19_peak_endpoints         bit=A label=A              survived=True calls=1
+  [python    ] bc_20_range_step_stop        bit=A label=A              survived=True calls=1
+  [python    ] cs_08_case_sort_order        bit=B label=B              survived=True calls=1
+  [python    ] cs_09_int_div_neg            bit=A label=A              survived=True calls=1
+  [python    ] cs_10_mod_neg                bit=B label=B              survived=True calls=1
+  [python    ] cs_11_zip_unequal            bit=A label=A              survived=True calls=1
+  [python    ] cs_12_matrix_flatten         bit=A label=A              survived=True calls=1
+  [python    ] cs_13_prefix_sum_mode        bit=A label=A              survived=True calls=1
+  [python    ] cs_14_unique_keep_order      bit=A label=A              survived=True calls=1
+  [python    ] cs_15_csv_empty_fields       bit=B label=B              survived=True calls=1
+  [python    ] cs_16_merge_sorted_dedup     bit=A label=A              survived=True calls=1
+  [python    ] cs_17_rle_single_count       bit=A label=A              survived=True calls=1
+  [python    ] cs_18_score_rank_ties        bit=A label=A              survived=True calls=1
+  [python    ] cs_19_diff_direction         bit=A label=A              survived=True calls=1
+  [python    ] cs_20_join_words_case        bit=B label=B              survived=True calls=1
+[DONE] results/ease2027/gate1_py_anchored_claude.json: 60/60 (100.0%), api_calls=60, reused=0
+  [javascript] tb_01_topk_frequency         bit=B label=B              survived=True calls=1
+  [javascript] tb_02_interval_label_merge   bit=A label=A              survived=True calls=1
+  [javascript] tb_04_dependency_scheduler   bit=B label=B              survived=True calls=1
+  [javascript] tb_08_longest_token_tie      bit=A label=A              survived=True calls=1
+  [javascript] bc_03_pagination_oob         bit=B label=B              survived=True calls=1
+  [javascript] bc_04_binary_insert_pos      bit=A label=A              survived=True calls=1
+  [javascript] bc_05_quantile_method        bit=A label=A              survived=True calls=1
+  [javascript] cs_02_pad_list               bit=A label=A              survived=True calls=1
+  [javascript] cs_03_slug_separator         bit=A label=A              survived=True calls=1
+  [javascript] cs_04_jaccard_empty          bit=B label=B              survived=True calls=1
+  [javascript] cs_06_currency_half_round    bit=A label=A              survived=True calls=1
+  [javascript] tb_10_max_index_tie          bit=B label=B              survived=True calls=1
+  [javascript] tb_12_longest_prefix_match   bit=A label=A              survived=True calls=1
+  [javascript] tb_13_top_group_score        bit=B label=B              survived=True calls=1
+  [javascript] tb_14_best_value_ratio       bit=A label=A              survived=True calls=1
+  [javascript] tb_17_two_sum_pair_pick      bit=B label=B              survived=True calls=1
+  [javascript] tb_18_rank_candidates_tie    bit=A label=A              survived=True calls=1
+  [javascript] tb_20_least_frequent_word    bit=A label=A              survived=True calls=1
+  [javascript] bc_07_threshold_strictness   bit=B label=B              survived=True calls=1
+  [javascript] bc_10_monotonic_strict       bit=A label=A              survived=True calls=1
+  [javascript] bc_12_truncate_ellipsis      bit=B label=B              survived=True calls=1
+  [javascript] bc_14_zero_div_percent       bit=A label=A              survived=True calls=1
+  [javascript] bc_16_expiry_boundary        bit=B label=B              survived=True calls=1
+  [javascript] cs_08_case_sort_order        bit=A label=A              survived=True calls=1
+  [javascript] cs_09_int_div_neg            bit=B label=B              survived=True calls=1
+  [javascript] cs_10_mod_neg                bit=A label=A              survived=True calls=1
+  [javascript] cs_11_zip_unequal            bit=B label=B              survived=True calls=1
+  [javascript] cs_12_matrix_flatten         bit=B label=B              survived=True calls=1
+  [javascript] cs_13_prefix_sum_mode        bit=B label=B              survived=True calls=1
+  [javascript] cs_14_unique_keep_order      bit=B label=B              survived=True calls=1
+  [javascript] cs_15_csv_empty_fields       bit=A label=A              survived=True calls=1
+  [javascript] cs_16_merge_sorted_dedup     bit=B label=B              survived=True calls=1
+  [javascript] cs_18_score_rank_ties        bit=B label=B              survived=True calls=1
+  [javascript] cs_19_diff_direction         bit=B label=B              survived=True calls=1
+  [javascript] cs_20_join_words_case        bit=A label=A              survived=True calls=1
+[DONE] results/ease2027/gate1_js_anchored_s2028.json: 60/60 (100.0%), api_calls=35, reused=25
+  [rust      ] tb_01_topk_frequency         bit=B label=B              survived=True calls=1
+  [rust      ] tb_02_interval_label_merge   bit=A label=A              survived=True calls=1
+  [rust      ] tb_04_dependency_scheduler   bit=B label=B              survived=True calls=1
+  [rust      ] tb_08_longest_token_tie      bit=A label=A              survived=True calls=1
+  [rust      ] bc_03_pagination_oob         bit=B label=B              survived=True calls=1
+  [rust      ] bc_04_binary_insert_pos      bit=A label=A              survived=True calls=1
+  [rust      ] bc_05_quantile_method        bit=A label=A              survived=True calls=1
+  [rust      ] cs_02_pad_list               bit=A label=A              survived=True calls=1
+  [rust      ] cs_03_slug_separator         bit=A label=A              survived=True calls=1
+  [rust      ] cs_04_jaccard_empty          bit=B label=B              survived=True calls=1
+  [rust      ] cs_06_currency_half_round    bit=A label=A              survived=True calls=1
+  [rust      ] tb_10_max_index_tie          bit=B label=B              survived=True calls=1
+  [rust      ] tb_12_longest_prefix_match   bit=A label=A              survived=True calls=1
+  [rust      ] tb_13_top_group_score        bit=B label=B              survived=True calls=1
+  [rust      ] tb_14_best_value_ratio       bit=A label=A              survived=True calls=1
+  [rust      ] tb_17_two_sum_pair_pick      bit=B label=B              survived=True calls=1
+  [rust      ] tb_18_rank_candidates_tie    bit=A label=A              survived=True calls=1
+  [rust      ] tb_20_least_frequent_word    bit=A label=A              survived=True calls=1
+  [rust      ] bc_07_threshold_strictness   bit=B label=B              survived=True calls=1
+  [rust      ] bc_10_monotonic_strict       bit=A label=A              survived=True calls=1
+  [rust      ] bc_12_truncate_ellipsis      bit=B label=B              survived=True calls=1
+  [rust      ] bc_14_zero_div_percent       bit=A label=A              survived=True calls=1
+  [rust      ] bc_16_expiry_boundary        bit=B label=B              survived=True calls=1
+  [rust      ] cs_08_case_sort_order        bit=A label=A              survived=True calls=1
+  [rust      ] cs_09_int_div_neg            bit=B label=B              survived=True calls=1
+  [rust      ] cs_10_mod_neg                bit=A label=A              survived=True calls=1
+  [rust      ] cs_11_zip_unequal            bit=B label=B              survived=True calls=1
+  [rust      ] cs_12_matrix_flatten         bit=B label=B              survived=True calls=1
+  [rust      ] cs_13_prefix_sum_mode        bit=B label=B              survived=True calls=1
+  [rust      ] cs_14_unique_keep_order      bit=B label=B              survived=True calls=1
+  [rust      ] cs_15_csv_empty_fields       bit=A label=A              survived=True calls=1
+  [rust      ] cs_16_merge_sorted_dedup     bit=B label=B              survived=True calls=1
+  [rust      ] cs_18_score_rank_ties        bit=B label=B              survived=True calls=1
+  [rust      ] cs_19_diff_direction         bit=B label=B              survived=True calls=1
+  [rust      ] cs_20_join_words_case        bit=A label=A              survived=True calls=1
+[DONE] results/ease2027/gate1_rust_anchored_s2028.json: 60/60 (100.0%), api_calls=35, reused=25
+[SANITIZE PHASE 2] all_zero_fn_overlap = True
+  results/ease2027/gate1_py_anchored_claude_sanitized_module.json: overlap=0/60
+  results/ease2027/gate1_js_anchored_s2028_sanitized_module.json: overlap=0/60
+  results/ease2027/gate1_rust_anchored_s2028_sanitized_module.json: overlap=0/60

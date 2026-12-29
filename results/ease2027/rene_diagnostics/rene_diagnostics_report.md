@@ -6,58 +6,61 @@
 
 | Axis | Tag | $\Delta$NLL `rust_body` (p) | $\Delta$NLL `rust_test` (p) | $\Delta$NLL `rust_cross` (p) | $\Delta$NLL `js_body` (p) |
 | --- | --- | --- | --- | --- | --- |
-| `axis1_qwen7b_inst` | `axis1_js_norename_d4` | -0.0314 (z=+11.7, p=0.0001) | -0.0383 (z=+17.6, p=0.0001) | -0.0241 (z=+9.2, p=0.0001) | -0.1423 (z=+28.4, p=0.0001) |
-| `axis1_qwen7b_inst` | `axis1_js_ren_d4` | -0.2845 (z=+17.9, p=0.0001) | -0.0820 (z=+28.5, p=0.0001) | -0.2416 (z=+22.9, p=0.0001) | -0.5393 (z=+26.9, p=0.0001) |
-| `axis1_qwen7b_inst` | `axis1_rs_adapt_d4` | -0.4587 (z=+16.3, p=0.0001) | -0.1092 (z=+22.3, p=0.0001) | -0.3531 (z=+21.1, p=0.0001) | -0.1294 (z=+18.8, p=0.0001) |
-| `axis1_qwen7b_inst` | `axis1_rs_bare_d4` | -0.7533 (z=+18.0, p=0.0001) | -0.0659 (z=+26.6, p=0.0001) | -0.5832 (z=+20.7, p=0.0001) | -0.1842 (z=+21.3, p=0.0001) |
-| `axis1_qwen7b_inst` | `axis1_rs_cross_d4` | -0.4052 (z=+16.1, p=0.0001) | -0.1070 (z=+28.9, p=0.0001) | -0.4410 (z=+24.5, p=0.0001) | -0.1346 (z=+17.6, p=0.0001) |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d1` | -0.1967 (z=+16.3, p=0.0001) | -0.0605 (z=+34.2, p=0.0001) | -0.1642 (z=+20.9, p=0.0001) | -0.0792 (z=+19.3, p=0.0001) |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d2` | -0.4101 (z=+16.3, p=0.0001) | -0.1213 (z=+35.3, p=0.0001) | -0.3338 (z=+19.8, p=0.0001) | -0.1173 (z=+22.8, p=0.0001) |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d4` | -0.4888 (z=+17.8, p=0.0001) | -0.1771 (z=+33.1, p=0.0001) | -0.3545 (z=+19.7, p=0.0001) | -0.1378 (z=+19.4, p=0.0001) |
-| `axis2_qwen7b_base` | `axis2_js_ren_d4` | -0.2747 (z=+19.2, p=0.0001) | -0.1070 (z=+28.7, p=0.0001) | -0.2365 (z=+23.8, p=0.0001) | -0.5646 (z=+26.5, p=0.0001) |
-| `axis2_qwen7b_base` | `axis2_rust_mod_d4` | -0.5617 (z=+18.1, p=0.0001) | -0.2374 (z=+31.2, p=0.0001) | -0.4141 (z=+20.6, p=0.0001) | -0.1910 (z=+22.3, p=0.0001) |
-| `axis3_deepseek67b` | `axis3_js_ren_d4` | -0.1268 (z=+17.2, p=0.0001) | -0.0419 (z=+32.4, p=0.0001) | -0.1104 (z=+19.5, p=0.0001) | -0.3803 (z=+23.6, p=0.0001) |
-| `axis3_deepseek67b` | `axis3_rust_mod_d4` | -0.4226 (z=+19.1, p=0.0001) | -0.1019 (z=+34.7, p=0.0001) | -0.3448 (z=+21.7, p=0.0001) | -0.1905 (z=+20.2, p=0.0001) |
-| `axis4_qwen15b_fullft` | `axis4_js_ren_d4` | -0.1764 (z=+18.1, p=0.0001) | -0.0562 (z=+32.1, p=0.0001) | -0.1536 (z=+21.0, p=0.0001) | -0.4900 (z=+20.7, p=0.0001) |
-| `axis4_qwen15b_fullft` | `axis4_rust_mod_d4` | -0.5043 (z=+18.9, p=0.0001) | -0.1437 (z=+34.7, p=0.0001) | -0.3947 (z=+19.9, p=0.0001) | -0.1367 (z=+21.5, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_js_norename_d4` | -0.0309 (z=+11.6, p=0.0001) | -0.0385 (z=+18.0, p=0.0001) | -0.0243 (z=+9.6, p=0.0001) | -0.1429 (z=+28.4, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_js_ren_d4` | -0.2848 (z=+18.0, p=0.0001) | -0.0821 (z=+28.7, p=0.0001) | -0.2420 (z=+23.0, p=0.0001) | -0.5402 (z=+26.9, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_py_ren_d4` | -0.2894 (z=+15.8, p=0.0001) | -0.0770 (z=+29.0, p=0.0001) | -0.2527 (z=+22.2, p=0.0001) | -0.4272 (z=+18.8, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_rs_adapt_d4` | -0.4585 (z=+16.3, p=0.0001) | -0.1093 (z=+22.4, p=0.0001) | -0.3531 (z=+21.1, p=0.0001) | -0.1308 (z=+18.6, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_rs_bare_d4` | -0.7534 (z=+18.0, p=0.0001) | -0.0661 (z=+26.6, p=0.0001) | -0.5832 (z=+20.7, p=0.0001) | -0.1856 (z=+21.3, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_rs_cross_d4` | -0.4053 (z=+16.1, p=0.0001) | -0.1072 (z=+29.0, p=0.0001) | -0.4411 (z=+24.5, p=0.0001) | -0.1347 (z=+17.6, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d1` | -0.1967 (z=+16.2, p=0.0001) | -0.0605 (z=+34.3, p=0.0001) | -0.1641 (z=+20.9, p=0.0001) | -0.0802 (z=+19.5, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d2` | -0.4101 (z=+16.3, p=0.0001) | -0.1213 (z=+34.9, p=0.0001) | -0.3340 (z=+19.8, p=0.0001) | -0.1184 (z=+22.8, p=0.0001) |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d4` | -0.4888 (z=+17.8, p=0.0001) | -0.1772 (z=+33.1, p=0.0001) | -0.3547 (z=+19.7, p=0.0001) | -0.1385 (z=+19.3, p=0.0001) |
+| `axis2_qwen7b_base` | `axis2_js_ren_d4` | -0.2748 (z=+19.2, p=0.0001) | -0.1070 (z=+28.7, p=0.0001) | -0.2363 (z=+23.8, p=0.0001) | -0.5642 (z=+26.4, p=0.0001) |
+| `axis2_qwen7b_base` | `axis2_rust_mod_d4` | -0.5618 (z=+18.1, p=0.0001) | -0.2374 (z=+31.1, p=0.0001) | -0.4139 (z=+20.6, p=0.0001) | -0.1906 (z=+22.1, p=0.0001) |
+| `axis3_deepseek67b` | `axis3_js_ren_d4` | -0.1266 (z=+17.2, p=0.0001) | -0.0417 (z=+31.8, p=0.0001) | -0.1105 (z=+19.6, p=0.0001) | -0.3802 (z=+23.6, p=0.0001) |
+| `axis3_deepseek67b` | `axis3_rust_mod_d4` | -0.4228 (z=+19.0, p=0.0001) | -0.1020 (z=+34.7, p=0.0001) | -0.3452 (z=+21.7, p=0.0001) | -0.1901 (z=+20.3, p=0.0001) |
+| `axis4_qwen15b_fullft` | `axis4_js_ren_d4` | -0.1764 (z=+18.0, p=0.0001) | -0.0561 (z=+32.4, p=0.0001) | -0.1528 (z=+21.0, p=0.0001) | -0.4901 (z=+20.7, p=0.0001) |
+| `axis4_qwen15b_fullft` | `axis4_rust_mod_d4` | -0.5042 (z=+18.9, p=0.0001) | -0.1438 (z=+34.4, p=0.0001) | -0.3939 (z=+19.8, p=0.0001) | -0.1372 (z=+21.4, p=0.0001) |
 
 ## 2. Diagnostic B: Token-Aggregation & Divergent-Span Ablation (Python `orig` & `alias`)
 
 | Axis | Tag | Q | `mean` (Or p / Sh p) | `sum` / LLR (Or p / Sh p) | `div_mean` (Or p / Sh p) | `div_sum` (Or p / Sh p) |
 | --- | --- | :---: | --- | --- | --- | --- |
-| `axis1_qwen7b_inst` | `axis1_clean` | `orig` | Or:1.0000 / Sh:0.1854 | Or:1.0000 / Sh:0.0229 | Or:1.0000 / Sh:0.3367 | Or:1.0000 / Sh:0.0216 |
-| `axis1_qwen7b_inst` | `axis1_clean` | `alias` | Or:1.0000 / Sh:0.3662 | Or:1.0000 / Sh:0.0437 | Or:1.0000 / Sh:0.6433 | Or:1.0000 / Sh:0.0471 |
-| `axis1_qwen7b_inst` | `axis1_js_norename_d4` | `orig` | Or:0.2094 / Sh:0.1585 | Or:0.6233 / Sh:0.0490 | Or:0.2704 / Sh:0.2858 | Or:0.6436 / Sh:0.0498 |
-| `axis1_qwen7b_inst` | `axis1_js_norename_d4` | `alias` | Or:0.1362 / Sh:0.2478 | Or:0.4783 / Sh:0.0641 | Or:0.2423 / Sh:0.4466 | Or:0.4507 / Sh:0.0648 |
-| `axis1_qwen7b_inst` | `axis1_js_ren_d4` | `orig` | Or:0.2884 / Sh:0.1577 | Or:0.5599 / Sh:0.0378 | Or:0.2979 / Sh:0.3014 | Or:0.5479 / Sh:0.0348 |
-| `axis1_qwen7b_inst` | `axis1_js_ren_d4` | `alias` | Or:0.1211 / Sh:0.1604 | Or:0.2982 / Sh:0.0469 | Or:0.1146 / Sh:0.3298 | Or:0.2812 / Sh:0.0477 |
-| `axis1_qwen7b_inst` | `axis1_rs_adapt_d4` | `orig` | Or:0.7754 / Sh:0.2455 | Or:0.9367 / Sh:0.0853 | Or:0.2174 / Sh:0.1761 | Or:0.9146 / Sh:0.0710 |
-| `axis1_qwen7b_inst` | `axis1_rs_adapt_d4` | `alias` | Or:0.5592 / Sh:0.3255 | Or:0.8157 / Sh:0.1219 | Or:0.2636 / Sh:0.3127 | Or:0.8169 / Sh:0.1270 |
-| `axis1_qwen7b_inst` | `axis1_rs_bare_d4` | `orig` | Or:0.0006 / Sh:0.0319 | Or:0.0014 / Sh:0.0007 | Or:0.0054 / Sh:0.0543 | Or:0.0014 / Sh:0.0010 |
-| `axis1_qwen7b_inst` | `axis1_rs_bare_d4` | `alias` | Or:0.0001 / Sh:0.0492 | Or:0.0000 / Sh:0.0009 | Or:0.0031 / Sh:0.1070 | Or:0.0000 / Sh:0.0009 |
-| `axis1_qwen7b_inst` | `axis1_rs_cross_d4` | `orig` | Or:0.1685 / Sh:0.1385 | Or:0.2734 / Sh:0.0082 | Or:0.1367 / Sh:0.1781 | Or:0.2533 / Sh:0.0069 |
-| `axis1_qwen7b_inst` | `axis1_rs_cross_d4` | `alias` | Or:0.0079 / Sh:0.1091 | Or:0.0144 / Sh:0.0034 | Or:0.0089 / Sh:0.1397 | Or:0.0218 / Sh:0.0045 |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d1` | `orig` | Or:0.8183 / Sh:0.2174 | Or:0.8330 / Sh:0.0225 | Or:0.4862 / Sh:0.3418 | Or:0.8403 / Sh:0.0206 |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d1` | `alias` | Or:0.3927 / Sh:0.3273 | Or:0.4550 / Sh:0.0270 | Or:0.1516 / Sh:0.5762 | Or:0.5124 / Sh:0.0319 |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d2` | `orig` | Or:0.5702 / Sh:0.1911 | Or:0.8112 / Sh:0.0240 | Or:0.1411 / Sh:0.2467 | Or:0.7672 / Sh:0.0201 |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d2` | `alias` | Or:0.2876 / Sh:0.3133 | Or:0.5548 / Sh:0.0362 | Or:0.0428 / Sh:0.4044 | Or:0.4765 / Sh:0.0354 |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d4` | `orig` | Or:0.5027 / Sh:0.1947 | Or:0.8209 / Sh:0.0548 | Or:0.2431 / Sh:0.2042 | Or:0.8256 / Sh:0.0523 |
-| `axis1_qwen7b_inst` | `axis1_rs_mod_d4` | `alias` | Or:0.3957 / Sh:0.3205 | Or:0.6510 / Sh:0.0763 | Or:0.1452 / Sh:0.3118 | Or:0.5784 / Sh:0.0722 |
-| `axis2_qwen7b_base` | `axis2_clean` | `orig` | Or:1.0000 / Sh:0.3691 | Or:1.0000 / Sh:0.2859 | Or:1.0000 / Sh:0.4805 | Or:1.0000 / Sh:0.2036 |
-| `axis2_qwen7b_base` | `axis2_clean` | `alias` | Or:1.0000 / Sh:0.1259 | Or:1.0000 / Sh:0.0320 | Or:1.0000 / Sh:0.3739 | Or:1.0000 / Sh:0.0415 |
-| `axis2_qwen7b_base` | `axis2_js_ren_d4` | `orig` | Or:0.1634 / Sh:0.2057 | Or:0.4479 / Sh:0.2496 | Or:0.2897 / Sh:0.3839 | Or:0.4658 / Sh:0.2220 |
-| `axis2_qwen7b_base` | `axis2_js_ren_d4` | `alias` | Or:0.3710 / Sh:0.2701 | Or:0.6251 / Sh:0.2609 | Or:0.4129 / Sh:0.4327 | Or:0.6122 / Sh:0.2658 |
-| `axis2_qwen7b_base` | `axis2_rust_mod_d4` | `orig` | Or:0.0814 / Sh:0.1351 | Or:0.2458 / Sh:0.1852 | Or:0.0986 / Sh:0.1697 | Or:0.2813 / Sh:0.1785 |
-| `axis2_qwen7b_base` | `axis2_rust_mod_d4` | `alias` | Or:0.2197 / Sh:0.1369 | Or:0.4662 / Sh:0.1698 | Or:0.2272 / Sh:0.2110 | Or:0.4640 / Sh:0.1863 |
-| `axis3_deepseek67b` | `axis3_clean` | `orig` | Or:1.0000 / Sh:0.3988 | Or:1.0000 / Sh:0.0297 | Or:1.0000 / Sh:0.8284 | Or:1.0000 / Sh:0.0318 |
-| `axis3_deepseek67b` | `axis3_clean` | `alias` | Or:1.0000 / Sh:0.0942 | Or:1.0000 / Sh:0.0048 | Or:1.0000 / Sh:0.4908 | Or:1.0000 / Sh:0.0049 |
-| `axis3_deepseek67b` | `axis3_js_ren_d4` | `orig` | Or:0.0119 / Sh:0.1851 | Or:0.1998 / Sh:0.0178 | Or:0.0520 / Sh:0.6897 | Or:0.2465 / Sh:0.0206 |
-| `axis3_deepseek67b` | `axis3_js_ren_d4` | `alias` | Or:0.0855 / Sh:0.0489 | Or:0.3817 / Sh:0.0035 | Or:0.0536 / Sh:0.2712 | Or:0.3602 / Sh:0.0032 |
-| `axis3_deepseek67b` | `axis3_rust_mod_d4` | `orig` | Or:0.0048 / Sh:0.1070 | Or:0.0807 / Sh:0.0088 | Or:0.0147 / Sh:0.5831 | Or:0.0784 / Sh:0.0092 |
-| `axis3_deepseek67b` | `axis3_rust_mod_d4` | `alias` | Or:0.0342 / Sh:0.0373 | Or:0.1149 / Sh:0.0015 | Or:0.0272 / Sh:0.2855 | Or:0.1069 / Sh:0.0016 |
-| `axis4_qwen15b_fullft` | `axis4_clean` | `orig` | Or:1.0000 / Sh:0.3844 | Or:1.0000 / Sh:0.3502 | Or:1.0000 / Sh:0.6646 | Or:1.0000 / Sh:0.3574 |
-| `axis4_qwen15b_fullft` | `axis4_clean` | `alias` | Or:1.0000 / Sh:0.5067 | Or:1.0000 / Sh:0.3698 | Or:1.0000 / Sh:0.6999 | Or:1.0000 / Sh:0.3954 |
-| `axis4_qwen15b_fullft` | `axis4_js_ren_d4` | `orig` | Or:0.0003 / Sh:0.0417 | Or:0.0002 / Sh:0.0556 | Or:0.0014 / Sh:0.1788 | Or:0.0001 / Sh:0.0564 |
-| `axis4_qwen15b_fullft` | `axis4_js_ren_d4` | `alias` | Or:0.0003 / Sh:0.0719 | Or:0.0003 / Sh:0.0826 | Or:0.0005 / Sh:0.1817 | Or:0.0002 / Sh:0.0922 |
-| `axis4_qwen15b_fullft` | `axis4_rust_mod_d4` | `orig` | Or:0.0570 / Sh:0.1836 | Or:0.0193 / Sh:0.1520 | Or:0.0468 / Sh:0.4163 | Or:0.0087 / Sh:0.1390 |
-| `axis4_qwen15b_fullft` | `axis4_rust_mod_d4` | `alias` | Or:0.0020 / Sh:0.1448 | Or:0.0043 / Sh:0.1503 | Or:0.0112 / Sh:0.3694 | Or:0.0062 / Sh:0.1734 |
+| `axis1_qwen7b_inst` | `axis1_clean` | `orig` | Or:1.0000 / Sh:0.1840 | Or:1.0000 / Sh:0.0229 | Or:1.0000 / Sh:0.3341 | Or:1.0000 / Sh:0.0217 |
+| `axis1_qwen7b_inst` | `axis1_clean` | `alias` | Or:1.0000 / Sh:0.3618 | Or:1.0000 / Sh:0.0421 | Or:1.0000 / Sh:0.6404 | Or:1.0000 / Sh:0.0457 |
+| `axis1_qwen7b_inst` | `axis1_js_norename_d4` | `orig` | Or:0.2154 / Sh:0.1592 | Or:0.6314 / Sh:0.0495 | Or:0.2689 / Sh:0.2841 | Or:0.6489 / Sh:0.0499 |
+| `axis1_qwen7b_inst` | `axis1_js_norename_d4` | `alias` | Or:0.1366 / Sh:0.2453 | Or:0.4781 / Sh:0.0628 | Or:0.2400 / Sh:0.4439 | Or:0.4479 / Sh:0.0634 |
+| `axis1_qwen7b_inst` | `axis1_js_ren_d4` | `orig` | Or:0.3117 / Sh:0.1612 | Or:0.5871 / Sh:0.0396 | Or:0.3075 / Sh:0.3057 | Or:0.5775 / Sh:0.0364 |
+| `axis1_qwen7b_inst` | `axis1_js_ren_d4` | `alias` | Or:0.1236 / Sh:0.1596 | Or:0.3055 / Sh:0.0466 | Or:0.1156 / Sh:0.3290 | Or:0.2879 / Sh:0.0479 |
+| `axis1_qwen7b_inst` | `axis1_py_ren_d4` | `orig` | Or:0.0002 / Sh:0.0080 | Or:0.0001 / Sh:0.0002 | Or:0.0052 / Sh:0.0396 | Or:0.0001 / Sh:0.0001 |
+| `axis1_qwen7b_inst` | `axis1_py_ren_d4` | `alias` | Or:0.0009 / Sh:0.0051 | Or:0.0004 / Sh:0.0001 | Or:0.0234 / Sh:0.0835 | Or:0.0003 / Sh:0.0001 |
+| `axis1_qwen7b_inst` | `axis1_rs_adapt_d4` | `orig` | Or:0.7800 / Sh:0.2457 | Or:0.9413 / Sh:0.0872 | Or:0.2171 / Sh:0.1755 | Or:0.9195 / Sh:0.0726 |
+| `axis1_qwen7b_inst` | `axis1_rs_adapt_d4` | `alias` | Or:0.5649 / Sh:0.3245 | Or:0.8223 / Sh:0.1212 | Or:0.2635 / Sh:0.3108 | Or:0.8220 / Sh:0.1266 |
+| `axis1_qwen7b_inst` | `axis1_rs_bare_d4` | `orig` | Or:0.0007 / Sh:0.0322 | Or:0.0018 / Sh:0.0008 | Or:0.0055 / Sh:0.0544 | Or:0.0017 / Sh:0.0011 |
+| `axis1_qwen7b_inst` | `axis1_rs_bare_d4` | `alias` | Or:0.0001 / Sh:0.0494 | Or:0.0000 / Sh:0.0009 | Or:0.0031 / Sh:0.1069 | Or:0.0000 / Sh:0.0009 |
+| `axis1_qwen7b_inst` | `axis1_rs_cross_d4` | `orig` | Or:0.1667 / Sh:0.1362 | Or:0.2705 / Sh:0.0080 | Or:0.1366 / Sh:0.1773 | Or:0.2479 / Sh:0.0067 |
+| `axis1_qwen7b_inst` | `axis1_rs_cross_d4` | `alias` | Or:0.0078 / Sh:0.1079 | Or:0.0135 / Sh:0.0033 | Or:0.0087 / Sh:0.1386 | Or:0.0207 / Sh:0.0043 |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d1` | `orig` | Or:0.8310 / Sh:0.2197 | Or:0.8481 / Sh:0.0231 | Or:0.4928 / Sh:0.3411 | Or:0.8572 / Sh:0.0213 |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d1` | `alias` | Or:0.4072 / Sh:0.3262 | Or:0.4632 / Sh:0.0263 | Or:0.1510 / Sh:0.5728 | Or:0.5138 / Sh:0.0314 |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d2` | `orig` | Or:0.5888 / Sh:0.1925 | Or:0.8245 / Sh:0.0244 | Or:0.1480 / Sh:0.2484 | Or:0.7828 / Sh:0.0207 |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d2` | `alias` | Or:0.3030 / Sh:0.3138 | Or:0.5814 / Sh:0.0364 | Or:0.0436 / Sh:0.4028 | Or:0.4906 / Sh:0.0355 |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d4` | `orig` | Or:0.5127 / Sh:0.1957 | Or:0.8263 / Sh:0.0554 | Or:0.2480 / Sh:0.2067 | Or:0.8347 / Sh:0.0536 |
+| `axis1_qwen7b_inst` | `axis1_rs_mod_d4` | `alias` | Or:0.4012 / Sh:0.3197 | Or:0.6597 / Sh:0.0756 | Or:0.1454 / Sh:0.3110 | Or:0.5826 / Sh:0.0713 |
+| `axis2_qwen7b_base` | `axis2_clean` | `orig` | Or:1.0000 / Sh:0.3654 | Or:1.0000 / Sh:0.2786 | Or:1.0000 / Sh:0.4769 | Or:1.0000 / Sh:0.2001 |
+| `axis2_qwen7b_base` | `axis2_clean` | `alias` | Or:1.0000 / Sh:0.1334 | Or:1.0000 / Sh:0.0352 | Or:1.0000 / Sh:0.3808 | Or:1.0000 / Sh:0.0453 |
+| `axis2_qwen7b_base` | `axis2_js_ren_d4` | `orig` | Or:0.1661 / Sh:0.2062 | Or:0.4553 / Sh:0.2508 | Or:0.2931 / Sh:0.3850 | Or:0.4706 / Sh:0.2247 |
+| `axis2_qwen7b_base` | `axis2_js_ren_d4` | `alias` | Or:0.3698 / Sh:0.2728 | Or:0.6233 / Sh:0.2629 | Or:0.4111 / Sh:0.4343 | Or:0.6109 / Sh:0.2689 |
+| `axis2_qwen7b_base` | `axis2_rust_mod_d4` | `orig` | Or:0.0828 / Sh:0.1359 | Or:0.2512 / Sh:0.1856 | Or:0.0995 / Sh:0.1699 | Or:0.2877 / Sh:0.1815 |
+| `axis2_qwen7b_base` | `axis2_rust_mod_d4` | `alias` | Or:0.2174 / Sh:0.1384 | Or:0.4614 / Sh:0.1683 | Or:0.2267 / Sh:0.2141 | Or:0.4626 / Sh:0.1878 |
+| `axis3_deepseek67b` | `axis3_clean` | `orig` | Or:1.0000 / Sh:0.3942 | Or:1.0000 / Sh:0.0292 | Or:1.0000 / Sh:0.8275 | Or:1.0000 / Sh:0.0313 |
+| `axis3_deepseek67b` | `axis3_clean` | `alias` | Or:1.0000 / Sh:0.0944 | Or:1.0000 / Sh:0.0047 | Or:1.0000 / Sh:0.4905 | Or:1.0000 / Sh:0.0048 |
+| `axis3_deepseek67b` | `axis3_js_ren_d4` | `orig` | Or:0.0127 / Sh:0.1843 | Or:0.2096 / Sh:0.0176 | Or:0.0498 / Sh:0.6858 | Or:0.2512 / Sh:0.0203 |
+| `axis3_deepseek67b` | `axis3_js_ren_d4` | `alias` | Or:0.0950 / Sh:0.0502 | Or:0.4063 / Sh:0.0036 | Or:0.0591 / Sh:0.2740 | Or:0.3852 / Sh:0.0034 |
+| `axis3_deepseek67b` | `axis3_rust_mod_d4` | `orig` | Or:0.0051 / Sh:0.1057 | Or:0.0876 / Sh:0.0089 | Or:0.0153 / Sh:0.5823 | Or:0.0848 / Sh:0.0093 |
+| `axis3_deepseek67b` | `axis3_rust_mod_d4` | `alias` | Or:0.0341 / Sh:0.0370 | Or:0.1106 / Sh:0.0015 | Or:0.0266 / Sh:0.2816 | Or:0.1052 / Sh:0.0015 |
+| `axis4_qwen15b_fullft` | `axis4_clean` | `orig` | Or:1.0000 / Sh:0.3815 | Or:1.0000 / Sh:0.3451 | Or:1.0000 / Sh:0.6660 | Or:1.0000 / Sh:0.3509 |
+| `axis4_qwen15b_fullft` | `axis4_clean` | `alias` | Or:1.0000 / Sh:0.5216 | Or:1.0000 / Sh:0.3797 | Or:1.0000 / Sh:0.7078 | Or:1.0000 / Sh:0.4055 |
+| `axis4_qwen15b_fullft` | `axis4_js_ren_d4` | `orig` | Or:0.0003 / Sh:0.0416 | Or:0.0002 / Sh:0.0563 | Or:0.0014 / Sh:0.1810 | Or:0.0001 / Sh:0.0575 |
+| `axis4_qwen15b_fullft` | `axis4_js_ren_d4` | `alias` | Or:0.0002 / Sh:0.0769 | Or:0.0003 / Sh:0.0879 | Or:0.0004 / Sh:0.1844 | Or:0.0003 / Sh:0.0984 |
+| `axis4_qwen15b_fullft` | `axis4_rust_mod_d4` | `orig` | Or:0.0568 / Sh:0.1833 | Or:0.0215 / Sh:0.1524 | Or:0.0480 / Sh:0.4180 | Or:0.0102 / Sh:0.1392 |
+| `axis4_qwen15b_fullft` | `axis4_rust_mod_d4` | `alias` | Or:0.0019 / Sh:0.1483 | Or:0.0039 / Sh:0.1533 | Or:0.0093 / Sh:0.3685 | Or:0.0052 / Sh:0.1762 |

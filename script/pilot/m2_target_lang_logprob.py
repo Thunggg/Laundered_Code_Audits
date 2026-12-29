@@ -269,11 +269,11 @@ def _mean_completion_lp_and_len(model, tokenizer, prompt_text: str, completion_t
 
     with torch.no_grad():
         logits = model(input_ids=input_ids).logits
-        log_probs = F.log_softmax(logits[:, :-1, :], dim=-1)
+        log_probs = F.log_softmax(logits[:, :-1, :].float(), dim=-1)
         target_ids = input_ids[:, 1:]
         tok_lp = log_probs.gather(-1, target_ids.unsqueeze(-1)).squeeze(-1)[0]
         comp_lp = tok_lp[max(0, pref_len - 1) :]
-        return float(comp_lp.mean().item()), int(comp_lp.numel())
+        return float(comp_lp.double().mean().item()), int(comp_lp.numel())
 
 
 def run_score(args) -> None:
@@ -346,6 +346,7 @@ def run_score(args) -> None:
     cids = [c.canary_id for c in CANARIES]
     report = {
         "version": "ease2027_m2_target_logprob",
+        "precision": "bf16_fwd_fp32_logsoftmax_fp64_reduce",
         "tag": args.tag,
         "lang": lang,
         "base_model": args.base_model,
